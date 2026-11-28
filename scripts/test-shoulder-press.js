@@ -203,7 +203,7 @@ const { EXERCISE_DEFINITIONS } = require('../constants/exerciseDefinitions.ts');
 const GROUP = ['shoulderPress', 'overheadPress', 'arnoldPress', 'dumbbellShoulderPress', 'machineShoulderPress'];
 for (const id of GROUP) {
   const d = EXERCISE_DEFINITIONS[id];
-  check(`${id}: has the return-to-start gate`, !!d && d.startPositionGate && d.startPositionGate.startMin > 0 && d.startPositionGate.peakMax <= 0 && d.startPositionGate.metric.type === 'bestSide');
+  check(`${id}: has the return-to-start gate`, !!d && d.startPositionGate && d.startPositionGate.startMin >= 0 && d.startPositionGate.peakMax <= 0 && d.startPositionGate.metric.type === 'bestSide');
   check(`${id}: setup needs shoulders+elbows+wrists in view${id === 'machineShoulderPress' ? '' : ' + hips'}`,
     !!d && ['leftWrist', 'rightWrist', 'leftElbow', 'rightShoulder'].every(j => d.setupExtraJoints.includes(j)) && (id === 'machineShoulderPress' || d.setupExtraJoints.includes('leftHip')));
 }

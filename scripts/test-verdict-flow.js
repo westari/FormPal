@@ -69,7 +69,7 @@ for (const [f, a, b, name] of SETS) {
   const real = (res) => res.attempts.filter((x) => (x.outcome === 'missed' || x.outcome === 'rejected') && VT.leftStartZone(x.low, press));
   const atts = real(P.run(ev, { exerciseId: 'shoulderPress' }));
   const stat = (res) => { const shown = res.verdicts.filter((v) => v.show).map((v) => v.t); let run = 0, worst = 0, silent = 0; for (const x of real(res)) { if (shown.some((t) => t >= x.lowAt - 400 && t <= x.t + 2300)) run = 0; else { run++; silent++; worst = Math.max(worst, run); } } return { silent, worst }; };
-  const before = stat(P.run(ev, { exerciseId: 'shoulderPress', immediateCross: true }));
+  const before = stat(P.run(ev, { exerciseId: 'shoulderPress', immediateCross: true, round13: true }));
   const resA = P.run(ev, { exerciseId: 'shoulderPress' });
   const after = stat(resA);
   console.log(`  ${name}: ${atts.length} missed/rejected strokes. BEFORE: ${before.silent} with no verdict, worst ${before.worst} in a row. AFTER: ${after.silent}, worst ${after.worst}.`);
@@ -83,7 +83,7 @@ check('the bug reproduces on the old behaviour: BEFORE, at least one real log ha
 
 console.log('--- the screen wires it ---');
 const fc = read('app/formcheck.tsx');
-check('a half rep from the engine is HELD (pendingCrossRef) and delivered by the one place deliverCrossRef when the arms are back (crossDue) or after the most it may wait', fc.includes('pendingCrossRef.current = { reason: ev.reason') && fc.includes('crossDue(pc, now, val, lines)') && fc.includes('deliverCrossRef.current = (reason, at, why, value, strokeOnPath) =>'));
+check('a half rep from the engine is HELD (pendingCrossRef) and delivered by the one place deliverCrossRef when the arms are back (crossDue) or after the most it may wait', fc.includes('pendingCrossRef.current = { reason: ev.reason') && fc.includes('crossDue(pc, now, val, lines)') && fc.includes('deliverCrossRef.current = (reason, at, why, value, strokeOnPath, newStroke) =>'));
 check('a counted rep flushes a held cross first and is withheld ONLY when nobody is in the picture or he is out of position (2026-11-27), never by the raw camera cue', fc.includes("const verdictOk = statsRef.current?.personDetected !== false && !outOfPositionRef.current;") && fc.includes("deliverCrossRef.current(old.reason, old.at, 'a counted rep arrived'"));
 check('a stroke with no verdict gets its cross (silentWatch.tick) and an unreliable reject drops the number (unreliableRecently)', fc.includes('silentWatch.tick(now,') && fc.includes('unreliableRecently: rej.lowQuality') && fc.includes('[SILENT] stroke #'));
 check('the log says how long each verdict took: [TIMING] cross shown N ms after the engine event, when ...', fc.includes("[TIMING] cross shown '"));

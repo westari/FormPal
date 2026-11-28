@@ -364,6 +364,8 @@ export interface CoachInput {
   /** missed (Ari 2026-11-27): the engine's stroke went down the exercise's own path, out of the start zone and stopping short of the line (a real half rep). That stroke
    *  is itself the proof he is doing the exercise, so a Movement Match that is low only because of the rest before it (no rhythm yet) does not hide its cross. */
   strokeOnPath?: boolean;
+  /** missed (2026-11-28): the screen knows this cross is for a NEW stroke (not the one just judged), so the "one verdict per 0.35 s" rule does not hide it */
+  newStroke?: boolean;
 }
 export interface CoachVerdict { show: 'check' | 'x' | null; reason: string; why: string }
 
@@ -397,7 +399,7 @@ export function createCoach(opts: { log?: (m: string) => void } = {}): Coach {
       if (i.source === 'native' && i.onPath === false) return out(i, { show: null, reason: '', why: 'the counted rep went far below the exercise path (arms dropped / reaching): it is not this exercise, so no check and no X' });
       if (i.source === 'missed') {
         // a missed stroke never stacks on a verdict that was just shown (a counted rep always gets its own)
-        if (i.now - lastAt < K.oneVerdictPerSec * 1000) return out(i, { show: null, reason: '', why: 'a verdict was just shown' });
+        if (!i.newStroke && i.now - lastAt < K.oneVerdictPerSec * 1000) return out(i, { show: null, reason: '', why: 'a verdict was just shown' });
         // an unknown reason is still a cross ("Full movement"): a real attempt never gets silence
         const word = missedWord(i.missedReason, i.exerciseId) ?? 'Full movement';
         return out(i, { show: 'x', reason: word, why: `the engine saw a stroke start like a rep and not count (${i.missedReason})` + (lowMatch ? ' (Movement Match is low after a rest, but this stroke went down the exercise path: a real half rep)' : '') });

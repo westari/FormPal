@@ -39,6 +39,6 @@ const presses = ['shoulderPress', 'overheadPress', 'arnoldPress', 'dumbbellShoul
 check('the shoulder presses confirm the return in 2 frames (was 3), behind the start-position gate', presses.every((id) => E[id].exitConfirmFrames === 2 && E[id].startPositionGate));
 check('no other exercise changed its confirm frames', E.squat.exitConfirmFrames === undefined && E.curl.exitConfirmFrames === undefined);
 const fc = fs.readFileSync(path.join(__dirname, '..', 'app', 'formcheck.tsx'), 'utf8');
-check('the camera screen checks a held cross on every metric reading and on a timer at the expected return time (not only on the 200 ms tick)', fc.includes('checkHeldCrossRef.current(); } }') && fc.includes('setTimeout(() => checkHeldCrossRef.current(), CROSS_EXPECTED_RETURN_MS + 5);'));
+check('the camera screen checks a held cross on every metric reading and on a timer at the expected return time (not only on the 200 ms tick)', fc.includes('lastMetricRef.current = { v: parseFloat(mv[1]), t: Date.now() }; checkHeldCrossRef.current();') && fc.includes('setTimeout(() => checkHeldCrossRef.current(), CROSS_EXPECTED_RETURN_MS + 5);'));
 console.log(failed ? `\n${failed} FAILED` : '\nall passed');
 process.exit(failed ? 1 : 0);

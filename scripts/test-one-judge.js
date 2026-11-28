@@ -22,8 +22,10 @@ const check = (name, ok, detail) => { console.log(`${ok ? 'PASS' : 'FAIL'}  ${na
 // ── Part 1 ──
 console.log('--- Part 1: one judge (JS) ---');
 const fc = read('app/formcheck.tsx');
-check('the attempt detector handler does nothing on screen: no X, no soft rep, no taking a rep back', fc.includes('onAttemptRef.current = (_evs: DetectorEvent[]) => { /* nothing on screen */ };') && !/source: 'soft'|source: 'attempt'|softRepsRef\.current [+-]= 1|took back a counted rep/.test(fc));
-check('a check or X is shown from exactly two places: the native rep event and the native missed-attempt event', (fc.match(/coachRef\.verdict\(/g) || []).length === 2 && /addRepListener\(/.test(fc) && /addAttemptMissedListener\(/.test(fc));
+// (2026-11-28) the ONE exception: the stuck-rep watch (lib/repWatch.ts) counts a full press itself when the engine is stuck inside a rep, and the engine's late count
+// for that stretch is then taken off again (softRepsRef += 1 / -= 1). The attempt detector itself still does nothing on screen.
+check('the attempt detector handler does nothing on screen: no X, no soft rep, no taking a rep back (soft reps only from the stuck-rep watch)', fc.includes('onAttemptRef.current = (_evs: DetectorEvent[]) => { /* nothing on screen */ };') && !/source: 'soft'|source: 'attempt'|took back a counted rep/.test(fc) && (fc.match(/softRepsRef\.current [+-]= 1/g) || []).length === 2 && fc.includes('repWatchTickRef.current = () => {'));
+check('a check or X is shown from exactly three places: the native rep event, the native missed-attempt event (every cross goes through deliverCross), and the stuck-rep watch own check (2026-11-28)', (fc.match(/coachRef\.verdict\(/g) || []).length === 3 && /addRepListener\(/.test(fc) && /addAttemptMissedListener\(/.test(fc));
 {
   const c = GC.createCoach({});
   const m = { score: 80, trying: true, notTrying: false, haveData: true };
@@ -50,7 +52,7 @@ for (const name of ['2026-11-15', '2026-11-13']) {
   const gaps = shown.slice(1).map((v, i) => v.t - shown[i].t);
   check(`${name}: NO double verdicts: no two verdicts closer than 0.3 s unless both are counted reps (round 11: a half rep is no longer dropped for coming within 1.2 s of the verdict before it) (the engine counted two reps that fast)`, shown.slice(1).every((v, i) => v.t - shown[i].t >= 300 || (v.src === 'native' && shown[i].src === 'native')), 'closest ' + (Math.min(...gaps) / 1000).toFixed(2) + 's');
   check(`${name}: NO verdict while he is not moving: every verdict is within 0.4 s of a moment Movement Match does not call "not trying"`, shown.every((v) => res.rows.some((r) => Math.abs(r.t - v.t) <= 400 && !r.match.notTrying)));
-  check(`${name}: only native events judge (verdict sources are native reps, engine missed-attempts, and the screen's fallback cross for a stroke the engine gave no verdict at all, round 11)`, res.verdicts.every((v) => v.src === 'native' || v.src === 'missed' || v.src === 'silent' || v.src === 'camera'));
+  check(`${name}: only native events judge (verdict sources are native reps, engine missed-attempts, and the screen's fallback cross for a stroke the engine gave no verdict at all, round 11)`, res.verdicts.every((v) => v.src === 'native' || v.src === 'missed' || v.src === 'silent' || v.src === 'camera' || v.src === 'watch' || v.src === 'phantom'), JSON.stringify([...new Set(res.verdicts.map((v) => v.src))]));
   const restX = shown.filter((v) => v.src === 'missed').filter((v) => { const row = res.rows.reduce((a, b) => (Math.abs(b.t - v.t) < Math.abs(a.t - v.t) ? b : a)); return !row.match.movingNow && v.t - (reps.filter((e) => e.t <= v.t).slice(-1)[0] || { t: -1e9 }).t > 6000 && false; });
   check(`${name}: no half-rep X while the arms rest flat`, restX.length === 0);
 }

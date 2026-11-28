@@ -57,8 +57,9 @@ import { createMovementMatch } from '../lib/movementMatch';
 import { createCameraConfidence } from '../lib/cameraConfidence';
 import { createGuide, createCoach, createCalmLine, createCueHold, createStartReps, guideLine, GUIDE_LINES, handsMatter } from '../lib/guideCoach';
 import { getExerciseDef } from '../constants/exercises';
-import { crossDue, backAtStart, leftStartZone, deepHalfRep, CROSS_MAX_WAIT_MS, CROSS_EXPECTED_RETURN_MS } from '../lib/verdictTiming';
+import { crossDue, backAtStart, leftStartZone, deepHalfRep, startLevel, CROSS_MAX_WAIT_MS, CROSS_EXPECTED_RETURN_MS } from '../lib/verdictTiming';
 import { createSilentWatch, createPositionWatch, POSITION_GAP_WINDOW_MS } from '../lib/noSilentReps';
+import { createRepWatch, type RepWatch } from '../lib/repWatch';
 import { createSetupGuide, SETUP_TUNING, type SetupDecision } from '../lib/setupGuide';
 import { createAttemptDetector, type DetectorEvent } from '../lib/attemptDetector';
 import { hapticError, hapticMain, hapticSelect, hapticWarning } from '../lib/haptics';
@@ -984,10 +985,14 @@ export default function FormCheckScreen() {
   const outOfPositionRef = useRef(false);
   // the exercise's start lines (the start zone a stroke must leave to be a rep attempt, the same zone a held cross waits for)
   const startLinesRef = useRef<{ topAngle: number; repExitThreshold: number; repEnterThreshold: number } | null>(null);
+  // (2026-11-28) the screen's own watch for an engine stuck in a rep (lib/repWatch.ts): only for exercises with a start-position gate (the shoulder presses), the only ones that can get stuck that way
+  const repWatchRef = useRef<RepWatch | null>(null);
   { const dl = EXERCISE_DEFINITIONS[exerciseType] as any; startLinesRef.current = dl && typeof dl.topAngle === 'number' && typeof dl.repExitThreshold === 'number' && typeof dl.repEnterThreshold === 'number' ? { topAngle: dl.topAngle, repExitThreshold: dl.repExitThreshold, repEnterThreshold: dl.repEnterThreshold } : null; }
-  const deliverCrossRef = useRef<(reason: string, at: number, why: string, value: number | null, strokeOnPath?: boolean) => void>(() => {});
+  const deliverCrossRef = useRef<(reason: string, at: number, why: string, value: number | null, strokeOnPath?: boolean, newStroke?: boolean) => void>(() => {});
   // (2026-11-27) a held cross is checked the moment a metric reading arrives and when its expected return time is up, not only on the 200 ms tick
   const checkHeldCrossRef = useRef<() => void>(() => {});
+  const repWatchTickRef = useRef<() => void>(() => {});
+  const phantomCrossRef = useRef<(reached: number) => void>(() => {});
   const guideProblemRef = useRef(false);   // a camera-problem Guide line is on screen right now: the number follows it down at the quick rate
   const confidenceRef = useRef<number | null>(null);   // the live camera confidence (0-100), read by the meter
   const lastCountAtRef = useRef(0);                      // when the last rep counted (native or soft)
@@ -1029,7 +1034,12 @@ export default function FormCheckScreen() {
     const sub = addDebugLogListener(e => {
       console.log('[DEBUG]', e.message);
       if (e.message.indexOf('[AWAKE] native') === 0) nativeBuildSeen.current = 'new';
-      { const mv = /^\[METRIC\][^\n]*? value=([-\d.]+)/.exec(e.message) || /^\[REP-TRACE\][^\n]*?angle=([-\d.]+)/.exec(e.message); if (mv) { lastMetricRef.current = { v: parseFloat(mv[1]), t: Date.now() }; checkHeldCrossRef.current(); } }
+      { const mv = /^\[METRIC\][^\n]*? value=([-\d.]+)/.exec(e.message) || /^\[REP-TRACE\][^\n]*?angle=([-\d.]+)/.exec(e.message); if (mv) { lastMetricRef.current = { v: parseFloat(mv[1]), t: Date.now() }; checkHeldCrossRef.current();
+          if (trackingActiveRef.current && !readyPendingRef.current) { const sl = startLinesRef.current; if (sl && !repWatchRef.current && (EXERCISE_DEFINITIONS[exerciseType] as any)?.startPositionGate) { const dl = EXERCISE_DEFINITIONS[exerciseType] as any; repWatchRef.current = createRepWatch({ enter: sl.repEnterThreshold, startLevel: startLevel(sl), barely: Math.abs(sl.repEnterThreshold - (dl?.goodROMThreshold ?? sl.repEnterThreshold)) * (dl?.phantomGuardFraction ?? 0.3) }); }
+            const rmin = /repMinAngle=([-\d.]+)/.exec(e.message); repWatchRef.current?.sample(Date.now(), parseFloat(mv[1]), e.message.startsWith('[REP-TRACE]') || / state=down /.test(e.message), rmin ? parseFloat(rmin[1]) : undefined); repWatchTickRef.current(); } } }
+      { const ph = /^\[REP\] rejected .*?peak=([-\d.]+)\).*\(phantom\)/.exec(e.message);
+        if (ph && trackingActiveRef.current) { const already = repWatchRef.current ? repWatchRef.current.nativeRejected() : false;
+          if (!already) { const reached = parseFloat(ph[1]); console.log('[ONE-RESULT] the engine threw a rep away at its end (phantom: it barely passed the rep line, reached ' + reached.toFixed(1) + '): it gets its cross now'); phantomCrossRef.current(reached); } } }
       if (/^\[REP\] rejected .{1,3} tracking unreliable/.test(e.message)) { unreliableAtRef.current = Date.now(); console.log('[CAMERA] the engine rejected a rep: tracking unreliable (the camera cannot judge it): the number drops and the Guide says why'); }
       counterRef.feedLog(e.message, Date.now());
       matchRef.feed(e.message);
@@ -1049,6 +1059,7 @@ export default function FormCheckScreen() {
         const evs = attemptRef.current.feed(e.message);
         if (evs.length) { for (const ev of evs) if (ev.kind === 'attempt') {
           // a stroke that never left the start zone is barely moving, not a rep attempt: it gets no result (Ari 2026-11-27)
+          if (startLinesRef.current && (ev.outcome === 'missed' || ev.outcome === 'rejected') && ev.low <= startLinesRef.current.repEnterThreshold) { console.log('[ONE-RESULT] stroke #' + ev.n + ' went all the way down (low ' + ev.low.toFixed(1) + '): a FULL rep, never a backup cross (the engine counts it, or the stuck-rep watch does)'); continue; }
           if (startLinesRef.current && (ev.outcome === 'missed' || ev.outcome === 'rejected') && !leftStartZone(ev.low, startLinesRef.current)) { console.log('[ONE-RESULT] stroke #' + ev.n + ' ignored: it never left the start position (low ' + ev.low.toFixed(1) + '), barely moving is not a rep'); continue; }
           silentWatch.noteAttempt({ n: ev.n, outcome: ev.outcome, blocker: ev.blocker, lowAt: ev.lowAt }, Date.now(), Date.now() - unreliableAtRef.current < 3000);
         } }
@@ -1145,7 +1156,7 @@ export default function FormCheckScreen() {
               calibRef.current.reset();
               repDiagRef.current.reset();
               attemptRef.current.reset();
-              matchRef.reset(); confRef.reset(); guideEngine.reset(); coachRef.reset(); silentWatch.reset(); positionWatch.reset(); outOfPositionRef.current = false; pendingCrossRef.current = null;
+              matchRef.reset(); confRef.reset(); guideEngine.reset(); coachRef.reset(); silentWatch.reset(); positionWatch.reset(); outOfPositionRef.current = false; repWatchRef.current?.reset(); pendingCrossRef.current = null;
               confidenceRef.current = null; lastCountAtRef.current = 0; missedSinceCountRef.current = 0; setGuideTrack(null);
               softRepsRef.current = 0; softGoodRef.current = 0; lastNativeRep.current = null; nativeRepsRef.current = 0; nativeGoodRef.current = 0;
               setAttemptCue(null);
@@ -1275,17 +1286,54 @@ export default function FormCheckScreen() {
     // (a real half rep after a rest is shown even while Movement Match is low, but only when a READING shows the arms really came back up: a complete stroke, down and
     // back. So while Movement Match is low it does not go on the expected return time; it waits for that reading, or the most it may wait.)
     const mLow = (() => { const mm = matchRef.result(); return mm.haveData && mm.notTrying; })();
-    if (d.due && pc.onPath && mLow && val === null && /about back/.test(d.why)) return;
+    if (d.due && pc.onPath && mLow && !(val !== null && !!lines && backAtStart(val, lines)) && /about back/.test(d.why)) return;   // (2026-11-28: a reading on the way up used to deliver it withheld)
     if (d.due) { pendingCrossRef.current = null; deliverCrossRef.current(pc.reason, pc.at, d.why, val, pc.onPath && !!lines && backAtStart(val, lines)); }
   };
-  deliverCrossRef.current = (reason, at, why, value, strokeOnPath) => {
+  // (2026-11-28) a rep the engine threw away at its end (phantom guard) = a half press: its cross at once (the arms are back: the engine rejects it when it ends)
+  phantomCrossRef.current = (reached: number) => {
+    if (pendingCrossRef.current) { const old = pendingCrossRef.current; pendingCrossRef.current = null; deliverCrossRef.current(old.reason, old.at, 'a newer stroke arrived', lastMetricRef.current ? lastMetricRef.current.v : null); }
+    missedSinceCountRef.current += 1;
+    deliverCrossRef.current('short_bottom', Date.now(), 'the engine threw the rep away at its end (it barely passed the rep line, reached ' + reached.toFixed(1) + ')', lastMetricRef.current ? lastMetricRef.current.v : null, false);
+  };
+  // (2026-11-28) the stuck-rep watch (lib/repWatch.ts): a full press the engine did not count while stuck in its rep = a check and a rep from here; a half press then = a cross
+  repWatchTickRef.current = () => {
+    const w = repWatchRef.current; if (!w || repCounterOnly) return;
+    for (const ev of w.tick(Date.now())) {
+      if (ev.kind === 'half') {
+        console.log('[ONE-RESULT] ' + (ev.why === 'barely' ? 'the press only just touched the rep line (low ' + ev.low.toFixed(1) + '): the engine will throw it away, so it gets its cross now' : 'the engine is stuck in a rep (its start-position check did not see the elbows back down): the screen saw a HALF press end (low ' + ev.low.toFixed(1) + ')'));
+        if (pendingCrossRef.current) { const old = pendingCrossRef.current; pendingCrossRef.current = null; deliverCrossRef.current(old.reason, old.at, 'a newer stroke arrived', lastMetricRef.current ? lastMetricRef.current.v : null); }
+        missedSinceCountRef.current += 1;
+        deliverCrossRef.current('short_bottom', ev.endT, ev.why === 'barely' ? 'the press only just touched the rep line' : 'the screen saw a half press end while the engine was stuck in a rep', lastMetricRef.current ? lastMetricRef.current.v : null, false, true);
+        continue;
+      }
+      // a FULL press: it counts, and gets its check
+      const now = Date.now();
+      console.log('[ONE-RESULT] the engine is stuck in a rep (its start-position check did not see the elbows back down): the screen counts this FULL press itself (low ' + ev.low.toFixed(1) + ') and gives its check ' + (now - ev.endT) + ' ms after the arms were back');
+      softRepsRef.current += 1; softGoodRef.current += 1;
+      setReps(nativeRepsRef.current + softRepsRef.current); setGoodReps(nativeGoodRef.current + softGoodRef.current);
+      lastCountAtRef.current = now; missedSinceCountRef.current = 0;
+      silentWatch.noteAnswered(now);
+      if (pendingCrossRef.current) { const old = pendingCrossRef.current; pendingCrossRef.current = null; deliverCrossRef.current(old.reason, old.at, 'a counted rep arrived', lastMetricRef.current ? lastMetricRef.current.v : null); }
+      const timeSec = startTimestamp.current != null ? (now - startTimestamp.current) / 1000 : 0;
+      repEvents.current.push({ timeSec, good: true, reason: '' });
+      if (outOfPositionRef.current || statsRef.current?.personDetected === false) { console.log('[ONE-RESULT] that rep counts, but nothing is judged (out of position)'); continue; }
+      const cv = coachRef.verdict({ now, match: matchRef.result(), source: 'native', exerciseId: exerciseType, good: true, reason: '' });
+      if (!cv.show) continue;
+      lastJudgedAt.current = now;
+      setTimeout(() => setJudgedTick(t => t + 1), JUDGED_QUIET_MS + 50);
+      setFeedback({ good: cv.show === 'check', reason: cv.reason, seq: ++feedbackSeq.current });
+      hapticSelect();
+    }
+  };
+  deliverCrossRef.current = (reason, at, why, value, strokeOnPath, newStroke) => {
     const now = Date.now();
     silentWatch.noteAnswered(now);
+    repWatchRef.current?.noteAnswered();
     // out of position (walking to the phone, not clearly seen): nothing is judged (Ari 2026-11-27)
     if (outOfPositionRef.current) { console.log('[ONE-RESULT] missed attempt but NO X shown: out of position (not clearly seen), nothing is judged'); return; }
     // the camera cannot judge it while the Guide is saying so (the number is already capped) or nobody is seen
     if (statsRef.current?.personDetected === false || guideProblemRef.current) { console.log('[CUE] missed attempt but NO X shown: the camera cannot judge it (' + (guideProblemRef.current ? 'the Guide shows a camera problem' : 'no person') + ')'); return; }
-    const cv = coachRef.verdict({ now, match: matchRef.result(), source: 'missed', missedReason: reason, strokeOnPath, exerciseId: exerciseType });
+    const cv = coachRef.verdict({ now, match: matchRef.result(), source: 'missed', missedReason: reason, strokeOnPath, exerciseId: exerciseType, newStroke });
     if (cv.show !== 'x') return;
     lastJudgedAt.current = now;
     setTimeout(() => setJudgedTick(t => t + 1), JUDGED_QUIET_MS + 50);
@@ -1300,7 +1348,16 @@ export default function FormCheckScreen() {
     if (phase !== 'tracking') return;
     const repSub = addRepListener((rep: RepEvent) => {
       if (demoOpenRef.current) return;
+      // (2026-11-28) the engine's ONE late count for a stretch it was stuck in, whose presses the screen already counted and judged: no check, no extra rep
+      if (repWatchRef.current?.nativeRep()) {
+        softRepsRef.current -= 1; if (rep.good) softGoodRef.current -= 1;
+        nativeRepsRef.current = rep.reps; nativeGoodRef.current = rep.goodReps;
+        setReps(rep.reps + softRepsRef.current); setGoodReps(rep.goodReps + softGoodRef.current);
+        console.log('[ONE-RESULT] the engine counted ONE rep late for the stretch it was stuck in: the screen already counted and judged each press there, so this one adds nothing (no check, no extra rep)');
+        return;
+      }
       nativeRepsRef.current = rep.reps; nativeGoodRef.current = rep.goodReps;
+      repWatchRef.current?.noteAnswered();
       setReps(rep.reps + softRepsRef.current);
       setGoodReps(rep.goodReps + softGoodRef.current);
       lastNativeRep.current = { at: Date.now(), good: rep.good, retracted: false };
@@ -1359,6 +1416,8 @@ export default function FormCheckScreen() {
     const missSub = addAttemptMissedListener((ev) => {
       if (demoOpenRef.current || repCounterOnly) return;
       console.log('[ATTEMPT-MISSED] from the engine: ' + ev.reason + ' reached=' + ev.reached.toFixed(1) + ' needed=' + ev.needed.toFixed(1));
+      if (repWatchRef.current?.lateEngineHalf()) { console.log('[ONE-RESULT] engine half rep ignored: it came after that stroke already had its result (and no new stroke had started)'); return; }
+      repWatchRef.current?.engineHalf(Date.now());
       // ONE REP = ONE RESULT (Ari 2026-11-27): a "half rep" that never left the start zone is the arms settling / a small bounce right after a verdict, not a rep.
       // It gets no result, it does not change tracking, and the next real rep is judged normally.
       const sl = startLinesRef.current;
@@ -1709,6 +1768,7 @@ export default function FormCheckScreen() {
       // a held cross is shown the moment the arms are back at the start position (or after the most it may wait); a stroke with no verdict at all gets its cross here
       {
         checkHeldCrossRef.current();
+        repWatchTickRef.current();
         const sil = silentWatch.tick(now, { notTrying: m.haveData && m.notTrying, engineRejectedUnreliable: now - unreliableAtRef.current < 8000 || !!m.cut, lastPoseGapAt: counterRef.lastGapAt() });
         if (sil && sil.kind === 'cross') { console.log('[SILENT] stroke #' + sil.n + ' ended with no verdict from the engine: the screen gives it its cross (' + sil.reason + ')'); deliverCrossRef.current(sil.reason, now - 1300, 'no verdict came for stroke #' + sil.n, null); }
         else if (sil && sil.kind === 'camera') console.log('[SILENT] stroke #' + sil.n + ' ended with no verdict because tracking was unreliable: the camera cannot judge it (the number drops, the Guide says why)');

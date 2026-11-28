@@ -355,3 +355,87 @@ Also updated for the new behaviour (they pinned the old, wrong words or the old 
 5. Save your progress: title at the top, "FormPal" next to the logo.
 6. Paywall: all white edge to edge; only the list scrolls.
 7. After the merge, restart `npm run dev` once: logs/ should get a session-....log of the run before.
+
+
+---
+# Round 14 (2026-11-28): shoulder press counting fell apart after the start
+Merged origin/overnight-build first (clean). The log (latest.log of 2026-11-28, set 16:24:53-16:25:50; logs/ also had only the 11-27 session, which we already had) is saved as `scripts/fixtures/shoulder-press-2026-11-28.log.txt`.
+
+## What really happened (the cause is NOT one of last round's changes)
+The engine finishes a press only when its "back at the start" check says your elbows are back BELOW your shoulders, by a set margin (0.015 of the picture's height). In this set you held the rack with your elbows almost exactly level with your shoulders: the arm number sat at 86-88 for seconds, and that check read about 0.01, just under the margin. So the engine stayed INSIDE one rep while you kept pressing:
+- 16:25:00-16:25:07: 2 full presses inside one engine rep. It counted ONE at 16:25:07.8, when your elbows slowly drifted down while you stood still. That is the green check while standing still.
+- 16:25:27-16:25:36: 4 full presses and a half press inside one engine rep, ONE count at 16:25:36.0.
+- While the engine is inside a rep it does not look for half reps either, so those got nothing.
+- The screen's backup cross then filled some gaps 1-1.3 s late, and with the wrong words: "Full movement" for presses that were full (16:25:03.9, 16:25:31.1), and "Go higher" while you stood still at 16:25:43.8.
+That is "counted about half", "two reps in a row got nothing", "Full movement then a check while standing still", "results late". The "two counted at once" is the same thing: one count for several presses, then the next one right after.
+
+## 1. Each of last round's changes, replayed on this log
+The replay runs the log through the same code the screen runs (BEFORE = as on your phone). Out of 16 strokes:
+
+| Code | right | no result | two results | while still |
+|---|---|---|---|---|
+| as on your phone (round 13) | 5 | 7 | 1 | 2 |
+| without the 250 ms cross | 6 | 6 | 1 | 2 |
+| without the backup cross | 5 | 9 | 0 | 1 |
+| without the walking-away rule | 5 | 7 | 1 | 2 |
+| without the start-zone ("barely moving") filter | 5 | 7 | 1 | 2 |
+| AFTER this round | **16** | **0** | **0** | **0** |
+
+None of them caused it; switching any one off barely changes anything, because the engine itself was stuck. One real side effect of the 250 ms cross was found and fixed: a half press right after a rest (16:25:21.4) was withheld when a reading on the way up arrived first. The 2 confirm frames did not cause anything: no press was counted twice in this log (counts at least 1.3 s apart), and the stuck stretches came from the start-position check, which happens before the confirm frames. It stays at 2. On the 11-27 log, switching the start-zone filter off is clearly worse (10 of 20 right instead of 17, 7 strokes with two results), so it stays too.
+
+## 2. The fixes
+1. **The cause, in the exercise definition (works through Metro, the app sends it to the engine):** the shoulder presses now finish a rep when the elbows are back LEVEL with the shoulders (start-position margin 0, was 0.015). A rep still has to reach the lockout first (the arm number under 50, elbows above the shoulders), so a rep can never be counted on the way up. From the engine's own printed readings on the 11-27 and 11-28 logs, every counted press would have finished about 0.2 s sooner, and the two stuck ones 1.5 s and 4.7 s sooner. This is a change to how the engine counts, so only your next set can fully prove it.
+2. **A safety net on the screen for an engine that gets stuck in a rep again (lib/repWatch.ts):** the screen follows the arm number itself (the engine's own 10-a-second readings while it is in a rep).
+   - A FULL press the engine does not count, while it is still stuck 0.52 s after your arms are back (it gets its chance first: its check can carry a form fault), gets its check from the screen and counts.
+   - A HALF press while it is stuck gets its cross at once.
+   - The ONE late count the engine then makes for that stuck stretch is swallowed: no check, no extra rep. Your rep total stays right.
+   - When the engine is not stuck, the screen stays quiet: the engine's own check and cross are used, as before.
+3. **A press that only just touches the rep line** (16:25:40.2, down to 49.7): the engine throws it away (too little past the line), but only after its start-position check lets it finish, 1 s later, and with nothing on screen. Now it gets "Go higher" the moment it ends, and the engine's later rejection adds nothing.
+4. **A half press the engine did not report at all** (quick dips; in the 11-27 log at 19:09:38.9 and 40.5) gets its cross 0.25 s after it ends, unless the engine reported it.
+5. **The backup cross never says "Full movement" for a press that went all the way down** any more (that was always a stuck engine, not a short rep), and an engine half-rep event that arrives after that stroke already had its result is ignored.
+
+## 3. This log, every stroke, before and after
+"+0.30 s" = how long after the stroke ended (arms back in the start zone) the result came.
+
+| # | When | What he did | Should get | BEFORE (on his phone) | AFTER |
+|---|---|---|---|---|---|
+| 1 | 16:24:55.8 | full press (down to 39.2) | one check | CHECK (+0.30 s) | CHECK (+0.30 s) |
+| 2 | 16:24:57.0 | full press (down to 34.3) | one check | CHECK (+0.32 s) | CHECK (+0.32 s) |
+| 3 | 16:24:58.6 | full press (down to 37.0) | one check | CHECK (+0.40 s) | CHECK (+0.40 s) |
+| 4 | 16:25:00.5 | full press (down to 32.9) | one check | nothing | CHECK (+0.56 s) |
+| 5 | 16:25:02.3 | full press (down to 32.4) | one check | X "Full movement" (+0.90 s) | CHECK (+0.55 s) |
+| 6 | 16:25:21.4 | half press (down to 64.2) | one cross "Go higher" | nothing | X "Go higher" (+0.00 s) |
+| 7 | 16:25:22.6 | full press (down to 47.6) | one check | nothing | CHECK (+0.55 s) |
+| 8 | 16:25:23.9 | half press (down to 63.2) | one cross "Go higher" | CHECK (+0.50 s) | X "Go higher" (+0.04 s) |
+| 9 | 16:25:25.4 | half press (down to 70.9) | one cross "Go higher" | X "Go higher" (-0.10 s) | X "Go higher" (-0.10 s) |
+| 10 | 16:25:27.8 | full press (down to 48.7) | one check | nothing | CHECK (+0.55 s) |
+| 11 | 16:25:29.6 | full press (down to 48.5) | one check | X "Full movement" (+1.15 s) | CHECK (+0.55 s) |
+| 12 | 16:25:31.3 | full press (down to 47.6) | one check | nothing | CHECK (+0.54 s) |
+| 13 | 16:25:33.7 | full press (down to 31.1) | one check | nothing | CHECK (+0.55 s) |
+| 14 | 16:25:35.2 | half press (down to 56.8) | one cross "Go higher" | X "Go higher" + CHECK (-0.25 s, +0.40 s) | X "Go higher" (+0.05 s) |
+| 15 | 16:25:37.4 | full press (down to 48.0) | one check | CHECK (+0.40 s) | CHECK (+0.40 s) |
+| 16 | 16:25:40.2 | half press (down to 49.7) | one cross "Go higher" | nothing | X "Go higher" (+0.00 s) |
+
+While he stood still: BEFORE 16:25:07.8 CHECK (native); 16:25:43.8 X Go higher (silent). AFTER nothing.
+
+## 4. The rules, on every real log (`scripts/test-rep-results.js`)
+- **Strict, on the logs from the current native build (11-27, 11-27b, 11-28):** every stroke gets exactly one result of the right kind (full = check, half = cross "Go higher"); nothing while standing still; nothing twice; never a stroke without a result. All three pass: 11-27 20/20 (was 17/20), 11-27b 15/15 (was 15/15), 11-28 16/16 (was 5/16).
+- **Older logs (11-02 to 11-25):** these came from older native builds (no half-rep events from the engine, other thresholds), and between reps the log has the arm number only 2.5 times a second, so the replay has to guess. They are checked for "no worse than before" and all pass. Strokes with no result went down or stayed the same (e.g. 11-13 13 -> 3, 11-15 9 -> 1, 11-16 10 -> 1, 11-25 6 -> 0, 11-10 9 -> 9). But "two results" went UP on some of them (11-11b 0 -> 4, 11-13 1 -> 4, 11-16b 0 -> 4). I checked those: they are where the replay has to invent the old engine's half reps from those sparse readings and splits one stroke differently from the screen. That cannot happen with the current build, which reports half reps itself; on the three current-build logs it is 0. I am telling you because I could not prove it either way on those old logs.
+
+## 5. Timing (honest)
+- **Crosses:** within 0.3 s of the stroke ending on all three current logs (worst 296 ms on 11-27, 47 ms on 11-28).
+- **Checks:** the engine's own check comes 0.3-0.5 s after your arms are back in these recordings. Most of that is the start-position check plus 2 confirm frames at about 10 frames a second; it is native timing and the screen cannot make the engine count sooner. The start-position change above should bring it to about 0.1-0.3 s (about 0.2 s sooner, measured from the engine's own readings). The screen's own check, when the engine is stuck, comes about 0.55 s after: it gives the engine its chance first (the engine's check can carry a form fault like "Stay upright").
+
+## 6. What only native code can fix
+- The engine stops looking for half reps while it is inside a rep, and its half-rep tracker drops very quick dips. The screen now covers both, but only from the readings it gets (10 a second inside a rep, 2.5 a second outside), so a very fast half press between reps could still slip past both.
+- The check's last 0.1-0.2 s (confirm frames at about 10 frames a second) is native.
+- No new build is needed for anything in this round; it all works through Metro. The only native addition is still the `[ATTEMPT-DROPPED]` log line from round 12, which needs the next build.
+
+## Logs to look for next time
+`[ONE-RESULT] the engine is stuck in a rep ...` (the screen counted a press itself), `[ONE-RESULT] the engine counted ONE rep late ...` (the late count swallowed), `[ONE-RESULT] the engine threw a rep away at its end ...`, `[ONE-RESULT] the press only just touched the rep line ...`. If the start-position change works, the first two should not appear at all.
+
+## Tests (121 of 121 pass)
+New: `test-rep-results.js` (every log, BEFORE / AFTER, the rules, the table), `scripts/lib/rep-truth.js` (what he actually did, from the log), `scripts/lib/rep-replay.js`, `scripts/lib/press-fsm-mirror.js` (a rough copy of the engine's rep counter; too rough to replay the gate change exactly, so the gate numbers above come from the engine's own printed readings instead). Updated the pipeline replay (`scripts/lib/pipeline.js`) to do exactly what the screen does now.
+
+## Test on your phone
+Do one shoulder press set the way you did today (elbows level at the bottom), with a few half presses and a pause in the middle, then send the log. Every press should get its check right away, every half press "Go higher", and nothing while you stand still.

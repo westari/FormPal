@@ -91,7 +91,7 @@ check('the screen\'s own fallback cross (attempt detector) uses the same per-exe
 check('the "why not counting" words too (a bench press used to get "Go higher" from its name)', RD.shortMovementReason('barbellBenchPress') === 'Go lower' && RD.shortMovementReason('shoulderPress') === 'Go higher' && RD.shortMovementReason('tricepPushdown') === 'Straighten arms');
 check('every word the Coach can show is in its word list (never mixed up with a Guide line)', rows.every((r) => S.COACH_WORDS.includes(r.work) && S.COACH_WORDS.includes(r.back)), rows.filter((r) => !S.COACH_WORDS.includes(r.work) || !S.COACH_WORDS.includes(r.back)).map((r) => r.id + ' ' + r.work + '/' + r.back).join(', '));
 const fc = fs.readFileSync(path.join(__dirname, '..', 'app', 'formcheck.tsx'), 'utf8');
-check('the camera screen passes the exercise to the Coach for half reps AND counted reps', fc.includes("source: 'missed', missedReason: reason, strokeOnPath, exerciseId: exerciseType }") && fc.includes("source: 'native', exerciseId: exerciseType,"));
+check('the camera screen passes the exercise to the Coach for half reps AND counted reps', fc.includes("source: 'missed', missedReason: reason, strokeOnPath, exerciseId: exerciseType, newStroke }") && fc.includes("source: 'native', exerciseId: exerciseType,"));
 
 // the real log: Ari's half shoulder presses
 const parse = (l) => { const m = /^(\d\d):(\d\d):(\d\d\.\d+) \S+ \[DEBUG\] (.*)$/.exec(l) || /^(\d\d):(\d\d):(\d\d\.\d+) \S+ (.*)$/.exec(l); return m ? { t: (+m[1] * 3600 + +m[2] * 60 + parseFloat(m[3])) * 1000, line: m[4] } : null; };
