@@ -4308,7 +4308,13 @@ export function isRepCounterExercise(id: string): boolean {
     const d = defs[id];
     if (!d) continue;
     // PLACEHOLDERS: startMin is in raw frame-height units (0.015 = about 5% of a standing torso in a full-body frame).
-    d.startPositionGate = { metric: SHOULDER_PRESS_GATE_METRIC, startMin: 0.015, peakMax: 0.0 };
+    // (Ari 2026-11-28: "it counted only about half his reps", a green check while he stood still.) startMin was 0.015: the elbow had to be clearly BELOW the
+    // shoulder before a press could finish. He held the rack with his elbows level with his shoulders (the arm number 86-88, the gate about 0.01), so the engine
+    // stayed inside one rep through 2, then 5 presses, and counted ONE when his elbows drifted down while he stood still. 0 = the elbows back level with the
+    // shoulders, which is the start of a press. A rep still has to start at the lockout (the number under 50) and the elbows must have been above the shoulders
+    // (peakMax), so this cannot count a rep on the way up. Measured on the real 11-27 / 11-28 logs: every counted press would finish about 0.2 s sooner, the stuck
+    // ones 1.5 and 4.7 s sooner. PLACEHOLDER 0 (from those gate readings: 0.015 at 86.6, 0.022 at 84.8 ...).
+    d.startPositionGate = { metric: SHOULDER_PRESS_GATE_METRIC, startMin: 0.0, peakMax: 0.0 };
     // (Ari 2026-11-27: "the check still comes a bit late") the engine analyses about 10 frames a second, so the default 3 confirm frames held the check about 0.3 s
     // after the gate already said the arms were back (2026-11-27 log: arms back 87.9 at 46.22, counted at 46.52). For these presses the directional gate above
     // (overhead reached, elbows back below the shoulders) is what stops a mid-rep count, so 2 frames are enough: the check lands about 0.1 s sooner.

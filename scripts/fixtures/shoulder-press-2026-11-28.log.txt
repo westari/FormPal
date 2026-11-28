@@ -1,0 +1,1637 @@
+2026-11-28T16:22:49.319Z [session] start
+16:22:49.328 [warn] The native view manager for module(ARBodyExperiment_ARBodyExperimentView) ) from NativeViewManagerAdapter isn't exported by expo-modules-core. Views of this type may not render correctly. Exported view managers: [ExpoVideo, SymbolModule_SymbolView, ExpoRouterNativeLinkPreview_NativeLinkPreviewContentView, ExpoAppleAuthentication_AppleAuthenticationButton, ExpoRouterNativeLinkPreview, ExpoRouterNativeLinkPreview_NativeLinkPreviewView, ExpoLinearGradient, ExpoBlurView, ExpoImage_ImageView, ExpoImage, ExpoAppleAuthentication, ExpoVideo_VideoView, ExpoGlassEffect, ExpoCamera_CameraView, ExpoLinearGradient_LinearGradientView, ExpoCamera, SymbolModule, ExpoVideo_VideoAirPlayButtonView, ExpoGlassEffect_GlassView, ExpoBlurView_BlurView, ATHLTCamera, ATHLTCamera_ATHLTCameraView, ExpoGlassEffect_GlassContainer, ExpoRouterNativeLinkPreview_LinkPreviewNativeActionView].
+16:22:49.332 [log] [cue] build cue-6
+16:22:49.343 [log] [formcheck] build fc-7
+16:22:49.649 [log] [VideoControls] build vc-8
+16:22:49.654 [log] [recap] build warm-5
+16:22:49.654 [log] [recap-debug] build warm-5 loaded 11:22:49 AM
+16:22:49.654 [log] [rep-feedback] build warm-5
+16:22:49.654 [log] [rep-feedback-debug] build warm-5 loaded 11:22:49 AM
+16:22:49.760 [warn] [Layout children]: No route named "workout/run" exists in nested children: ["analyze-video","ar-experiment","audio-settings","calibrate","camera-tips","create-workout","cue","customize","exercise-picker","feedback-preview","form-checks","formcheck","index","learn-moves","log-session","muscle-ranks","my-workouts","onboarding-test","onboarding","progress-photo-screen","recap","rep-feedback","streak-screen","(tabs)","goal/[id]","move/[id]","workout"]
+16:22:49.791 [log] [LAUNCH] fonts loaded 472ms after the app code started
+16:22:49.806 [log] [TABS] layout mounted, tabs: index, train, plus, progress, profile | inactive tabs detached natively (web views stay loaded)
+16:22:49.890 [log] [TRAIN] mounted train-4
+16:22:49.890 [log] [TRAIN] html file: name traintab.html | md5 6e71acbc | uri ?unstable_path=.%2Fassets%2Fapp%20screens/traintab.html?platform=ios&hash=6e71acbc518f4149c049ed6b4eb39908
+16:22:49.892 [log] [TAB-LAG] progress mounted (data prefetch starts now)
+16:22:49.894 [log] [TAB-LAG] profile mounted (data prefetch starts now)
+16:22:49.913 [log] [TRAIN] rendered; container 402x874
+16:22:49.940 [log] [TAB-LAG] profile data ready 47ms after mount (before the tab was shown)
+16:22:49.947 [log] [TAB-LAG] progress data ready 56ms after mount (before the tab was shown)
+16:22:50.727 [log] [THUMB] clip already gone, cannot keep it 1793562362803
+16:22:50.728 [log] [THUMB] clip already gone, cannot keep it 1793565085549
+16:22:50.729 [log] [THUMB] clip already gone, cannot keep it 1793649685649
+16:22:50.731 [log] [THUMB] clip already gone, cannot keep it 1793651336103
+16:22:50.733 [log] [THUMB] clip already gone, cannot keep it 1793721086555
+16:22:50.734 [log] [THUMB] clip already gone, cannot keep it 1793721137332
+16:22:50.736 [log] [THUMB] clip already gone, cannot keep it 1793723526676
+16:22:50.737 [log] [THUMB] clip already gone, cannot keep it 1793723568725
+16:22:50.739 [log] [THUMB] clip already gone, cannot keep it 1793724307566
+16:22:50.740 [log] [THUMB] clip already gone, cannot keep it 1793744661268
+16:22:50.741 [log] [THUMB] clip already gone, cannot keep it 1793919900492
+16:22:50.743 [log] [THUMB] clip already gone, cannot keep it 1793920145227
+16:22:50.744 [log] [THUMB] clip already gone, cannot keep it 1793921943401
+16:22:50.746 [log] [THUMB] clip already gone, cannot keep it 1793923975496
+16:22:50.747 [log] [THUMB] clip already gone, cannot keep it 1794167843217
+16:22:50.748 [log] [THUMB] clip already gone, cannot keep it 1794349832025
+16:22:51.522 [log] [THUMB] clip already gone, cannot keep it 1793562362803
+16:22:51.524 [log] [THUMB] clip already gone, cannot keep it 1793565085549
+16:22:51.525 [log] [THUMB] clip already gone, cannot keep it 1793649685649
+16:22:51.527 [log] [THUMB] clip already gone, cannot keep it 1793651336103
+16:22:51.528 [log] [THUMB] clip already gone, cannot keep it 1793721086555
+16:22:51.529 [log] [THUMB] clip already gone, cannot keep it 1793721137332
+16:22:51.531 [log] [THUMB] clip already gone, cannot keep it 1793723526676
+16:22:51.532 [log] [THUMB] clip already gone, cannot keep it 1793723568725
+16:22:51.534 [log] [THUMB] clip already gone, cannot keep it 1793724307566
+16:22:51.535 [log] [THUMB] clip already gone, cannot keep it 1793744661268
+16:22:51.537 [log] [THUMB] clip already gone, cannot keep it 1793919900492
+16:22:51.538 [log] [THUMB] clip already gone, cannot keep it 1793920145227
+16:22:51.539 [log] [THUMB] clip already gone, cannot keep it 1793921943401
+16:22:51.541 [log] [THUMB] clip already gone, cannot keep it 1793923975496
+16:22:51.543 [log] [THUMB] clip already gone, cannot keep it 1794167843217
+16:22:51.544 [log] [THUMB] clip already gone, cannot keep it 1794349832025
+16:22:51.574 [log] [TRAIN] focused; insets 62 34
+16:22:51.654 [log] [TAB-LAG] home shown again | page already visible: NO (it is loading again)
+16:22:51.662 [log] [TRAIN] html images: flame ok, 4 photos
+16:22:51.694 [log] [TRAIN] html file: size 450139 chars | fnv e448ea90
+16:22:51.721 [warn] [Layout children]: No route named "workout/run" exists in nested children: ["analyze-video","ar-experiment","audio-settings","calibrate","camera-tips","create-workout","cue","customize","exercise-picker","feedback-preview","form-checks","formcheck","index","learn-moves","log-session","muscle-ranks","my-workouts","onboarding-test","onboarding","progress-photo-screen","recap","rep-feedback","streak-screen","(tabs)","goal/[id]","move/[id]","workout"]
+16:22:51.737 [log] [TRAIN] data loaded: plan 18 workouts | sessions 128
+16:22:51.740 [log] [TRAIN] data pushed to page; today = My workout | streak 0 | my workouts 3
+16:22:52.540 [log] [THUMB] clip already gone, cannot keep it 1793562362803
+16:22:52.542 [log] [THUMB] clip already gone, cannot keep it 1793565085549
+16:22:52.543 [log] [THUMB] clip already gone, cannot keep it 1793649685649
+16:22:52.545 [log] [THUMB] clip already gone, cannot keep it 1793651336103
+16:22:52.546 [log] [THUMB] clip already gone, cannot keep it 1793721086555
+16:22:52.548 [log] [THUMB] clip already gone, cannot keep it 1793721137332
+16:22:52.549 [log] [THUMB] clip already gone, cannot keep it 1793723526676
+16:22:52.551 [log] [THUMB] clip already gone, cannot keep it 1793723568725
+16:22:52.553 [log] [THUMB] clip already gone, cannot keep it 1793724307566
+16:22:52.555 [log] [THUMB] clip already gone, cannot keep it 1793744661268
+16:22:52.556 [log] [THUMB] clip already gone, cannot keep it 1793919900492
+16:22:52.557 [log] [THUMB] clip already gone, cannot keep it 1793920145227
+16:22:52.559 [log] [THUMB] clip already gone, cannot keep it 1793921943401
+16:22:52.560 [log] [THUMB] clip already gone, cannot keep it 1793923975496
+16:22:52.562 [log] [THUMB] clip already gone, cannot keep it 1794167843217
+16:22:52.563 [log] [THUMB] clip already gone, cannot keep it 1794349832025
+16:22:52.565 [log] [TRAIN] web view load start
+16:22:52.565 [log] [PROFILE] web view load start +2708ms after mount
+16:22:52.565 [log] [PROFILE] page asked for data; sending
+16:22:52.566 [log] [TRAIN] page asked for data; sending
+16:22:52.580 [log] [PROFILE] web view load end
+16:22:52.580 [log] [TRAIN] web view load end #1
+16:22:52.580 [log] [PROFILE] page asked for data; sending
+16:22:52.596 [warn] [Layout children]: No route named "workout/run" exists in nested children: ["analyze-video","ar-experiment","audio-settings","calibrate","camera-tips","create-workout","cue","customize","exercise-picker","feedback-preview","form-checks","formcheck","index","learn-moves","log-session","muscle-ranks","my-workouts","onboarding-test","onboarding","progress-photo-screen","recap","rep-feedback","streak-screen","(tabs)","goal/[id]","move/[id]","workout"]
+16:22:52.655 [log] [THUMB] clip file is gone for workout 1794349833313
+16:22:52.658 [log] [THUMB] clip file is gone for workout 1793923976716
+16:22:52.660 [log] [THUMB] clip file is gone for workout 1793921944474
+16:22:52.663 [log] [THUMB] clip file is gone for workout 1793920145846
+16:22:52.665 [log] [THUMB] clip file is gone for workout 1793919916365
+16:22:52.670 [log] [THUMB] clip file is gone for workout 1793744662253
+16:22:52.673 [log] [THUMB] clip file is gone for workout 1793724308690
+16:22:52.675 [log] [THUMB] clip file is gone for workout 1793723569135
+16:22:52.678 [log] [THUMB] clip file is gone for workout 1793723527690
+16:22:52.680 [log] [THUMB] clip file is gone for workout 1793721138056
+16:22:52.683 [log] [THUMB] clip file is gone for workout 1793721087511
+16:22:52.686 [log] [THUMB] clip file is gone for workout 1793651337215
+16:22:52.690 [log] [THUMB] clip file is gone for workout 1793649742758
+16:22:52.695 [log] [THUMB] clip file is gone for workout 1793565086253
+16:22:52.697 [log] [THUMB] clip file is gone for workout 1793562364013
+16:22:52.698 [log] [TRAIN] page asked for data; sending
+16:22:53.445 [log] [THUMB] clip already gone, cannot keep it 1793562362803
+16:22:53.446 [log] [THUMB] clip already gone, cannot keep it 1793565085549
+16:22:53.448 [log] [THUMB] clip already gone, cannot keep it 1793649685649
+16:22:53.449 [log] [THUMB] clip already gone, cannot keep it 1793651336103
+16:22:53.450 [log] [THUMB] clip already gone, cannot keep it 1793721086555
+16:22:53.452 [log] [THUMB] clip already gone, cannot keep it 1793721137332
+16:22:53.453 [log] [THUMB] clip already gone, cannot keep it 1793723526676
+16:22:53.455 [log] [THUMB] clip already gone, cannot keep it 1793723568725
+16:22:53.456 [log] [THUMB] clip already gone, cannot keep it 1793724307566
+16:22:53.458 [log] [THUMB] clip already gone, cannot keep it 1793744661268
+16:22:53.459 [log] [THUMB] clip already gone, cannot keep it 1793919900492
+16:22:53.461 [log] [THUMB] clip already gone, cannot keep it 1793920145227
+16:22:53.462 [log] [THUMB] clip already gone, cannot keep it 1793921943401
+16:22:53.464 [log] [THUMB] clip already gone, cannot keep it 1793923975496
+16:22:53.465 [log] [THUMB] clip already gone, cannot keep it 1794167843217
+16:22:53.467 [log] [THUMB] clip already gone, cannot keep it 1794349832025
+16:22:53.469 [log] [THUMB] no clip logged for workout 1792943478451 | nearest logged clip 1793562362803 is 618884s from it (window: 1792943410s..+5s)
+16:22:53.469 [log] [THUMB] no clip logged for workout 1792943410423 | nearest logged clip 1793562362803 is 618952s from it (window: 1792706594s..+5s)
+16:22:53.469 [log] [THUMB] no clip logged for workout 1792706593536 | nearest logged clip 1793562362803 is 855769s from it (window: 0s..+5s)
+16:22:53.469 [log] [PROFILE] page ready +3612ms after mount
+16:22:53.469 [log] [TAB-LAG] profile first open: shown -> ready 1833ms | data ready 1696ms BEFORE the tab was shown | page load start +929ms, load end +944ms, asked for data +929ms, data pushed +929ms, ready +1833ms
+16:22:53.469 [log] [TRAIN] page ready (layout + data + logic all in place, page still)
+16:22:53.469 [log] [TAB-LAG] progress first open: shown -> ready 1877ms | data ready 1645ms BEFORE the tab was shown | page load start +973ms, load end +988ms, asked for data +974ms, data pushed +974ms, ready +1877ms
+16:22:53.469 [log] [TRAIN] page fingerprint: cards=7 quickStart=1 myWorkouts=1 practice=1 oldHero=0 title=Train
+16:22:53.470 [warn] [Layout children]: No route named "workout/run" exists in nested children: ["analyze-video","ar-experiment","audio-settings","calibrate","camera-tips","create-workout","cue","customize","exercise-picker","feedback-preview","form-checks","formcheck","index","learn-moves","log-session","muscle-ranks","my-workouts","onboarding-test","onboarding","progress-photo-screen","recap","rep-feedback","streak-screen","(tabs)","goal/[id]","move/[id]","workout"]
+16:22:53.485 [log] [LAUNCH] first screen allowed 4166ms after the app code started | fonts: loaded
+16:22:53.486 [log] [LAUNCH] splash hidden 4166ms after the app code started (all four tab pages have painted)
+16:22:53.489 [log] [THUMB] clip file is gone for workout 1794349833313
+16:22:53.492 [log] [THUMB] clip file is gone for workout 1793923976716
+16:22:53.495 [log] [THUMB] clip file is gone for workout 1793921944474
+16:22:53.497 [log] [THUMB] clip file is gone for workout 1793920145846
+16:22:53.500 [log] [THUMB] clip file is gone for workout 1793919916365
+16:22:53.502 [log] [THUMB] clip file is gone for workout 1793744662253
+16:22:53.505 [log] [THUMB] clip file is gone for workout 1793724308690
+16:22:53.507 [log] [THUMB] clip file is gone for workout 1793723569135
+16:22:53.510 [log] [THUMB] clip file is gone for workout 1793723527690
+16:22:53.513 [log] [THUMB] clip file is gone for workout 1793721138056
+16:22:53.515 [log] [THUMB] clip file is gone for workout 1793721087511
+16:22:53.518 [log] [THUMB] clip file is gone for workout 1793651337215
+16:22:53.520 [log] [THUMB] clip file is gone for workout 1793649742758
+16:22:53.523 [log] [THUMB] clip file is gone for workout 1793565086253
+16:22:53.525 [log] [THUMB] clip file is gone for workout 1793562364013
+16:22:54.250 [log] [THUMB] clip already gone, cannot keep it 1793562362803
+16:22:54.252 [log] [THUMB] clip already gone, cannot keep it 1793565085549
+16:22:54.253 [log] [THUMB] clip already gone, cannot keep it 1793649685649
+16:22:54.255 [log] [THUMB] clip already gone, cannot keep it 1793651336103
+16:22:54.256 [log] [THUMB] clip already gone, cannot keep it 1793721086555
+16:22:54.258 [log] [THUMB] clip already gone, cannot keep it 1793721137332
+16:22:54.259 [log] [THUMB] clip already gone, cannot keep it 1793723526676
+16:22:54.260 [log] [THUMB] clip already gone, cannot keep it 1793723568725
+16:22:54.262 [log] [THUMB] clip already gone, cannot keep it 1793724307566
+16:22:54.264 [log] [THUMB] clip already gone, cannot keep it 1793744661268
+16:22:54.266 [log] [THUMB] clip already gone, cannot keep it 1793919900492
+16:22:54.267 [log] [THUMB] clip already gone, cannot keep it 1793920145227
+16:22:54.268 [log] [THUMB] clip already gone, cannot keep it 1793921943401
+16:22:54.270 [log] [THUMB] clip already gone, cannot keep it 1793923975496
+16:22:54.271 [log] [THUMB] clip already gone, cannot keep it 1794167843217
+16:22:54.273 [log] [THUMB] clip already gone, cannot keep it 1794349832025
+16:22:54.274 [log] [THUMB] no clip logged for workout 1792943478451 | nearest logged clip 1793562362803 is 618884s from it (window: 1792943410s..+5s)
+16:22:54.275 [log] [THUMB] no clip logged for workout 1792943410423 | nearest logged clip 1793562362803 is 618952s from it (window: 1792706594s..+5s)
+16:22:54.275 [log] [THUMB] no clip logged for workout 1792706593536 | nearest logged clip 1793562362803 is 855769s from it (window: 0s..+5s)
+16:22:54.309 [log] [TAB-LAG] cover lifted 4448ms after the tab bar mounted | all four pages ready: yes
+16:22:54.391 [log] [DONE] spare page loaded and ready
+16:22:55.545 [log] [warm:recap] warm (epoch 0)
+16:22:57.731 [warn] [Layout children]: No route named "workout/run" exists in nested children: ["analyze-video","ar-experiment","audio-settings","calibrate","camera-tips","create-workout","cue","customize","exercise-picker","feedback-preview","form-checks","formcheck","index","learn-moves","log-session","muscle-ranks","my-workouts","onboarding-test","onboarding","progress-photo-screen","recap","rep-feedback","streak-screen","(tabs)","goal/[id]","move/[id]","workout"]
+16:22:57.745 [log] [LAUNCH] first screen allowed 8426ms after the app code started | fonts: loaded
+16:22:57.746 [log] [LAUNCH] splash hidden 8427ms after the app code started (all four tab pages have painted)
+16:23:05.362 [log] [CAL] open: tap->message 48ms, message->animation start 1ms, start->next frame 7ms, total tap->first frame 56ms
+16:23:07.280 [log] [CAL] open: tap->message 67ms, message->animation start 0ms, start->next frame 7ms, total tap->first frame 74ms
+16:23:10.304 [log] [CAL] open: tap->message 65ms, message->animation start 1ms, start->next frame 10ms, total tap->first frame 76ms
+16:23:11.523 [log] [CAL] open: tap->message 49ms, message->animation start 1ms, start->next frame 13ms, total tap->first frame 63ms
+16:23:18.905 [log] [CAL] open: tap->message 82ms, message->animation start 0ms, start->next frame 11ms, total tap->first frame 93ms
+16:23:25.796 [log] [TRAIN] focused; insets 62 34
+16:23:25.796 [log] [TAB-LAG] train shown again 20ms after the tap | page already visible: yes
+16:23:25.806 [log] [TRAIN] data loaded: plan 18 workouts | sessions 128
+16:23:25.809 [log] [TRAIN] data unchanged, not pushed again
+16:23:29.540 [log] [TRAIN] focused; insets 62 34
+16:23:29.541 [log] [TAB-LAG] train shown again 3764ms after the tap | page already visible: yes
+16:23:29.545 [log] [TRAIN] data loaded: plan 18 workouts | sessions 128
+16:23:29.547 [log] [TRAIN] data unchanged, not pushed again
+16:23:35.452 [log] [TRAIN] focused; insets 62 34
+16:23:35.453 [log] [TAB-LAG] train shown again 9676ms after the tap | page already visible: yes
+16:23:35.456 [log] [TRAIN] data loaded: plan 18 workouts | sessions 128
+16:23:35.462 [log] [TRAIN] data unchanged, not pushed again
+16:24:03.704 [log] [TRAIN] focused; insets 62 34
+16:24:03.704 [log] [TAB-LAG] train shown again 37928ms after the tap | page already visible: yes
+16:24:03.708 [log] [TRAIN] data loaded: plan 18 workouts | sessions 128
+16:24:03.711 [log] [TRAIN] data unchanged, not pushed again
+16:24:06.875 [log] [TRAIN] focused; insets 62 34
+16:24:06.875 [log] [TAB-LAG] train shown again 41099ms after the tap | page already visible: yes
+16:24:06.879 [log] [TRAIN] data loaded: plan 18 workouts | sessions 128
+16:24:06.887 [log] [TRAIN] data unchanged, not pushed again
+16:24:08.632 [log] [TRAIN] search opened: the bar is on the page's own box and rises with the keyboard
+16:24:12.032 [log] [TRAIN] search opened: the bar is on the page's own box and rises with the keyboard
+16:24:17.062 [warn] Unable to get the view config for %s from module &s default view ATHLTCamera_ATHLTCameraView
+16:24:17.079 [log] [AWAKE] camera screen open, app state active, keep-awake held every 15s
+16:24:17.080 [log] [BRIGHTNESS] expo-brightness is NOT in this build: the flash cannot raise the brightness (old build)
+16:24:17.095 [log] [AWAKE] screen lock re-applied (released and taken again), the screen cannot dim
+16:24:17.141 [log] [DEF-LOOKUP] id=hammerCurl found=yes overrides=none
+16:24:17.143 [log] [DEBUG] [UNIV] relevant joints: leftElbow, leftShoulder, leftWrist, rightElbow, rightShoulder, rightWrist
+16:24:17.145 [log] [DEBUG] [DEF-LOAD] loaded 'hammerCurl' from JSON: repMetric=minimum formChecks=3 cameraSetup=ok calibration=ok startGate=no setupExtraJoints=0 source=JSON
+16:24:17.145 [log] [DEBUG] [STD-LOAD] received standard for 'hammerCurl': peak=50.0 start=150.0 minRange=100.0 staticChecks=2 reviewed=false
+16:24:17.145 [log] [DEBUG] [STD] ⚠ 'hammerCurl' standard NOT YET HUMAN-REVIEWED — verify numbers on-device
+16:24:17.145 [log] [DEBUG] [STD] standard loaded: peak≤50.0°  start≥150.0°  minRange≥100.0°
+16:24:17.346 [log] [SETUP-GUIDE] fit: "Step back further" (confidence cap 35, placeholder numbers)
+16:24:17.587 [log] [DEBUG] [AWAKE] native: idle timer disabled = true (session started), app state active, brightness 0.25, low power false
+16:24:17.760 [log] [SETUP-SEEN] Vision says a person is NOT in the picture (frames received 7, analysed 1)
+16:24:17.767 [log] [SETUP-GUIDE] fit: "Move back" (confidence cap 35, placeholder numbers)
+16:24:17.815 [log] [DRAWER] demo page loaded 761 ms after the screen opened (the strip was drawn natively from the first frame)
+16:24:18.179 [log] [GUIDE] setup line now "Move back" (wanted "Move back")
+16:24:18.540 [log] [DEBUG] [UNIV-DBG] reset() called
+16:24:18.553 [log] [BRIGHTNESS] expo-brightness is NOT in this build: the flash cannot raise the brightness (old build)
+16:24:18.555 [log] [TRAIN] focused; insets 62 34
+16:24:18.555 [log] [TAB-LAG] train shown again 52779ms after the tap | page already visible: yes
+16:24:18.559 [log] [TRAIN] data loaded: plan 18 workouts | sessions 128
+16:24:18.561 [log] [TRAIN] data unchanged, not pushed again
+16:24:19.647 [log] [TAB-LAG] progress shown again 17ms after the tap | page already visible: yes
+16:24:20.472 [log] [THUMB] clip already gone, cannot keep it 1793562362803
+16:24:20.474 [log] [THUMB] clip already gone, cannot keep it 1793565085549
+16:24:20.475 [log] [THUMB] clip already gone, cannot keep it 1793649685649
+16:24:20.476 [log] [THUMB] clip already gone, cannot keep it 1793651336103
+16:24:20.479 [log] [THUMB] clip already gone, cannot keep it 1793721086555
+16:24:20.481 [log] [THUMB] clip already gone, cannot keep it 1793721137332
+16:24:20.482 [log] [THUMB] clip already gone, cannot keep it 1793723526676
+16:24:20.484 [log] [THUMB] clip already gone, cannot keep it 1793723568725
+16:24:20.485 [log] [THUMB] clip already gone, cannot keep it 1793724307566
+16:24:20.486 [log] [THUMB] clip already gone, cannot keep it 1793744661268
+16:24:20.488 [log] [THUMB] clip already gone, cannot keep it 1793919900492
+16:24:20.489 [log] [THUMB] clip already gone, cannot keep it 1793920145227
+16:24:20.491 [log] [THUMB] clip already gone, cannot keep it 1793921943401
+16:24:20.492 [log] [THUMB] clip already gone, cannot keep it 1793923975496
+16:24:20.493 [log] [THUMB] clip already gone, cannot keep it 1794167843217
+16:24:20.495 [log] [THUMB] clip already gone, cannot keep it 1794349832025
+16:24:20.501 [log] [THUMB] clip file is gone for workout 1794349833313
+16:24:20.503 [log] [THUMB] clip file is gone for workout 1793923976716
+16:24:20.506 [log] [THUMB] clip file is gone for workout 1793921944474
+16:24:20.508 [log] [THUMB] clip file is gone for workout 1793920145846
+16:24:20.511 [log] [THUMB] clip file is gone for workout 1793919916365
+16:24:20.514 [log] [THUMB] clip file is gone for workout 1793744662253
+16:24:20.517 [log] [THUMB] clip file is gone for workout 1793724308690
+16:24:20.519 [log] [THUMB] clip file is gone for workout 1793723569135
+16:24:20.522 [log] [THUMB] clip file is gone for workout 1793723527690
+16:24:20.524 [log] [THUMB] clip file is gone for workout 1793721138056
+16:24:20.526 [log] [THUMB] clip file is gone for workout 1793721087511
+16:24:20.529 [log] [THUMB] clip file is gone for workout 1793651337215
+16:24:20.531 [log] [THUMB] clip file is gone for workout 1793649742758
+16:24:20.534 [log] [THUMB] clip file is gone for workout 1793565086253
+16:24:20.537 [log] [THUMB] clip file is gone for workout 1793562364013
+16:24:21.260 [log] [THUMB] clip already gone, cannot keep it 1793562362803
+16:24:21.261 [log] [THUMB] clip already gone, cannot keep it 1793565085549
+16:24:21.262 [log] [THUMB] clip already gone, cannot keep it 1793649685649
+16:24:21.264 [log] [THUMB] clip already gone, cannot keep it 1793651336103
+16:24:21.266 [log] [THUMB] clip already gone, cannot keep it 1793721086555
+16:24:21.268 [log] [THUMB] clip already gone, cannot keep it 1793721137332
+16:24:21.269 [log] [THUMB] clip already gone, cannot keep it 1793723526676
+16:24:21.271 [log] [THUMB] clip already gone, cannot keep it 1793723568725
+16:24:21.272 [log] [THUMB] clip already gone, cannot keep it 1793724307566
+16:24:21.273 [log] [THUMB] clip already gone, cannot keep it 1793744661268
+16:24:21.275 [log] [THUMB] clip already gone, cannot keep it 1793919900492
+16:24:21.276 [log] [THUMB] clip already gone, cannot keep it 1793920145227
+16:24:21.278 [log] [THUMB] clip already gone, cannot keep it 1793921943401
+16:24:21.279 [log] [THUMB] clip already gone, cannot keep it 1793923975496
+16:24:21.281 [log] [THUMB] clip already gone, cannot keep it 1794167843217
+16:24:21.282 [log] [THUMB] clip already gone, cannot keep it 1794349832025
+16:24:21.284 [log] [THUMB] no clip logged for workout 1792943478451 | nearest logged clip 1793562362803 is 618884s from it (window: 1792943410s..+5s)
+16:24:21.284 [log] [THUMB] no clip logged for workout 1792943410423 | nearest logged clip 1793562362803 is 618952s from it (window: 1792706594s..+5s)
+16:24:21.284 [log] [THUMB] no clip logged for workout 1792706593536 | nearest logged clip 1793562362803 is 855769s from it (window: 0s..+5s)
+16:24:21.288 [log] [THUMB] clip file is gone for workout 1794349833313
+16:24:21.290 [log] [THUMB] clip file is gone for workout 1793923976716
+16:24:21.293 [log] [THUMB] clip file is gone for workout 1793921944474
+16:24:21.295 [log] [THUMB] clip file is gone for workout 1793920145846
+16:24:21.298 [log] [THUMB] clip file is gone for workout 1793919916365
+16:24:21.300 [log] [THUMB] clip file is gone for workout 1793744662253
+16:24:21.303 [log] [THUMB] clip file is gone for workout 1793724308690
+16:24:21.305 [log] [THUMB] clip file is gone for workout 1793723569135
+16:24:21.308 [log] [THUMB] clip file is gone for workout 1793723527690
+16:24:21.311 [log] [THUMB] clip file is gone for workout 1793721138056
+16:24:21.313 [log] [THUMB] clip file is gone for workout 1793721087511
+16:24:21.315 [log] [THUMB] clip file is gone for workout 1793651337215
+16:24:21.318 [log] [THUMB] clip file is gone for workout 1793649742758
+16:24:21.320 [log] [THUMB] clip file is gone for workout 1793565086253
+16:24:21.323 [log] [THUMB] clip file is gone for workout 1793562364013
+16:24:22.045 [log] [THUMB] clip already gone, cannot keep it 1793562362803
+16:24:22.047 [log] [THUMB] clip already gone, cannot keep it 1793565085549
+16:24:22.048 [log] [THUMB] clip already gone, cannot keep it 1793649685649
+16:24:22.050 [log] [THUMB] clip already gone, cannot keep it 1793651336103
+16:24:22.051 [log] [THUMB] clip already gone, cannot keep it 1793721086555
+16:24:22.053 [log] [THUMB] clip already gone, cannot keep it 1793721137332
+16:24:22.054 [log] [THUMB] clip already gone, cannot keep it 1793723526676
+16:24:22.056 [log] [THUMB] clip already gone, cannot keep it 1793723568725
+16:24:22.058 [log] [THUMB] clip already gone, cannot keep it 1793724307566
+16:24:22.059 [log] [THUMB] clip already gone, cannot keep it 1793744661268
+16:24:22.061 [log] [THUMB] clip already gone, cannot keep it 1793919900492
+16:24:22.062 [log] [THUMB] clip already gone, cannot keep it 1793920145227
+16:24:22.064 [log] [THUMB] clip already gone, cannot keep it 1793921943401
+16:24:22.065 [log] [THUMB] clip already gone, cannot keep it 1793923975496
+16:24:22.067 [log] [THUMB] clip already gone, cannot keep it 1794167843217
+16:24:22.068 [log] [THUMB] clip already gone, cannot keep it 1794349832025
+16:24:22.070 [log] [THUMB] no clip logged for workout 1792943478451 | nearest logged clip 1793562362803 is 618884s from it (window: 1792943410s..+5s)
+16:24:22.070 [log] [THUMB] no clip logged for workout 1792943410423 | nearest logged clip 1793562362803 is 618952s from it (window: 1792706594s..+5s)
+16:24:22.070 [log] [THUMB] no clip logged for workout 1792706593536 | nearest logged clip 1793562362803 is 855769s from it (window: 0s..+5s)
+16:24:26.901 [log] [DONE] shown: "Weight logged!" | 140.0 lb, down 260.0 lb since last time.
+16:24:27.647 [log] [THUMB] clip already gone, cannot keep it 1793562362803
+16:24:27.648 [log] [THUMB] clip already gone, cannot keep it 1793565085549
+16:24:27.650 [log] [THUMB] clip already gone, cannot keep it 1793649685649
+16:24:27.651 [log] [THUMB] clip already gone, cannot keep it 1793651336103
+16:24:27.654 [log] [THUMB] clip already gone, cannot keep it 1793721086555
+16:24:27.655 [log] [THUMB] clip already gone, cannot keep it 1793721137332
+16:24:27.656 [log] [THUMB] clip already gone, cannot keep it 1793723526676
+16:24:27.658 [log] [THUMB] clip already gone, cannot keep it 1793723568725
+16:24:27.659 [log] [THUMB] clip already gone, cannot keep it 1793724307566
+16:24:27.661 [log] [THUMB] clip already gone, cannot keep it 1793744661268
+16:24:27.662 [log] [THUMB] clip already gone, cannot keep it 1793919900492
+16:24:27.664 [log] [THUMB] clip already gone, cannot keep it 1793920145227
+16:24:27.665 [log] [THUMB] clip already gone, cannot keep it 1793921943401
+16:24:27.667 [log] [THUMB] clip already gone, cannot keep it 1793923975496
+16:24:27.668 [log] [THUMB] clip already gone, cannot keep it 1794167843217
+16:24:27.670 [log] [THUMB] clip already gone, cannot keep it 1794349832025
+16:24:27.675 [log] [THUMB] clip file is gone for workout 1794349833313
+16:24:27.678 [log] [THUMB] clip file is gone for workout 1793923976716
+16:24:27.681 [log] [THUMB] clip file is gone for workout 1793921944474
+16:24:27.683 [log] [THUMB] clip file is gone for workout 1793920145846
+16:24:27.686 [log] [THUMB] clip file is gone for workout 1793919916365
+16:24:27.688 [log] [THUMB] clip file is gone for workout 1793744662253
+16:24:27.691 [log] [THUMB] clip file is gone for workout 1793724308690
+16:24:27.694 [log] [THUMB] clip file is gone for workout 1793723569135
+16:24:27.697 [log] [THUMB] clip file is gone for workout 1793723527690
+16:24:27.699 [log] [THUMB] clip file is gone for workout 1793721138056
+16:24:27.702 [log] [THUMB] clip file is gone for workout 1793721087511
+16:24:27.704 [log] [THUMB] clip file is gone for workout 1793651337215
+16:24:27.707 [log] [THUMB] clip file is gone for workout 1793649742758
+16:24:27.709 [log] [THUMB] clip file is gone for workout 1793565086253
+16:24:27.712 [log] [THUMB] clip file is gone for workout 1793562364013
+16:24:28.431 [log] [THUMB] clip already gone, cannot keep it 1793562362803
+16:24:28.433 [log] [THUMB] clip already gone, cannot keep it 1793565085549
+16:24:28.434 [log] [THUMB] clip already gone, cannot keep it 1793649685649
+16:24:28.435 [log] [THUMB] clip already gone, cannot keep it 1793651336103
+16:24:28.438 [log] [THUMB] clip already gone, cannot keep it 1793721086555
+16:24:28.439 [log] [THUMB] clip already gone, cannot keep it 1793721137332
+16:24:28.441 [log] [THUMB] clip already gone, cannot keep it 1793723526676
+16:24:28.442 [log] [THUMB] clip already gone, cannot keep it 1793723568725
+16:24:28.443 [log] [THUMB] clip already gone, cannot keep it 1793724307566
+16:24:28.445 [log] [THUMB] clip already gone, cannot keep it 1793744661268
+16:24:28.446 [log] [THUMB] clip already gone, cannot keep it 1793919900492
+16:24:28.448 [log] [THUMB] clip already gone, cannot keep it 1793920145227
+16:24:28.450 [log] [THUMB] clip already gone, cannot keep it 1793921943401
+16:24:28.451 [log] [THUMB] clip already gone, cannot keep it 1793923975496
+16:24:28.452 [log] [THUMB] clip already gone, cannot keep it 1794167843217
+16:24:28.454 [log] [THUMB] clip already gone, cannot keep it 1794349832025
+16:24:28.455 [log] [THUMB] no clip logged for workout 1792943478451 | nearest logged clip 1793562362803 is 618884s from it (window: 1792943410s..+5s)
+16:24:28.456 [log] [THUMB] no clip logged for workout 1792943410423 | nearest logged clip 1793562362803 is 618952s from it (window: 1792706594s..+5s)
+16:24:28.456 [log] [THUMB] no clip logged for workout 1792706593536 | nearest logged clip 1793562362803 is 855769s from it (window: 0s..+5s)
+16:24:28.459 [log] [THUMB] clip file is gone for workout 1794349833313
+16:24:28.461 [log] [THUMB] clip file is gone for workout 1793923976716
+16:24:28.464 [log] [THUMB] clip file is gone for workout 1793921944474
+16:24:28.466 [log] [THUMB] clip file is gone for workout 1793920145846
+16:24:28.469 [log] [THUMB] clip file is gone for workout 1793919916365
+16:24:28.471 [log] [THUMB] clip file is gone for workout 1793744662253
+16:24:28.474 [log] [THUMB] clip file is gone for workout 1793724308690
+16:24:28.476 [log] [THUMB] clip file is gone for workout 1793723569135
+16:24:28.479 [log] [THUMB] clip file is gone for workout 1793723527690
+16:24:28.482 [log] [THUMB] clip file is gone for workout 1793721138056
+16:24:28.485 [log] [THUMB] clip file is gone for workout 1793721087511
+16:24:28.487 [log] [THUMB] clip file is gone for workout 1793651337215
+16:24:28.490 [log] [THUMB] clip file is gone for workout 1793649742758
+16:24:28.492 [log] [THUMB] clip file is gone for workout 1793565086253
+16:24:28.495 [log] [THUMB] clip file is gone for workout 1793562364013
+16:24:29.215 [log] [THUMB] clip already gone, cannot keep it 1793562362803
+16:24:29.217 [log] [THUMB] clip already gone, cannot keep it 1793565085549
+16:24:29.218 [log] [THUMB] clip already gone, cannot keep it 1793649685649
+16:24:29.220 [log] [THUMB] clip already gone, cannot keep it 1793651336103
+16:24:29.221 [log] [THUMB] clip already gone, cannot keep it 1793721086555
+16:24:29.222 [log] [THUMB] clip already gone, cannot keep it 1793721137332
+16:24:29.224 [log] [THUMB] clip already gone, cannot keep it 1793723526676
+16:24:29.226 [log] [THUMB] clip already gone, cannot keep it 1793723568725
+16:24:29.228 [log] [THUMB] clip already gone, cannot keep it 1793724307566
+16:24:29.229 [log] [THUMB] clip already gone, cannot keep it 1793744661268
+16:24:29.231 [log] [THUMB] clip already gone, cannot keep it 1793919900492
+16:24:29.232 [log] [THUMB] clip already gone, cannot keep it 1793920145227
+16:24:29.234 [log] [THUMB] clip already gone, cannot keep it 1793921943401
+16:24:29.235 [log] [THUMB] clip already gone, cannot keep it 1793923975496
+16:24:29.236 [log] [THUMB] clip already gone, cannot keep it 1794167843217
+16:24:29.238 [log] [THUMB] clip already gone, cannot keep it 1794349832025
+16:24:29.239 [log] [THUMB] no clip logged for workout 1792943478451 | nearest logged clip 1793562362803 is 618884s from it (window: 1792943410s..+5s)
+16:24:29.240 [log] [THUMB] no clip logged for workout 1792943410423 | nearest logged clip 1793562362803 is 618952s from it (window: 1792706594s..+5s)
+16:24:29.240 [log] [THUMB] no clip logged for workout 1792706593536 | nearest logged clip 1793562362803 is 855769s from it (window: 0s..+5s)
+16:24:29.249 [log] [DONE] covering the screen under it: the caller may leave behind it now
+16:24:31.813 [log] [DONE] spare page loaded and ready
+16:24:35.765 [log] [TAB-LAG] profile shown again 37ms after the tap | page already visible: yes
+16:24:40.075 [log] [AWAKE] camera screen open, app state active, keep-awake held every 15s
+16:24:40.076 [log] [BRIGHTNESS] expo-brightness is NOT in this build: the flash cannot raise the brightness (old build)
+16:24:40.086 [log] [AWAKE] screen lock re-applied (released and taken again), the screen cannot dim
+16:24:40.096 [log] [DEBUG] [UNIV-DBG] reset() called
+16:24:40.096 [log] [DEF-LOOKUP] id=shoulderPress found=yes overrides=none
+16:24:40.097 [log] [DEBUG] [UNIV] relevant joints: leftElbow, leftShoulder, rightElbow, rightShoulder
+16:24:40.098 [log] [DEBUG] [UNIV] relevant joints: leftElbow, leftShoulder, rightElbow, rightShoulder
+16:24:40.098 [log] [DEBUG] [DEF-LOAD] loaded 'shoulderPress' from JSON: repMetric=bestSide formChecks=4 cameraSetup=ok calibration=ok startGate=yes setupExtraJoints=9 source=JSON
+16:24:40.098 [log] [DEBUG] [STD-LOAD] received standard for 'shoulderPress': peak=65.0 start=65.0 minRange=0.0 staticChecks=0 reviewed=false
+16:24:40.098 [log] [DEBUG] [STD] ⚠ 'shoulderPress' standard NOT YET HUMAN-REVIEWED — verify numbers on-device
+16:24:40.098 [log] [DEBUG] [STD] standard loaded: peak≤65.0°  start≥65.0°  minRange≥0.0°
+16:24:40.299 [log] [SETUP-GUIDE] fit: "Step back further" (confidence cap 35, placeholder numbers)
+16:24:40.553 [log] [DEBUG] [AWAKE] native: idle timer disabled = true (session started), app state active, brightness 0.30, low power false
+16:24:40.633 [log] [SETUP-SEEN] Vision says a person is NOT in the picture (frames received 3, analysed 1)
+16:24:40.708 [log] [SETUP-GUIDE] fit: "Move back" (confidence cap 35, placeholder numbers)
+16:24:40.964 [log] [DRAWER] demo page loaded 898 ms after the screen opened (the strip was drawn natively from the first frame)
+16:24:41.116 [log] [GUIDE] setup line now "Move back" (wanted "Move back")
+16:24:44.138 [log] [DEBUG] [METRIC] shoulderPress value=59.5745 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=waiting phase=setup
+16:24:44.139 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing rightElbow,leftWrist,rightWrist,leftHip,rightHip
+16:24:44.139 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [rightElbow,rightElbow,leftWrist,rightWrist,leftHip,rightHip]
+16:24:44.198 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing rightElbow,leftWrist,rightWrist,leftHip,rightHip
+16:24:44.198 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [rightElbow,rightElbow,leftWrist,rightWrist,leftHip,rightHip]
+16:24:44.303 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing rightElbow,leftWrist,rightWrist,leftHip,rightHip
+16:24:44.304 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [rightElbow,rightElbow,leftWrist,rightWrist,leftHip,rightHip]
+16:24:44.406 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing rightElbow,leftWrist,rightWrist,leftHip,rightHip
+16:24:44.407 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [rightElbow,rightElbow,leftWrist,rightWrist,leftHip,rightHip]
+16:24:44.508 [log] [DEBUG] [METRIC] shoulderPress value=54.5642 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=waiting phase=setup
+16:24:44.508 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing rightElbow,leftWrist,rightWrist,leftHip,rightHip
+16:24:44.508 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [rightElbow,rightElbow,leftWrist,rightWrist,leftHip,rightHip]
+16:24:44.703 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing rightElbow,leftWrist,rightWrist,leftHip,rightHip
+16:24:44.703 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [rightElbow,rightElbow,leftWrist,rightWrist,leftHip,rightHip]
+16:24:44.703 [log] [SETUP-SEEN] Vision says a person is IN the picture (frames received 121, analysed 40)
+16:24:44.796 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing rightElbow,leftWrist,rightWrist,leftHip,rightHip
+16:24:44.796 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [rightElbow,rightElbow,leftWrist,rightWrist,leftHip,rightHip]
+16:24:44.896 [log] [DEBUG] [METRIC] shoulderPress value=65.4315 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=waiting phase=setup
+16:24:44.897 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing rightElbow,leftWrist,rightWrist,leftHip,rightHip
+16:24:44.897 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [rightElbow,rightElbow,leftWrist,rightWrist,leftHip,rightHip]
+16:24:44.995 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing rightElbow,leftWrist,rightWrist,leftHip,rightHip
+16:24:44.995 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [rightElbow,rightElbow,leftWrist,rightWrist,leftHip,rightHip]
+16:24:45.095 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing rightElbow,rightWrist,leftHip,rightHip
+16:24:45.095 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [rightElbow,rightElbow,rightWrist,leftHip,rightHip]
+16:24:45.196 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing rightElbow,rightWrist,leftHip,rightHip
+16:24:45.196 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [rightElbow,rightElbow,rightWrist,leftHip,rightHip]
+16:24:45.298 [log] [DEBUG] [METRIC] shoulderPress value=84.0966 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=waiting phase=setup
+16:24:45.298 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing rightElbow,leftHip,rightHip
+16:24:45.298 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [rightElbow,rightElbow,leftHip,rightHip]
+16:24:45.397 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing rightElbow,leftHip,rightHip
+16:24:45.398 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [rightElbow,rightElbow,leftHip,rightHip]
+16:24:45.502 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing rightElbow,leftHip,rightHip
+16:24:45.502 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [rightElbow,rightElbow,leftHip,rightHip]
+16:24:45.604 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing rightElbow,leftHip,rightHip
+16:24:45.604 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [rightElbow,rightElbow,leftHip,rightHip]
+16:24:45.719 [log] [DEBUG] [METRIC] shoulderPress value=82.8716 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=waiting phase=setup
+16:24:45.720 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing rightElbow,leftHip,rightHip
+16:24:45.720 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [rightElbow,rightElbow,leftHip,rightHip]
+16:24:45.810 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing rightElbow,leftHip,rightHip
+16:24:45.811 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [rightElbow,rightElbow,leftHip,rightHip]
+16:24:45.913 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing rightElbow,leftHip,rightHip
+16:24:45.913 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [rightElbow,rightElbow,leftHip,rightHip]
+16:24:46.014 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [leftHip,rightHip]
+16:24:46.112 [log] [DEBUG] [METRIC] shoulderPress value=81.9310 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=waiting phase=setup
+16:24:46.112 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing leftHip,rightHip
+16:24:46.112 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [leftHip,rightHip]
+16:24:46.208 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing leftHip,rightHip
+16:24:46.208 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [leftHip,rightHip]
+16:24:46.314 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing leftHip,rightHip
+16:24:46.314 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [leftHip,rightHip]
+16:24:46.411 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing leftHip,rightHip
+16:24:46.411 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [leftHip,rightHip]
+16:24:46.514 [log] [DEBUG] [METRIC] shoulderPress value=67.6837 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=waiting phase=setup
+16:24:46.515 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing leftHip,rightHip
+16:24:46.515 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [leftHip,rightHip]
+16:24:46.610 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing leftHip,rightHip
+16:24:46.610 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [leftHip,rightHip]
+16:24:46.714 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing leftHip,rightHip
+16:24:46.714 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [leftHip,rightHip]
+16:24:46.814 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing leftHip,rightHip
+16:24:46.814 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [leftHip,rightHip]
+16:24:46.917 [log] [DEBUG] [METRIC] shoulderPress value=74.1448 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=waiting phase=setup
+16:24:46.918 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing leftHip,rightHip
+16:24:46.918 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [leftHip,rightHip]
+16:24:47.010 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing leftHip,rightHip
+16:24:47.010 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [leftHip,rightHip]
+16:24:47.113 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing leftHip,rightHip
+16:24:47.113 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [leftHip,rightHip]
+16:24:47.113 [log] [DEBUG] [UNIV-DBG] ingestFrame called, total frames buffered=30 ts_epoch=1795883087
+16:24:47.216 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing leftHip,rightHip
+16:24:47.216 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [leftHip,rightHip]
+16:24:47.313 [log] [DEBUG] [METRIC] shoulderPress value=87.3636 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=waiting phase=setup
+16:24:47.313 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing leftHip,rightHip
+16:24:47.314 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [leftHip,rightHip]
+16:24:47.410 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing leftHip,rightHip
+16:24:47.410 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [leftHip,rightHip]
+16:24:47.515 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing rightHip
+16:24:47.515 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [rightHip]
+16:24:47.615 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing rightHip
+16:24:47.615 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [rightHip]
+16:24:47.718 [log] [DEBUG] [METRIC] shoulderPress value=73.3514 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=waiting phase=setup
+16:24:47.719 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing rightHip
+16:24:47.719 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [rightHip]
+16:24:47.810 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing rightHip
+16:24:47.810 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [rightHip]
+16:24:47.911 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing rightHip
+16:24:47.911 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [rightHip]
+16:24:48.013 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing leftHip,rightHip
+16:24:48.013 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [leftHip,rightHip]
+16:24:48.093 [log] [BUILD] native camera: NEW build (it sends onAttemptMissed, so half reps get a cross)
+16:24:48.121 [log] [DEBUG] [METRIC] shoulderPress value=79.7258 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=waiting phase=setup
+16:24:48.121 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing leftHip,rightHip
+16:24:48.121 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [leftHip,rightHip]
+16:24:48.209 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [leftHip,rightHip]
+16:24:48.315 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [rightWrist,leftHip,rightHip]
+16:24:48.413 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing rightWrist,leftHip,rightHip
+16:24:48.413 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [rightWrist,leftHip,rightHip]
+16:24:48.513 [log] [DEBUG] [METRIC] shoulderPress value=65.5042 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=waiting phase=setup
+16:24:48.514 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing rightWrist,leftHip,rightHip
+16:24:48.514 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [rightWrist,leftHip,rightHip]
+16:24:48.611 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing leftHip,rightHip
+16:24:48.612 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [leftHip,rightHip]
+16:24:48.715 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing rightHip
+16:24:48.715 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [rightHip]
+16:24:48.816 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing leftHip,rightHip
+16:24:48.816 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [leftHip,rightHip]
+16:24:48.917 [log] [DEBUG] [METRIC] shoulderPress value=62.2528 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=waiting phase=setup
+16:24:48.917 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing leftHip,rightHip
+16:24:48.917 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [leftHip,rightHip]
+16:24:49.012 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing rightHip
+16:24:49.012 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [rightHip]
+16:24:49.114 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing rightHip
+16:24:49.114 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [rightHip]
+16:24:49.220 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing rightHip
+16:24:49.220 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [rightHip]
+16:24:49.318 [log] [DEBUG] [METRIC] shoulderPress value=61.8890 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=waiting phase=setup
+16:24:49.319 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing leftHip,rightHip
+16:24:49.319 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [leftHip,rightHip]
+16:24:49.408 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing rightHip
+16:24:49.408 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [rightHip]
+16:24:49.513 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing rightHip
+16:24:49.513 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [rightHip]
+16:24:49.616 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing rightHip
+16:24:49.616 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [rightHip]
+16:24:49.716 [log] [DEBUG] [METRIC] shoulderPress value=64.5857 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=waiting phase=setup
+16:24:49.716 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing rightHip
+16:24:49.716 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [rightHip]
+16:24:49.809 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing rightHip
+16:24:49.810 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [rightHip]
+16:24:49.910 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing rightHip
+16:24:49.910 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [rightHip]
+16:24:50.013 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing rightHip
+16:24:50.013 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [rightHip]
+16:24:50.117 [log] [DEBUG] [METRIC] shoulderPress value=64.5492 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=waiting phase=setup
+16:24:50.117 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing leftHip,rightHip
+16:24:50.117 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [leftHip,rightHip]
+16:24:50.117 [log] [DEBUG] [UNIV-DBG] ingestFrame called, total frames buffered=60 ts_epoch=1795883090
+16:24:50.212 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing rightHip
+16:24:50.212 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [rightHip]
+16:24:50.312 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing rightHip
+16:24:50.312 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [rightHip]
+16:24:50.416 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing rightHip
+16:24:50.416 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [rightHip]
+16:24:50.526 [log] [DEBUG] [METRIC] shoulderPress value=64.7001 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=waiting phase=setup
+16:24:50.526 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing rightHip
+16:24:50.526 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [rightHip]
+16:24:50.613 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing rightHip
+16:24:50.614 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [rightHip]
+16:24:50.718 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing rightHip
+16:24:50.718 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [rightHip]
+16:24:50.819 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing rightHip
+16:24:50.819 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [rightHip]
+16:24:50.916 [log] [DEBUG] [METRIC] shoulderPress value=64.6538 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=waiting phase=setup
+16:24:50.916 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing rightHip
+16:24:50.916 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [rightHip]
+16:24:51.014 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing rightHip
+16:24:51.014 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [rightHip]
+16:24:51.117 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing rightHip
+16:24:51.118 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [rightHip]
+16:24:51.215 [log] [DEBUG] [SETUP] shoulderPress NOT ready: whole body not in view — missing rightHip
+16:24:51.215 [log] [DEBUG] [SETUP-TRACE] shoulderPress pending — missing [rightHip]
+16:24:51.319 [log] [DEBUG] [METRIC] shoulderPress value=65.2913 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=waiting phase=setup
+16:24:51.319 [log] [DEBUG] [SETUP] shoulderPress rep metric trackable — starting 2.0s hold at timestamp=1795883091.319151
+16:24:51.319 [log] [DEBUG] [SETUP] shoulderPress whole body in view — nose=0.85 leftShoulder=0.72 rightShoulder=0.68 leftElbow=0.61 rightElbow=0.60 leftWrist=0.53 rightWrist=0.47 leftHip=0.32 rightHip=0.27
+16:24:51.413 [log] [DEBUG] [SETUP-TRACE] shoulderPress elapsed=0.0929 holdProgress=0.05 start=1795883091.319151 now=1795883091.4120731
+16:24:51.460 [log] [SETUP-GUIDE] ready: "Hold still" (confidence cap 100, placeholder numbers)
+16:24:51.507 [log] [DEBUG] [SETUP-TRACE] shoulderPress elapsed=0.1884 holdProgress=0.09 start=1795883091.319151 now=1795883091.5075169
+16:24:51.611 [log] [DEBUG] [SETUP-TRACE] shoulderPress elapsed=0.2925 holdProgress=0.15 start=1795883091.319151 now=1795883091.6116729
+16:24:51.709 [log] [DEBUG] [METRIC] shoulderPress value=63.9818 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=waiting phase=setup
+16:24:51.709 [log] [DEBUG] [SETUP-TRACE] shoulderPress elapsed=0.3900 holdProgress=0.20 start=1795883091.319151 now=1795883091.70919
+16:24:51.805 [log] [DEBUG] [SETUP-TRACE] shoulderPress elapsed=0.4858 holdProgress=0.24 start=1795883091.319151 now=1795883091.804937
+16:24:51.908 [log] [DEBUG] [SETUP-TRACE] shoulderPress elapsed=0.5889 holdProgress=0.29 start=1795883091.319151 now=1795883091.908008
+16:24:52.008 [log] [DEBUG] [SETUP-TRACE] shoulderPress elapsed=0.6891 holdProgress=0.34 start=1795883091.319151 now=1795883092.008214
+16:24:52.107 [log] [DEBUG] [METRIC] shoulderPress value=64.3286 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=waiting phase=setup
+16:24:52.107 [log] [DEBUG] [SETUP-TRACE] shoulderPress elapsed=0.7878 holdProgress=0.39 start=1795883091.319151 now=1795883092.10695
+16:24:52.207 [log] [DEBUG] [SETUP-TRACE] shoulderPress elapsed=0.8879 holdProgress=0.44 start=1795883091.319151 now=1795883092.20708
+16:24:52.308 [log] [DEBUG] [SETUP-TRACE] shoulderPress elapsed=0.9892 holdProgress=0.49 start=1795883091.319151 now=1795883092.308362
+16:24:52.404 [log] [DEBUG] [SETUP-TRACE] shoulderPress elapsed=1.0852 holdProgress=0.54 start=1795883091.319151 now=1795883092.4043941
+16:24:52.508 [log] [DEBUG] [METRIC] shoulderPress value=64.6986 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=waiting phase=setup
+16:24:52.508 [log] [DEBUG] [SETUP-TRACE] shoulderPress elapsed=1.1893 holdProgress=0.59 start=1795883091.319151 now=1795883092.50846
+16:24:52.608 [log] [DEBUG] [SETUP-TRACE] shoulderPress elapsed=1.2886 holdProgress=0.64 start=1795883091.319151 now=1795883092.60775
+16:24:52.707 [log] [DEBUG] [SETUP-TRACE] shoulderPress elapsed=1.3876 holdProgress=0.69 start=1795883091.319151 now=1795883092.706716
+16:24:52.806 [log] [DEBUG] [SETUP-TRACE] shoulderPress elapsed=1.4875 holdProgress=0.74 start=1795883091.319151 now=1795883092.8066602
+16:24:52.907 [log] [DEBUG] [METRIC] shoulderPress value=65.1296 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=waiting phase=setup
+16:24:52.908 [log] [DEBUG] [SETUP-TRACE] shoulderPress elapsed=1.5885 holdProgress=0.79 start=1795883091.319151 now=1795883092.907611
+16:24:53.006 [log] [DEBUG] [SETUP-TRACE] shoulderPress elapsed=1.6866 holdProgress=0.84 start=1795883091.319151 now=1795883093.005713
+16:24:53.077 [log] [GUIDE] setup line now "Hold still" (wanted "Hold still")
+16:24:53.099 [log] [DEBUG] [SETUP-TRACE] shoulderPress elapsed=1.7799 holdProgress=0.89 start=1795883091.319151 now=1795883093.0990891
+16:24:53.099 [log] [DEBUG] [UNIV-DBG] ingestFrame called, total frames buffered=90 ts_epoch=1795883093
+16:24:53.204 [log] [DEBUG] [SETUP-TRACE] shoulderPress elapsed=1.8851 holdProgress=0.94 start=1795883091.319151 now=1795883093.204237
+16:24:53.307 [log] [DEBUG] [METRIC] shoulderPress value=61.7877 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=waiting phase=setup
+16:24:53.307 [log] [DEBUG] [SETUP-TRACE] shoulderPress elapsed=1.9882 holdProgress=0.99 start=1795883091.319151 now=1795883093.307318
+16:24:53.407 [log] [DEBUG] [SETUP-TRACE] shoulderPress elapsed=2.0881 holdProgress=1.00 start=1795883091.319151 now=1795883093.407278
+16:24:53.407 [log] [DEBUG] [SETUP] shoulderPress PASSED — entering ACTIVE
+16:24:53.407 [log] [READY-GATE] native setup passed; steady so far 2088ms, need 1000ms (placeholder)
+16:24:53.414 [log] [READY-GATE] Ready: native setup passed, every joint visible, in position on the exercise's path, and steady 2095ms >= 1000ms (placeholder)
+16:24:53.595 [log] [DEBUG] [SETTLE-TRACE] shoulderPress angle=61.5656 settleCandidateTop=61.5656 framesSeen=1
+16:24:53.696 [log] [DEBUG] [METRIC] shoulderPress value=61.2469 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:24:53.696 [log] [DEBUG] [SETTLE-TRACE] shoulderPress angle=61.2469 settleCandidateTop=61.5656 framesSeen=2
+16:24:53.798 [log] [DEBUG] [SETTLE-TRACE] shoulderPress angle=61.0212 settleCandidateTop=61.5656 framesSeen=3
+16:24:53.912 [log] [DEBUG] [SETTLE-TRACE] shoulderPress angle=64.7673 settleCandidateTop=64.7673 framesSeen=4
+16:24:54.002 [log] [DEBUG] [SETTLE-TRACE] shoulderPress angle=64.1467 settleCandidateTop=64.7673 framesSeen=5
+16:24:54.106 [log] [DEBUG] [METRIC] shoulderPress value=64.4344 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:24:54.107 [log] [DEBUG] [SETTLE-TRACE] shoulderPress angle=64.4344 settleCandidateTop=64.7673 framesSeen=6
+16:24:54.206 [log] [DEBUG] [SETTLE-TRACE] shoulderPress angle=60.3220 settleCandidateTop=64.7673 framesSeen=7
+16:24:54.307 [log] [DEBUG] [SETTLE-TRACE] shoulderPress angle=67.5220 settleCandidateTop=67.5220 framesSeen=8
+16:24:54.307 [log] [DEBUG] [SETTLE] top stable (value=67.522) — rep counting active
+16:24:54.522 [log] [DEBUG] [METRIC] shoulderPress value=78.0979 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:24:54.917 [log] [DEBUG] [METRIC] shoulderPress value=82.0404 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:24:54.938 [log] [DEBUG] [UNIV-DBG] reset() called
+16:24:55.004 [log] [DEBUG] [METRIC] shoulderPress value=82.2661 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=waiting phase=waiting
+16:24:55.077 [log] [AWAKE] screen lock re-applied (released and taken again), the screen cannot dim
+16:24:55.107 [log] [DEBUG] [SETTLE-TRACE] shoulderPress angle=83.0142 settleCandidateTop=83.0142 framesSeen=1
+16:24:55.146 [log] [CONFIDENCE] 98 (the camera sees 98) match=0 counting=no (PLACEHOLDER numbers)
+16:24:55.148 [log] [GUIDE] says nothing (nothing to fix: no camera problem is proven)
+16:24:55.208 [log] [DEBUG] [SETTLE-TRACE] shoulderPress angle=84.0674 settleCandidateTop=84.0674 framesSeen=2
+16:24:55.307 [log] [DEBUG] [SETTLE-TRACE] shoulderPress angle=85.6420 settleCandidateTop=85.6420 framesSeen=3
+16:24:55.412 [log] [DEBUG] [METRIC] shoulderPress value=86.8871 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:24:55.413 [log] [DEBUG] [SETTLE-TRACE] shoulderPress angle=86.8871 settleCandidateTop=86.8871 framesSeen=4
+16:24:55.510 [log] [DEBUG] [SETTLE-TRACE] shoulderPress angle=87.7129 settleCandidateTop=87.7129 framesSeen=5
+16:24:55.611 [log] [DEBUG] [SETTLE-TRACE] shoulderPress angle=78.1293 settleCandidateTop=87.7129 framesSeen=6
+16:24:55.714 [log] [DEBUG] [SETTLE-TRACE] shoulderPress angle=64.7056 settleCandidateTop=87.7129 framesSeen=7
+16:24:55.813 [log] [DEBUG] [METRIC] shoulderPress value=51.3049 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:24:55.813 [log] [DEBUG] [SETTLE-TRACE] shoulderPress angle=51.3049 settleCandidateTop=87.7129 framesSeen=8
+16:24:55.911 [log] [DEBUG] [SETTLE-TRACE] shoulderPress angle=39.2420 settleCandidateTop=87.7129 framesSeen=9
+16:24:55.911 [log] [DEBUG] [SETTLE] resynced on first real rep attempt (top≈87.713 framesSeen=9) — rep counting active
+16:24:55.944 [log] [CONFIDENCE] 100 (the camera sees 100) match=0 counting=no (PLACEHOLDER numbers)
+16:24:56.009 [log] [DEBUG] [REP-TRACE] shoulderPress angle=53.5292 repMinAngle=39.2420 framesSincePoseGap=26
+16:24:56.108 [log] [DEBUG] [REP-TRACE] shoulderPress angle=70.9574 repMinAngle=39.2420 framesSincePoseGap=27
+16:24:56.109 [log] [DEBUG] [REP-WAIT] shoulderPress metric=71.0 is above exit but arms are not back at the start (gate=-0.073 need>=0.015; peakGate=-0.094 need<=0.000) — not counted yet
+16:24:56.212 [log] [DEBUG] [METRIC] shoulderPress value=82.6255 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:24:56.212 [log] [DEBUG] [REP-TRACE] shoulderPress angle=82.6255 repMinAngle=39.2420 framesSincePoseGap=28
+16:24:56.310 [log] [DEBUG] [REP-TRACE] shoulderPress angle=88.7958 repMinAngle=39.2420 framesSincePoseGap=29
+16:24:56.403 [log] [DEBUG] [REP-TRACE] shoulderPress angle=76.4216 repMinAngle=39.2420 framesSincePoseGap=30
+16:24:56.509 [log] [DEBUG] [REP-TRACE] shoulderPress angle=79.5369 repMinAngle=39.2420 framesSincePoseGap=31
+16:24:56.510 [log] [DEBUG] [REP-QUALITY] shoulderPress entry-to-exit=0.60s unreliable=0/6 (0%) travel=48.5
+16:24:56.510 [log] [DEBUG] [REP-GATE] shoulderPress counted at the start position: gate=0.045 (need>=0.015) peakGate=-0.094 (need<=0.000)
+16:24:56.516 [log] [DEBUG] [UNIV-DBG] rep #1: buffer=15 frames windowStart_epoch=1795883089 repEnd_epoch=1795883097 window=15 frames
+16:24:56.516 [log] [DEBUG] [STD] rep #1 ref: peak=39.2° start=87.7°  (standard: peak≤65.0° start≥65.0°)
+16:24:56.516 [log] [DEBUG] [UNIV] rep #1: CALIBRATING (1/3 good)  range=49.554  dur=0.89s  jerk=16024.31084
+16:24:56.516 [log] [DEBUG] [REP] #1 top=87.7 bottom=39.2 thr=55.0 swing=48.5 ROM=ok cue=GOOD
+16:24:56.516 [log] [DEBUG] [CALIB] rep 1  min=39.2 max=87.7 range=48.5 dur=0.89s  → COUNTED (rom=OK, cue=GOOD)  [thr in use: enter=50 exit=58 goodROM=55 top=84]
+16:24:56.517 [log] [MOVE-MATCH] score=98 TRYING (motion 93, rhythm n/a, range 100, position 100) spread=0.93R onPath=100% period=n/a cut=none (top 0, bottom 0, frame 0) samples=7 (PLACEHOLDER numbers)
+16:24:56.517 [log] [COACH] CHECK because a rep counted with good form (match 98)
+16:24:56.532 [log] [DEBUG] [REP #1] GOOD ✓  peak=39.2°
+  (no form checks)
+  planarity=PASS  n/a
+  cue=GOOD
+16:24:56.532 [log] [DEBUG] [COMPARE] shoulderPress rep#1  2D=39.2°  boneGated=39.2°  blazePose3D=63.9°  | lElb(z=-0.21 v=1.00) rElb(z=-0.18 v=0.99) lWri(z=-0.35 v=0.99) rWri(z=-0.30 v=0.97) | AV=10ms BP=21ms
+16:24:56.596 [log] [DEBUG] [METRIC] shoulderPress value=79.5497 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:24:56.794 [log] [CONFIDENCE] 99 (the camera sees 99) match=99 counting=yes (PLACEHOLDER numbers)
+16:24:57.008 [log] [DEBUG] [METRIC] shoulderPress value=62.1287 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:24:57.210 [log] [DEBUG] [REP-TRACE] shoulderPress angle=34.3363 repMinAngle=42.6520 framesSincePoseGap=38
+16:24:57.310 [log] [DEBUG] [REP-TRACE] shoulderPress angle=50.0987 repMinAngle=34.3363 framesSincePoseGap=39
+16:24:57.394 [log] [CONFIDENCE] 98 (the camera sees 98) match=100 counting=yes (PLACEHOLDER numbers)
+16:24:57.403 [log] [DEBUG] [METRIC] shoulderPress value=63.7493 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:24:57.403 [log] [DEBUG] [REP-TRACE] shoulderPress angle=63.7493 repMinAngle=34.3363 framesSincePoseGap=40
+16:24:57.403 [log] [DEBUG] [REP-WAIT] shoulderPress metric=63.7 is above exit but arms are not back at the start (gate=-0.094 need>=0.015; peakGate=-0.144 need<=0.000) — not counted yet
+16:24:57.506 [log] [DEBUG] [REP-TRACE] shoulderPress angle=81.7659 repMinAngle=34.3363 framesSincePoseGap=41
+16:24:57.610 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.9776 repMinAngle=34.3363 framesSincePoseGap=42
+16:24:57.612 [log] [ATTEMPT] #1 score=95 low=51.3 high=82.6 period=0.0s outcome=counted blocker=none (enter=50 exit=58)
+16:24:57.713 [log] [DEBUG] [REP-TRACE] shoulderPress angle=85.2859 repMinAngle=34.3363 framesSincePoseGap=43
+16:24:57.816 [log] [DEBUG] [METRIC] shoulderPress value=77.2227 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:24:57.817 [log] [DEBUG] [REP-TRACE] shoulderPress angle=77.2227 repMinAngle=34.3363 framesSincePoseGap=44
+16:24:57.817 [log] [DEBUG] [REP-QUALITY] shoulderPress entry-to-exit=0.71s unreliable=0/7 (0%) travel=53.9
+16:24:57.817 [log] [DEBUG] [REP-GATE] shoulderPress counted at the start position: gate=0.052 (need>=0.015) peakGate=-0.144 (need<=0.000)
+16:24:57.817 [log] [DEBUG] [UNIV-DBG] rep #2: buffer=28 frames windowStart_epoch=1795883090 repEnd_epoch=1795883098 window=28 frames
+16:24:57.827 [log] [DEBUG] [STD] rep #2 ref: peak=34.3° start=88.8°  (standard: peak≤65.0° start≥65.0°)
+16:24:57.827 [log] [DEBUG] [UNIV] rep #2: CALIBRATING (2/3 good)  range=54.459  dur=1.40s  jerk=13861.99840
+16:24:57.827 [log] [DEBUG] [REP] #2 top=88.3 bottom=34.3 thr=55.0 swing=53.9 ROM=ok cue=GOOD
+16:24:57.828 [log] [DEBUG] [CALIB] rep 2  min=34.3 max=88.3 range=53.9 dur=1.40s  → COUNTED (rom=OK, cue=GOOD)  [thr in use: enter=50 exit=58 goodROM=55 top=84]
+16:24:57.828 [log] [COACH] CHECK because a rep counted with good form (match 100)
+16:24:57.828 [log] [DEBUG] [REP #2] GOOD ✓  peak=34.3°
+  (no form checks)
+  planarity=PASS  n/a
+  cue=GOOD
+16:24:57.828 [log] [DEBUG] [COMPARE] shoulderPress rep#2  2D=34.3°  boneGated=34.3°  blazePose3D=66.2°  | lElb(z=-0.23 v=0.99) rElb(z=-0.26 v=0.99) lWri(z=-0.35 v=0.98) rWri(z=-0.36 v=0.96) | AV=11ms BP=26ms
+16:24:57.901 [log] [DEBUG] [UNIV-DBG] ingestFrame called, total frames buffered=30 ts_epoch=1795883098
+16:24:58.209 [log] [DEBUG] [METRIC] shoulderPress value=82.2742 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:24:58.218 [log] [CONFIDENCE] 100 (the camera sees 100) match=100 counting=yes (PLACEHOLDER numbers)
+16:24:58.614 [log] [DEBUG] [METRIC] shoulderPress value=58.1988 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:24:58.813 [log] [DEBUG] [REP-TRACE] shoulderPress angle=36.9950 repMinAngle=37.1600 framesSincePoseGap=54
+16:24:58.844 [log] [CONFIDENCE] 97 (the camera sees 97) match=100 counting=yes (PLACEHOLDER numbers)
+16:24:58.914 [log] [DEBUG] [REP-TRACE] shoulderPress angle=52.5825 repMinAngle=36.9950 framesSincePoseGap=55
+16:24:59.009 [log] [DEBUG] [METRIC] shoulderPress value=63.0421 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:24:59.009 [log] [DEBUG] [REP-TRACE] shoulderPress angle=63.0421 repMinAngle=36.9950 framesSincePoseGap=56
+16:24:59.010 [log] [DEBUG] [REP-WAIT] shoulderPress metric=63.0 is above exit but arms are not back at the start (gate=-0.095 need>=0.015; peakGate=-0.119 need<=0.000) — not counted yet
+16:24:59.110 [log] [DEBUG] [REP-TRACE] shoulderPress angle=75.8745 repMinAngle=36.9950 framesSincePoseGap=57
+16:24:59.214 [log] [DEBUG] [REP-TRACE] shoulderPress angle=85.2306 repMinAngle=36.9950 framesSincePoseGap=58
+16:24:59.262 [log] [GUIDE] says nothing (nothing to fix: every joint is seen all through the stroke; the strokes are just short (a form problem, the Coach's job))
+16:24:59.309 [log] [DEBUG] [REP-TRACE] shoulderPress angle=88.9575 repMinAngle=36.9950 framesSincePoseGap=59
+16:24:59.416 [log] [DEBUG] [METRIC] shoulderPress value=85.4358 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:24:59.416 [log] [DEBUG] [REP-TRACE] shoulderPress angle=85.4358 repMinAngle=36.9950 framesSincePoseGap=60
+16:24:59.508 [log] [DEBUG] [REP-TRACE] shoulderPress angle=84.8142 repMinAngle=36.9950 framesSincePoseGap=61
+16:24:59.508 [log] [DEBUG] [REP-QUALITY] shoulderPress entry-to-exit=0.80s unreliable=0/8 (0%) travel=51.3
+16:24:59.508 [log] [DEBUG] [REP-GATE] shoulderPress counted at the start position: gate=0.022 (need>=0.015) peakGate=-0.119 (need<=0.000)
+16:24:59.509 [log] [DEBUG] [UNIV-DBG] rep #3: buffer=45 frames windowStart_epoch=1795883092 repEnd_epoch=1795883100 window=45 frames
+16:24:59.509 [log] [DEBUG] [STD] rep #3 ref: peak=34.3° start=88.8°  (standard: peak≤65.0° start≥65.0°)
+16:24:59.509 [log] [DEBUG] [UNIV] rep #3: CALIBRATING (3/3 good)  range=54.621  dur=3.11s  jerk=11749.20820
+16:24:59.509 [log] [DEBUG] [UNIV] ─── BASELINE SET ───
+16:24:59.509 [log] [DEBUG] [UNIV] range=52.878  dur=1.80s  jerk=13878.50581
+16:24:59.509 [log] [DEBUG] [UNIV] anchors: leftShoulder, rightShoulder
+16:24:59.509 [log] [DEBUG] [STD] ─── BASELINE vs STANDARD ('shoulderPress') ───
+16:24:59.509 [log] [DEBUG] [STD] avg peak=36.0° (standard: ≤65.0°)  avg start=88.4° (standard: ≥65.0°)
+16:24:59.509 [log] [DEBUG] [STD] peak ROM ✓ (36.0° ≤ 65.0°)
+16:24:59.509 [log] [DEBUG] [STD] start position ✓ (88.4° ≥ 65.0°)
+16:24:59.509 [log] [DEBUG] [STD] baseline meets standard ✓ — relative (Layer 1) signals are the active floor
+16:24:59.509 [log] [DEBUG] [STD] ⚠ verify these numbers on-device before trusting cues (reviewed=false)
+16:24:59.509 [log] [DEBUG] [UNIV] flagging begins next rep
+16:24:59.509 [log] [DEBUG] [REP] #3 top=88.3 bottom=37.0 thr=55.0 swing=51.3 ROM=ok cue=GOOD
+16:24:59.509 [log] [DEBUG] [CALIB] rep 3  min=37 max=88.3 range=51.3 dur=3.11s  → COUNTED (rom=OK, cue=GOOD)  [thr in use: enter=50 exit=58 goodROM=55 top=84]
+16:24:59.510 [log] [COACH] CHECK because a rep counted with good form (match 100)
+16:24:59.510 [log] [DEBUG] [REP #3] GOOD ✓  peak=37.0°
+  (no form checks)
+  planarity=PASS  n/a
+  cue=GOOD
+16:24:59.510 [log] [DEBUG] [COMPARE] shoulderPress rep#3  2D=37.0°  boneGated=37.0°  blazePose3D=64.6°  | lElb(z=-0.22 v=1.00) rElb(z=-0.22 v=0.99) lWri(z=-0.35 v=0.99) rWri(z=-0.33 v=0.96) | AV=10ms BP=20ms
+16:24:59.678 [log] [MOVE-MATCH] score=98 TRYING (motion 100, rhythm 94, range 100, position 100) spread=1.13R onPath=100% period=2.8s cut=none (top 0, bottom 0, frame 0) samples=21 (PLACEHOLDER numbers)
+16:24:59.678 [log] [CONFIDENCE] 100 (the camera sees 100) match=98 counting=yes (PLACEHOLDER numbers)
+16:24:59.807 [log] [DEBUG] [METRIC] shoulderPress value=85.6330 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:00.217 [log] [DEBUG] [METRIC] shoulderPress value=73.6884 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:00.512 [log] [DEBUG] [REP-TRACE] shoulderPress angle=32.9185 repMinAngle=45.2538 framesSincePoseGap=71
+16:25:00.555 [log] [DEBUG] [AWAKE] native: idle timer disabled = true (tick), app state active, brightness 0.35, low power false
+16:25:00.619 [log] [DEBUG] [METRIC] shoulderPress value=41.5983 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:25:00.619 [log] [DEBUG] [REP-TRACE] shoulderPress angle=41.5983 repMinAngle=32.9185 framesSincePoseGap=72
+16:25:00.707 [log] [DEBUG] [REP-TRACE] shoulderPress angle=60.0669 repMinAngle=32.9185 framesSincePoseGap=73
+16:25:00.707 [log] [DEBUG] [REP-WAIT] shoulderPress metric=60.1 is above exit but arms are not back at the start (gate=-0.099 need>=0.015; peakGate=-0.133 need<=0.000) — not counted yet
+16:25:00.721 [log] [MOVE-MATCH] score=86 TRYING (motion 100, rhythm 44, range 100, position 100) spread=1.50R onPath=100% period=1.5s cut=none (top 0, bottom 0, frame 0) samples=25 (PLACEHOLDER numbers)
+16:25:00.724 [log] [CONFIDENCE] 97 (the camera sees 97) match=86 counting=yes (PLACEHOLDER numbers)
+16:25:00.808 [log] [DEBUG] [REP-TRACE] shoulderPress angle=71.5130 repMinAngle=32.9185 framesSincePoseGap=74
+16:25:00.904 [log] [DEBUG] [REP-TRACE] shoulderPress angle=81.3984 repMinAngle=32.9185 framesSincePoseGap=75
+16:25:00.904 [log] [ATTEMPT] #2 score=100 low=52.6 high=85.6 period=3.2s outcome=counted blocker=none (enter=50 exit=58)
+16:25:00.904 [log] [DEBUG] [UNIV-DBG] ingestFrame called, total frames buffered=60 ts_epoch=1795883101
+16:25:01.007 [log] [DEBUG] [METRIC] shoulderPress value=89.5607 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:25:01.007 [log] [DEBUG] [REP-TRACE] shoulderPress angle=89.5607 repMinAngle=32.9185 framesSincePoseGap=76
+16:25:01.109 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.0808 repMinAngle=32.9185 framesSincePoseGap=77
+16:25:01.128 [log] [MOVE-MATCH] score=100 TRYING (motion 100, rhythm 100, range 100, position 100) spread=1.21R onPath=100% period=4.5s cut=none (top 0, bottom 0, frame 0) samples=28 (PLACEHOLDER numbers)
+16:25:01.213 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.5278 repMinAngle=32.9185 framesSincePoseGap=78
+16:25:01.316 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.4032 repMinAngle=32.9185 framesSincePoseGap=79
+16:25:01.328 [log] [CONFIDENCE] 100 (the camera sees 100) match=100 counting=yes (PLACEHOLDER numbers)
+16:25:01.411 [log] [DEBUG] [METRIC] shoulderPress value=87.2750 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:25:01.411 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.2750 repMinAngle=32.9185 framesSincePoseGap=80
+16:25:01.509 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.1134 repMinAngle=32.9185 framesSincePoseGap=81
+16:25:01.616 [log] [DEBUG] [REP-TRACE] shoulderPress angle=86.9597 repMinAngle=32.9185 framesSincePoseGap=82
+16:25:01.718 [log] [DEBUG] [REP-TRACE] shoulderPress angle=86.7441 repMinAngle=32.9185 framesSincePoseGap=83
+16:25:01.814 [log] [DEBUG] [METRIC] shoulderPress value=86.3274 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:25:01.814 [log] [DEBUG] [REP-TRACE] shoulderPress angle=86.3274 repMinAngle=32.9185 framesSincePoseGap=84
+16:25:01.914 [log] [DEBUG] [REP-TRACE] shoulderPress angle=86.7157 repMinAngle=32.9185 framesSincePoseGap=85
+16:25:01.928 [log] [MOVE-MATCH] score=89 TRYING (motion 100, rhythm 58, range 100, position 100) spread=1.22R onPath=100% period=1.8s cut=none (top 0, bottom 0, frame 0) samples=34 (PLACEHOLDER numbers)
+16:25:02.010 [log] [DEBUG] [REP-TRACE] shoulderPress angle=89.5896 repMinAngle=32.9185 framesSincePoseGap=86
+16:25:02.117 [log] [DEBUG] [REP-TRACE] shoulderPress angle=83.0660 repMinAngle=32.9185 framesSincePoseGap=87
+16:25:02.216 [log] [DEBUG] [METRIC] shoulderPress value=72.6553 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:25:02.216 [log] [DEBUG] [REP-TRACE] shoulderPress angle=72.6553 repMinAngle=32.9185 framesSincePoseGap=88
+16:25:02.314 [log] [DEBUG] [REP-TRACE] shoulderPress angle=59.0806 repMinAngle=32.9185 framesSincePoseGap=89
+16:25:02.419 [log] [DEBUG] [REP-TRACE] shoulderPress angle=44.5176 repMinAngle=32.9185 framesSincePoseGap=90
+16:25:02.514 [log] [DEBUG] [REP-TRACE] shoulderPress angle=32.4454 repMinAngle=32.9185 framesSincePoseGap=91
+16:25:02.515 [log] [ATTEMPT] #3 score=100 low=32.9 high=89.6 period=1.7s outcome=missed blocker=none (enter=50 exit=58)
+16:25:02.611 [log] [DEBUG] [METRIC] shoulderPress value=43.8682 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:25:02.612 [log] [DEBUG] [REP-TRACE] shoulderPress angle=43.8682 repMinAngle=32.4454 framesSincePoseGap=92
+16:25:02.712 [log] [DEBUG] [REP-TRACE] shoulderPress angle=58.3057 repMinAngle=32.4454 framesSincePoseGap=93
+16:25:02.817 [log] [DEBUG] [REP-TRACE] shoulderPress angle=73.1392 repMinAngle=32.4454 framesSincePoseGap=94
+16:25:02.918 [log] [DEBUG] [REP-TRACE] shoulderPress angle=81.9903 repMinAngle=32.4454 framesSincePoseGap=95
+16:25:03.014 [log] [DEBUG] [METRIC] shoulderPress value=88.9792 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:25:03.014 [log] [DEBUG] [REP-TRACE] shoulderPress angle=88.9792 repMinAngle=32.4454 framesSincePoseGap=96
+16:25:03.111 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.9654 repMinAngle=32.4454 framesSincePoseGap=97
+16:25:03.214 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.6207 repMinAngle=32.4454 framesSincePoseGap=98
+16:25:03.320 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.8830 repMinAngle=32.4454 framesSincePoseGap=99
+16:25:03.345 [log] [CONFIDENCE] 100 (the camera sees 100) match=92 counting=yes (PLACEHOLDER numbers)
+16:25:03.345 [log] [GUIDE] says nothing (nothing to fix: every joint is seen all through the stroke; the strokes are just short (a form problem, the Coach's job))
+16:25:03.416 [log] [DEBUG] [METRIC] shoulderPress value=87.8899 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:25:03.416 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.8899 repMinAngle=32.4454 framesSincePoseGap=100
+16:25:03.515 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.6777 repMinAngle=32.4454 framesSincePoseGap=101
+16:25:03.609 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.7542 repMinAngle=32.4454 framesSincePoseGap=102
+16:25:03.716 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.6124 repMinAngle=32.4454 framesSincePoseGap=103
+16:25:03.814 [log] [DEBUG] [METRIC] shoulderPress value=87.5023 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:25:03.814 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.5023 repMinAngle=32.4454 framesSincePoseGap=104
+16:25:03.913 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.9884 repMinAngle=32.4454 framesSincePoseGap=105
+16:25:03.913 [log] [DEBUG] [UNIV-DBG] ingestFrame called, total frames buffered=90 ts_epoch=1795883104
+16:25:03.946 [log] [SILENT] stroke #3 ended with no verdict from the engine: the screen gives it its cross (rejected)
+16:25:03.946 [log] [COACH] X "Full movement" because the engine saw a stroke start like a rep and not count (rejected) (match 90)
+16:25:03.946 [log] [TIMING] cross shown 1301 ms after the engine event, when no verdict came for stroke #3
+16:25:03.997 [log] [DEBUG] [REP-TRACE] shoulderPress angle=88.3298 repMinAngle=32.4454 framesSincePoseGap=105
+16:25:04.109 [log] [DEBUG] [REP-TRACE] shoulderPress angle=88.2071 repMinAngle=32.4454 framesSincePoseGap=105
+16:25:04.213 [log] [DEBUG] [METRIC] shoulderPress value=88.3205 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:25:04.213 [log] [DEBUG] [REP-TRACE] shoulderPress angle=88.3205 repMinAngle=32.4454 framesSincePoseGap=105
+16:25:04.310 [log] [DEBUG] [REP-TRACE] shoulderPress angle=88.0497 repMinAngle=32.4454 framesSincePoseGap=105
+16:25:04.414 [log] [DEBUG] [REP-TRACE] shoulderPress angle=88.0612 repMinAngle=32.4454 framesSincePoseGap=105
+16:25:04.517 [log] [DEBUG] [REP-TRACE] shoulderPress angle=88.0639 repMinAngle=32.4454 framesSincePoseGap=105
+16:25:04.610 [log] [DEBUG] [METRIC] shoulderPress value=88.0122 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:25:04.610 [log] [ATTEMPT] #4 score=100 low=43.9 high=89.0 period=2.1s outcome=missed blocker=none (enter=50 exit=58)
+16:25:04.610 [log] [DEBUG] [REP-TRACE] shoulderPress angle=88.0122 repMinAngle=32.4454 framesSincePoseGap=105
+16:25:04.712 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.9530 repMinAngle=32.4454 framesSincePoseGap=105
+16:25:04.815 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.5685 repMinAngle=32.4454 framesSincePoseGap=105
+16:25:04.914 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.3992 repMinAngle=32.4454 framesSincePoseGap=105
+16:25:04.979 [log] [MOVE-MATCH] score=85 TRYING (motion 100, rhythm 41, range 100, position 100) spread=1.19R onPath=100% period=1.8s cut=none (top 0, bottom 0, frame 0) samples=53 (PLACEHOLDER numbers)
+16:25:05.011 [log] [DEBUG] [METRIC] shoulderPress value=87.6259 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:25:05.011 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.6259 repMinAngle=32.4454 framesSincePoseGap=105
+16:25:05.112 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.5758 repMinAngle=32.4454 framesSincePoseGap=105
+16:25:05.213 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.6110 repMinAngle=32.4454 framesSincePoseGap=105
+16:25:05.318 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.7966 repMinAngle=32.4454 framesSincePoseGap=105
+16:25:05.396 [log] [CONFIDENCE] 100 (the camera sees 100) match=87 counting=yes (PLACEHOLDER numbers)
+16:25:05.419 [log] [DEBUG] [METRIC] shoulderPress value=87.7445 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:25:05.419 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.7445 repMinAngle=32.4454 framesSincePoseGap=105
+16:25:05.512 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.7818 repMinAngle=32.4454 framesSincePoseGap=105
+16:25:05.618 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.7725 repMinAngle=32.4454 framesSincePoseGap=105
+16:25:05.714 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.6626 repMinAngle=32.4454 framesSincePoseGap=105
+16:25:05.814 [log] [DEBUG] [METRIC] shoulderPress value=87.6559 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:25:05.815 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.6559 repMinAngle=32.4454 framesSincePoseGap=105
+16:25:05.914 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.5201 repMinAngle=32.4454 framesSincePoseGap=105
+16:25:06.009 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.2818 repMinAngle=32.4454 framesSincePoseGap=105
+16:25:06.112 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.4891 repMinAngle=32.4454 framesSincePoseGap=105
+16:25:06.196 [log] [MOVE-MATCH] score=95 TRYING (motion 100, rhythm 78, range 100, position 100) spread=1.18R onPath=100% period=1.8s cut=none (top 0, bottom 0, frame 0) samples=58 (PLACEHOLDER numbers)
+16:25:06.215 [log] [DEBUG] [METRIC] shoulderPress value=87.5809 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:25:06.215 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.5809 repMinAngle=32.4454 framesSincePoseGap=105
+16:25:06.315 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.4648 repMinAngle=32.4454 framesSincePoseGap=105
+16:25:06.415 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.5093 repMinAngle=32.4454 framesSincePoseGap=105
+16:25:06.519 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.4446 repMinAngle=32.4454 framesSincePoseGap=105
+16:25:06.617 [log] [DEBUG] [METRIC] shoulderPress value=87.4220 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:25:06.617 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.4220 repMinAngle=32.4454 framesSincePoseGap=105
+16:25:06.714 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.4135 repMinAngle=32.4454 framesSincePoseGap=105
+16:25:06.812 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.0619 repMinAngle=32.4454 framesSincePoseGap=105
+16:25:06.917 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.2602 repMinAngle=32.4454 framesSincePoseGap=105
+16:25:06.917 [log] [DEBUG] [UNIV-DBG] ingestFrame called, total frames buffered=120 ts_epoch=1795883107
+16:25:07.009 [log] [DEBUG] [METRIC] shoulderPress value=87.1254 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:25:07.009 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.1254 repMinAngle=32.4454 framesSincePoseGap=105
+16:25:07.112 [log] [DEBUG] [REP-TRACE] shoulderPress angle=86.7544 repMinAngle=32.4454 framesSincePoseGap=105
+16:25:07.216 [log] [DEBUG] [REP-TRACE] shoulderPress angle=86.7981 repMinAngle=32.4454 framesSincePoseGap=105
+16:25:07.317 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.0001 repMinAngle=32.4454 framesSincePoseGap=105
+16:25:07.423 [log] [DEBUG] [METRIC] shoulderPress value=86.8475 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:25:07.423 [log] [DEBUG] [REP-TRACE] shoulderPress angle=86.8475 repMinAngle=32.4454 framesSincePoseGap=105
+16:25:07.430 [log] [CONFIDENCE] 100 (the camera sees 100) match=95 counting=yes (PLACEHOLDER numbers)
+16:25:07.430 [log] [GUIDE] says nothing (nothing to fix: every joint is seen all through the stroke; the strokes are just short (a form problem, the Coach's job))
+16:25:07.516 [log] [DEBUG] [REP-TRACE] shoulderPress angle=86.5103 repMinAngle=32.4454 framesSincePoseGap=105
+16:25:07.616 [log] [DEBUG] [REP-TRACE] shoulderPress angle=86.7751 repMinAngle=32.4454 framesSincePoseGap=105
+16:25:07.719 [log] [DEBUG] [REP-TRACE] shoulderPress angle=86.6711 repMinAngle=32.4454 framesSincePoseGap=105
+16:25:07.813 [log] [DEBUG] [METRIC] shoulderPress value=86.6287 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:25:07.813 [log] [DEBUG] [REP-TRACE] shoulderPress angle=86.6287 repMinAngle=32.4454 framesSincePoseGap=105
+16:25:07.814 [log] [DEBUG] [REP-QUALITY] shoulderPress entry-to-exit=7.41s unreliable=0/74 (0%) travel=56.6
+16:25:07.814 [log] [DEBUG] [REP-GATE] shoulderPress counted at the start position: gate=0.015 (need>=0.015) peakGate=-0.142 (need<=0.000)
+16:25:07.814 [log] [DEBUG] [UNIV-DBG] rep #4: buffer=128 frames windowStart_epoch=1795883103 repEnd_epoch=1795883108 window=45 frames
+16:25:07.814 [log] [DEBUG] [STD] rep #4 peak=86.5° > standard 65.0°
+16:25:07.820 [log] [DEBUG] [UNIV] rep #4 | range=1.819 baseline=52.878 ratio=0.03 ← SHORT
+16:25:07.820 [log] [DEBUG] [UNIV] rep #4 | dur=3.72s baseline=1.80s ratio=2.07 ← OFF
+16:25:07.820 [log] [DEBUG] [UNIV] rep #4 | jerk=2.81938 baseline=13878.50581 ratio=0.00
+16:25:07.820 [log] [DEBUG] [UNIV] rep #4 | symmetry n/a (low confidence)
+16:25:07.820 [log] [DEBUG] [UNIV] rep #4 | anchors stable
+16:25:07.820 [log] [DEBUG] [UNIV] rep #4 | → PRESS HIGHER. Not reaching overhead
+16:25:07.820 [log] [DEBUG] [REP] #4 top=89.1 bottom=32.4 thr=55.0 swing=56.6 ROM=ok cue=GOOD
+16:25:07.821 [log] [DEBUG] [CALIB] rep 4  min=32.4 max=89.1 range=56.6 dur=3.72s  → COUNTED (rom=OK, cue=GOOD)  [thr in use: enter=50 exit=58 goodROM=55 top=84]
+16:25:07.821 [log] [COACH] CHECK because a rep counted with good form (match 95)
+16:25:07.821 [log] [DEBUG] [REP #4] GOOD ✓  peak=32.4°
+  (no form checks)
+  planarity=PASS  n/a
+  cue=GOOD
+16:25:07.821 [log] [DEBUG] [COMPARE] shoulderPress rep#4  2D=32.4°  boneGated=32.4°  blazePose3D=64.7°  | lElb(z=-0.18 v=0.99) rElb(z=-0.20 v=0.99) lWri(z=-0.30 v=0.98) rWri(z=-0.31 v=0.97) | AV=9ms BP=23ms
+16:25:08.215 [log] [DEBUG] [METRIC] shoulderPress value=86.7513 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:08.620 [log] [DEBUG] [METRIC] shoulderPress value=86.3728 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:09.007 [log] [DEBUG] [METRIC] shoulderPress value=86.0709 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:09.130 [log] [MOVE-MATCH] score=82 TRYING (motion 100, rhythm 86, range 50, position 100) spread=0.40R onPath=100% period=2.0s cut=none (top 0, bottom 0, frame 0) samples=58 (PLACEHOLDER numbers)
+16:25:09.425 [log] [DEBUG] [METRIC] shoulderPress value=85.7162 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:09.530 [log] [MOVE-MATCH] score=95 TRYING (motion 100, rhythm 93, range 90, position 100) spread=0.72R onPath=100% period=2.0s cut=none (top 0, bottom 0, frame 0) samples=57 (PLACEHOLDER numbers)
+16:25:09.530 [log] [CONFIDENCE] 100 (the camera sees 100) match=95 counting=yes (PLACEHOLDER numbers)
+16:25:09.817 [log] [DEBUG] [METRIC] shoulderPress value=85.6951 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:09.913 [log] [DEBUG] [UNIV-DBG] ingestFrame called, total frames buffered=150 ts_epoch=1795883110
+16:25:10.080 [log] [AWAKE] screen lock re-applied (released and taken again), the screen cannot dim
+16:25:10.147 [log] [MOVE-MATCH] score=83 TRYING (motion 100, rhythm 88, range 52, position 100) spread=0.42R onPath=100% period=2.0s cut=none (top 0, bottom 0, frame 0) samples=57 (PLACEHOLDER numbers)
+16:25:10.218 [log] [DEBUG] [METRIC] shoulderPress value=85.6573 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:10.630 [log] [DEBUG] [METRIC] shoulderPress value=85.5153 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:10.747 [log] [MOVE-MATCH] score=40 unsure (motion 100, rhythm 22, range 15, position 100) spread=0.12R onPath=100% period=2.0s cut=none (top 0, bottom 0, frame 0) samples=56 (PLACEHOLDER numbers)
+16:25:11.009 [log] [DEBUG] [METRIC] shoulderPress value=85.6861 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:11.422 [log] [DEBUG] [METRIC] shoulderPress value=85.8539 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:11.580 [log] [CONFIDENCE] 100 (the camera sees 100) match=40 counting=yes (PLACEHOLDER numbers)
+16:25:11.580 [log] [GUIDE] says nothing (nothing to fix: no camera problem is proven)
+16:25:11.830 [log] [DEBUG] [METRIC] shoulderPress value=85.7570 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:12.220 [log] [DEBUG] [METRIC] shoulderPress value=85.7828 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:12.622 [log] [DEBUG] [METRIC] shoulderPress value=85.8013 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:12.922 [log] [DEBUG] [UNIV-DBG] ingestFrame called, total frames buffered=180 ts_epoch=1795883113
+16:25:13.009 [log] [DEBUG] [METRIC] shoulderPress value=85.4555 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:13.429 [log] [DEBUG] [METRIC] shoulderPress value=85.4832 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:13.614 [log] [CONFIDENCE] 100 (the camera sees 100) match=40 counting=yes (PLACEHOLDER numbers)
+16:25:13.814 [log] [MOVE-MATCH] score=40 unsure (motion 0, rhythm 0, range 9, position 100) spread=0.08R onPath=100% period=n/a cut=none (top 0, bottom 0, frame 0) samples=42 (PLACEHOLDER numbers)
+16:25:13.822 [log] [DEBUG] [METRIC] shoulderPress value=85.3905 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:14.221 [log] [DEBUG] [METRIC] shoulderPress value=85.5369 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:14.620 [log] [DEBUG] [METRIC] shoulderPress value=85.8173 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:15.013 [log] [DEBUG] [METRIC] shoulderPress value=85.6958 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:15.432 [log] [DEBUG] [METRIC] shoulderPress value=85.7771 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:15.647 [log] [CONFIDENCE] 100 (the camera sees 100) match=40 counting=no (PLACEHOLDER numbers)
+16:25:15.648 [log] [GUIDE] says nothing (nothing to fix: no camera problem is proven)
+16:25:15.821 [log] [DEBUG] [METRIC] shoulderPress value=85.3755 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:15.917 [log] [DEBUG] [UNIV-DBG] ingestFrame called, total frames buffered=210 ts_epoch=1795883116
+16:25:16.218 [log] [DEBUG] [METRIC] shoulderPress value=85.6174 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:16.625 [log] [DEBUG] [METRIC] shoulderPress value=85.6802 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:16.848 [log] [MOVE-MATCH] score=40 unsure (motion 0, rhythm 0, range 5, position 100) spread=0.04R onPath=100% period=n/a cut=none (top 0, bottom 0, frame 0) samples=29 (PLACEHOLDER numbers)
+16:25:17.012 [log] [DEBUG] [METRIC] shoulderPress value=85.6038 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:17.421 [log] [DEBUG] [METRIC] shoulderPress value=85.7146 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:17.665 [log] [CONFIDENCE] 100 (the camera sees 100) match=40 counting=no (PLACEHOLDER numbers)
+16:25:17.829 [log] [DEBUG] [METRIC] shoulderPress value=85.8042 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:17.865 [log] [MOVE-MATCH] score=0 not trying (motion 0, rhythm 0, range 3, position 100) spread=0.02R onPath=100% period=n/a cut=none (top 0, bottom 0, frame 0) samples=25 (PLACEHOLDER numbers)
+16:25:18.219 [log] [DEBUG] [METRIC] shoulderPress value=85.4741 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:18.623 [log] [DEBUG] [METRIC] shoulderPress value=84.7514 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:18.920 [log] [DEBUG] [UNIV-DBG] ingestFrame called, total frames buffered=240 ts_epoch=1795883119
+16:25:19.014 [log] [DEBUG] [METRIC] shoulderPress value=84.7740 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:19.418 [log] [DEBUG] [METRIC] shoulderPress value=84.8203 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:19.665 [log] [CONFIDENCE] 100 (the camera sees 100) match=0 counting=no (PLACEHOLDER numbers)
+16:25:19.665 [log] [GUIDE] says nothing (nothing to fix: no camera problem is proven)
+16:25:19.821 [log] [DEBUG] [METRIC] shoulderPress value=84.9771 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:20.223 [log] [DEBUG] [METRIC] shoulderPress value=86.2649 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:20.555 [log] [DEBUG] [AWAKE] native: idle timer disabled = true (tick), app state active, brightness 0.35, low power false
+16:25:20.622 [log] [DEBUG] [METRIC] shoulderPress value=87.0362 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:20.898 [log] [MOVE-MATCH] score=0 not trying (motion 0, rhythm 0, range 4, position 100) spread=0.03R onPath=100% period=n/a cut=none (top 0, bottom 0, frame 0) samples=25 (PLACEHOLDER numbers)
+16:25:21.013 [log] [DEBUG] [METRIC] shoulderPress value=78.8649 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:21.430 [log] [DEBUG] [METRIC] shoulderPress value=64.2409 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:21.430 [log] [DEBUG] [ATTEMPT-MISSED] shoulderPress short_bottom reached=53.6 needed=50.0 size=1.25R frames=5 (min 0.35R, PLACEHOLDER)
+16:25:21.430 [log] [ATTEMPT-MISSED] from the engine: short_bottom reached=53.6 needed=50.0
+16:25:21.431 [log] [TIMING] engine event at the turn of a half rep (metric 64.2): the cross waits for the arms to be back at the start position (at most 1100 ms)
+16:25:21.699 [log] [COACH] withheld: Movement Match is LOW (not trying this exercise), so no check and no X (match 0)
+16:25:21.732 [log] [CONFIDENCE] 100 (the camera sees 100) match=0 counting=no (PLACEHOLDER numbers)
+16:25:21.820 [log] [DEBUG] [METRIC] shoulderPress value=86.1491 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:21.918 [log] [DEBUG] [UNIV-DBG] ingestFrame called, total frames buffered=270 ts_epoch=1795883122
+16:25:22.222 [log] [DEBUG] [METRIC] shoulderPress value=87.7050 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:22.620 [log] [DEBUG] [METRIC] shoulderPress value=50.8229 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:22.766 [log] [MOVE-MATCH] score=29 not trying (motion 100, rhythm 100, range 30, position 100) spread=0.24R onPath=100% period=1.3s cut=none (top 0, bottom 0, frame 0) samples=25 (PLACEHOLDER numbers)
+16:25:22.820 [log] [DEBUG] [REP-TRACE] shoulderPress angle=59.5214 repMinAngle=47.5758 framesSincePoseGap=105
+16:25:22.820 [log] [DEBUG] [REP-WAIT] shoulderPress metric=59.5 is above exit but arms are not back at the start (gate=-0.097 need>=0.015; peakGate=-0.097 need<=0.000) — not counted yet
+16:25:22.919 [log] [DEBUG] [REP-TRACE] shoulderPress angle=72.5148 repMinAngle=47.5758 framesSincePoseGap=105
+16:25:22.965 [log] [MOVE-MATCH] score=88 TRYING (motion 100, rhythm 100, range 60, position 100) spread=0.48R onPath=100% period=1.5s cut=none (top 0, bottom 0, frame 0) samples=26 (PLACEHOLDER numbers)
+16:25:23.012 [log] [DEBUG] [METRIC] shoulderPress value=82.1910 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:25:23.012 [log] [DEBUG] [REP-TRACE] shoulderPress angle=82.1910 repMinAngle=47.5758 framesSincePoseGap=105
+16:25:23.117 [log] [DEBUG] [REP-TRACE] shoulderPress angle=88.8848 repMinAngle=47.5758 framesSincePoseGap=105
+16:25:23.220 [log] [DEBUG] [REP-TRACE] shoulderPress angle=88.1733 repMinAngle=47.5758 framesSincePoseGap=105
+16:25:23.220 [log] [ATTEMPT] #5 score=77 low=64.2 high=87.7 period=18.6s outcome=missed blocker=bottom-short (enter=50 exit=58)
+16:25:23.220 [log] [ATTEMPT] STUCK 1 attempts in a row / 15s with no rep: blocker=bottom-short -> "Go higher"
+16:25:23.321 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.7839 repMinAngle=47.5758 framesSincePoseGap=105
+16:25:23.424 [log] [DEBUG] [METRIC] shoulderPress value=87.8681 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:25:23.424 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.8681 repMinAngle=47.5758 framesSincePoseGap=105
+16:25:23.518 [log] [DEBUG] [REP-TRACE] shoulderPress angle=88.0905 repMinAngle=47.5758 framesSincePoseGap=105
+16:25:23.566 [log] [MOVE-MATCH] score=57 TRYING (motion 100, rhythm 100, range 41, position 100) spread=0.32R onPath=100% period=1.3s cut=none (top 0, bottom 0, frame 0) samples=29 (PLACEHOLDER numbers)
+16:25:23.618 [log] [DEBUG] [REP-TRACE] shoulderPress angle=89.3609 repMinAngle=47.5758 framesSincePoseGap=105
+16:25:23.715 [log] [DEBUG] [REP-TRACE] shoulderPress angle=81.7754 repMinAngle=47.5758 framesSincePoseGap=105
+16:25:23.766 [log] [MOVE-MATCH] score=37 unsure (motion 100, rhythm 70, range 35, position 100) spread=0.28R onPath=100% period=1.5s cut=none (top 0, bottom 0, frame 0) samples=30 (PLACEHOLDER numbers)
+16:25:23.766 [log] [CONFIDENCE] 100 (the camera sees 100) match=37 counting=no (PLACEHOLDER numbers)
+16:25:23.766 [log] [GUIDE] says nothing (nothing to fix: every joint is seen all through the stroke; the strokes are just short (a form problem, the Coach's job))
+16:25:23.822 [log] [DEBUG] [METRIC] shoulderPress value=72.6156 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:25:23.822 [log] [DEBUG] [REP-TRACE] shoulderPress angle=72.6156 repMinAngle=47.5758 framesSincePoseGap=105
+16:25:23.915 [log] [DEBUG] [REP-TRACE] shoulderPress angle=63.2324 repMinAngle=47.5758 framesSincePoseGap=105
+16:25:23.966 [log] [MOVE-MATCH] score=83 TRYING (motion 100, rhythm 81, range 61, position 100) spread=0.49R onPath=100% period=1.3s cut=none (top 0, bottom 0, frame 0) samples=30 (PLACEHOLDER numbers)
+16:25:24.013 [log] [DEBUG] [REP-TRACE] shoulderPress angle=65.4846 repMinAngle=47.5758 framesSincePoseGap=105
+16:25:24.120 [log] [DEBUG] [REP-TRACE] shoulderPress angle=70.3863 repMinAngle=47.5758 framesSincePoseGap=105
+16:25:24.220 [log] [DEBUG] [METRIC] shoulderPress value=79.1662 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:25:24.220 [log] [DEBUG] [REP-TRACE] shoulderPress angle=79.1662 repMinAngle=47.5758 framesSincePoseGap=105
+16:25:24.317 [log] [DEBUG] [REP-TRACE] shoulderPress angle=86.0649 repMinAngle=47.5758 framesSincePoseGap=105
+16:25:24.420 [log] [DEBUG] [REP-TRACE] shoulderPress angle=89.7369 repMinAngle=47.5758 framesSincePoseGap=105
+16:25:24.518 [log] [DEBUG] [REP-TRACE] shoulderPress angle=86.5257 repMinAngle=47.5758 framesSincePoseGap=105
+16:25:24.519 [log] [ATTEMPT] #6 score=100 low=50.8 high=88.2 period=1.2s outcome=missed blocker=bottom-short (enter=50 exit=58)
+16:25:24.519 [log] [ATTEMPT] STUCK 2 attempts in a row / 16s with no rep: blocker=bottom-short -> "Go higher"
+16:25:24.625 [log] [DEBUG] [METRIC] shoulderPress value=85.5315 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:25:24.625 [log] [DEBUG] [REP-TRACE] shoulderPress angle=85.5315 repMinAngle=47.5758 framesSincePoseGap=105
+16:25:24.718 [log] [DEBUG] [REP-TRACE] shoulderPress angle=86.1181 repMinAngle=47.5758 framesSincePoseGap=105
+16:25:24.718 [log] [DEBUG] [REP-QUALITY] shoulderPress entry-to-exit=2.00s unreliable=0/20 (0%) travel=42.2
+16:25:24.719 [log] [DEBUG] [REP-GATE] shoulderPress counted at the start position: gate=0.017 (need>=0.015) peakGate=-0.097 (need<=0.000)
+16:25:24.719 [log] [DEBUG] [UNIV-DBG] rep #5: buffer=297 frames windowStart_epoch=1795883120 repEnd_epoch=1795883125 window=45 frames
+16:25:24.720 [log] [DEBUG] [UNIV] rep #5 | range=42.226 baseline=52.878 ratio=0.80 ← SHORT
+16:25:24.720 [log] [DEBUG] [UNIV] rep #5 | dur=3.80s baseline=1.80s ratio=2.11 ← OFF
+16:25:24.720 [log] [DEBUG] [UNIV] rep #5 | jerk=5467.43540 baseline=13878.50581 ratio=0.39
+16:25:24.720 [log] [DEBUG] [UNIV] rep #5 | symmetry L=93.1° R=115.5° diff=19%
+16:25:24.720 [log] [DEBUG] [UNIV] rep #5 | anchors stable
+16:25:24.720 [log] [DEBUG] [UNIV] rep #5 | → CUTTING SHORT — range dropped vs your start
+16:25:24.720 [log] [DEBUG] [REP] #5 top=89.8 bottom=47.6 thr=55.0 swing=42.2 ROM=ok cue=GOOD
+16:25:24.721 [log] [DEBUG] [CALIB] rep 5  min=47.6 max=89.8 range=42.2 dur=3.80s  → COUNTED (rom=OK, cue=GOOD)  [thr in use: enter=50 exit=58 goodROM=55 top=84]
+16:25:24.721 [log] [COACH] CHECK because a rep counted with good form (match 88)
+16:25:24.721 [log] [DEBUG] [REP #5] GOOD ✓  peak=47.6°
+  (no form checks)
+  planarity=PASS  n/a
+  cue=GOOD
+16:25:24.721 [log] [DEBUG] [COMPARE] shoulderPress rep#5  2D=47.6°  boneGated=47.6°  blazePose3D=65.4°  | lElb(z=-0.18 v=1.00) rElb(z=-0.24 v=0.99) lWri(z=-0.32 v=0.99) rWri(z=-0.35 v=0.97) | AV=11ms BP=23ms
+16:25:24.908 [log] [DEBUG] [UNIV-DBG] ingestFrame called, total frames buffered=300 ts_epoch=1795883125
+16:25:25.008 [log] [DEBUG] [METRIC] shoulderPress value=76.1513 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:25.082 [log] [AWAKE] screen lock re-applied (released and taken again), the screen cannot dim
+16:25:25.422 [log] [DEBUG] [METRIC] shoulderPress value=70.9284 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:25.422 [log] [DEBUG] [ATTEMPT-MISSED] shoulderPress short_bottom reached=59.1 needed=50.0 size=1.00R frames=5 (min 0.35R, PLACEHOLDER)
+16:25:25.423 [log] [ATTEMPT-MISSED] from the engine: short_bottom reached=59.1 needed=50.0
+16:25:25.423 [log] [TIMING] engine event at the turn of a half rep (metric 70.9): the cross waits for the arms to be back at the start position (at most 1100 ms)
+16:25:25.683 [log] [COACH] X "Go higher" because the engine saw a stroke start like a rep and not count (short_bottom) (match 88)
+16:25:25.683 [log] [TIMING] cross shown 259 ms after the engine event, when the arms are about back (250 ms after the turn, on the way up at 70.9) (metric 70.9)
+16:25:25.812 [log] [DEBUG] [METRIC] shoulderPress value=84.9534 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:25.813 [log] [ATTEMPT] #7 score=88 low=65.5 high=86.5 period=1.2s outcome=counted blocker=none (enter=50 exit=58)
+16:25:25.820 [log] [CONFIDENCE] 100 (the camera sees 100) match=87 counting=yes (PLACEHOLDER numbers)
+16:25:26.223 [log] [DEBUG] [METRIC] shoulderPress value=86.1405 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:26.624 [log] [DEBUG] [METRIC] shoulderPress value=86.1660 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:27.014 [log] [DEBUG] [METRIC] shoulderPress value=86.2849 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:27.066 [log] [MOVE-MATCH] score=83 TRYING (motion 100, rhythm 76, range 64, position 100) spread=0.51R onPath=100% period=1.3s cut=none (top 0, bottom 0, frame 0) samples=33 (PLACEHOLDER numbers)
+16:25:27.425 [log] [DEBUG] [METRIC] shoulderPress value=81.7315 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:27.808 [log] [DEBUG] [METRIC] shoulderPress value=48.6617 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:27.866 [log] [CONFIDENCE] 100 (the camera sees 100) match=90 counting=yes (PLACEHOLDER numbers)
+16:25:27.866 [log] [GUIDE] says nothing (nothing to fix: every joint is seen all through the stroke; the strokes are just short (a form problem, the Coach's job))
+16:25:27.916 [log] [DEBUG] [REP-TRACE] shoulderPress angle=58.1196 repMinAngle=48.6617 framesSincePoseGap=105
+16:25:27.917 [log] [DEBUG] [REP-WAIT] shoulderPress metric=58.1 is above exit but arms are not back at the start (gate=-0.101 need>=0.015; peakGate=-0.101 need<=0.000) — not counted yet
+16:25:27.917 [log] [DEBUG] [UNIV-DBG] ingestFrame called, total frames buffered=330 ts_epoch=1795883128
+16:25:28.009 [log] [DEBUG] [REP-TRACE] shoulderPress angle=73.1761 repMinAngle=48.6617 framesSincePoseGap=105
+16:25:28.066 [log] [CONFIDENCE] 94 (the camera sees 94) match=89 counting=yes (PLACEHOLDER numbers)
+16:25:28.111 [log] [DEBUG] [REP-TRACE] shoulderPress angle=81.9949 repMinAngle=48.6617 framesSincePoseGap=105
+16:25:28.217 [log] [DEBUG] [METRIC] shoulderPress value=88.9344 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:25:28.218 [log] [DEBUG] [REP-TRACE] shoulderPress angle=88.9344 repMinAngle=48.6617 framesSincePoseGap=105
+16:25:28.316 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.8637 repMinAngle=48.6617 framesSincePoseGap=105
+16:25:28.421 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.2549 repMinAngle=48.6617 framesSincePoseGap=105
+16:25:28.421 [log] [ATTEMPT] #8 score=75 low=70.9 high=86.3 period=2.8s outcome=missed blocker=bottom-short (enter=50 exit=58)
+16:25:28.519 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.7574 repMinAngle=48.6617 framesSincePoseGap=105
+16:25:28.624 [log] [DEBUG] [METRIC] shoulderPress value=87.9540 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:25:28.624 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.9540 repMinAngle=48.6617 framesSincePoseGap=105
+16:25:28.666 [log] [CONFIDENCE] 100 (the camera sees 100) match=81 counting=yes (PLACEHOLDER numbers)
+16:25:28.711 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.4632 repMinAngle=48.6617 framesSincePoseGap=105
+16:25:28.817 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.1064 repMinAngle=48.6617 framesSincePoseGap=105
+16:25:28.916 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.0720 repMinAngle=48.6617 framesSincePoseGap=105
+16:25:29.012 [log] [DEBUG] [METRIC] shoulderPress value=86.9589 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:25:29.013 [log] [DEBUG] [REP-TRACE] shoulderPress angle=86.9589 repMinAngle=48.6617 framesSincePoseGap=105
+16:25:29.113 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.0192 repMinAngle=48.6617 framesSincePoseGap=105
+16:25:29.218 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.1795 repMinAngle=48.6617 framesSincePoseGap=105
+16:25:29.322 [log] [DEBUG] [REP-TRACE] shoulderPress angle=89.0017 repMinAngle=48.6617 framesSincePoseGap=105
+16:25:29.422 [log] [DEBUG] [METRIC] shoulderPress value=82.3564 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:25:29.422 [log] [DEBUG] [REP-TRACE] shoulderPress angle=82.3564 repMinAngle=48.6617 framesSincePoseGap=105
+16:25:29.520 [log] [DEBUG] [REP-TRACE] shoulderPress angle=72.5216 repMinAngle=48.6617 framesSincePoseGap=105
+16:25:29.624 [log] [DEBUG] [REP-TRACE] shoulderPress angle=59.4953 repMinAngle=48.6617 framesSincePoseGap=105
+16:25:29.723 [log] [DEBUG] [REP-TRACE] shoulderPress angle=48.4525 repMinAngle=48.6617 framesSincePoseGap=105
+16:25:29.825 [log] [DEBUG] [METRIC] shoulderPress value=55.3025 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:25:29.826 [log] [ATTEMPT] #9 score=100 low=48.7 high=88.9 period=1.4s outcome=missed blocker=none (enter=50 exit=58)
+16:25:29.826 [log] [DEBUG] [REP-TRACE] shoulderPress angle=55.3025 repMinAngle=48.4525 framesSincePoseGap=105
+16:25:29.921 [log] [DEBUG] [REP-TRACE] shoulderPress angle=66.8193 repMinAngle=48.4525 framesSincePoseGap=105
+16:25:30.013 [log] [DEBUG] [REP-TRACE] shoulderPress angle=78.1796 repMinAngle=48.4525 framesSincePoseGap=105
+16:25:30.117 [log] [MOVE-MATCH] score=80 TRYING (motion 100, rhythm 23, range 98, position 100) spread=0.78R onPath=100% period=5.0s cut=none (top 0, bottom 0, frame 0) samples=42 (PLACEHOLDER numbers)
+16:25:30.121 [log] [DEBUG] [REP-TRACE] shoulderPress angle=86.5397 repMinAngle=48.4525 framesSincePoseGap=105
+16:25:30.223 [log] [DEBUG] [METRIC] shoulderPress value=88.7504 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:25:30.223 [log] [DEBUG] [REP-TRACE] shoulderPress angle=88.7504 repMinAngle=48.4525 framesSincePoseGap=105
+16:25:30.317 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.4225 repMinAngle=48.4525 framesSincePoseGap=105
+16:25:30.422 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.7441 repMinAngle=48.4525 framesSincePoseGap=105
+16:25:30.523 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.4517 repMinAngle=48.4525 framesSincePoseGap=105
+16:25:30.624 [log] [DEBUG] [METRIC] shoulderPress value=87.4148 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:25:30.624 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.4148 repMinAngle=48.4525 framesSincePoseGap=105
+16:25:30.721 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.3856 repMinAngle=48.4525 framesSincePoseGap=105
+16:25:30.733 [log] [CONFIDENCE] 100 (the camera sees 100) match=78 counting=yes (PLACEHOLDER numbers)
+16:25:30.824 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.4692 repMinAngle=48.4525 framesSincePoseGap=105
+16:25:30.923 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.5944 repMinAngle=48.4525 framesSincePoseGap=105
+16:25:30.923 [log] [DEBUG] [UNIV-DBG] ingestFrame called, total frames buffered=330 ts_epoch=1795883131
+16:25:31.011 [log] [DEBUG] [METRIC] shoulderPress value=87.7286 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:25:31.012 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.7286 repMinAngle=48.4525 framesSincePoseGap=105
+16:25:31.119 [log] [DEBUG] [REP-TRACE] shoulderPress angle=88.3621 repMinAngle=48.4525 framesSincePoseGap=105
+16:25:31.133 [log] [SILENT] stroke #9 ended with no verdict from the engine: the screen gives it its cross (rejected)
+16:25:31.134 [log] [COACH] X "Full movement" because the engine saw a stroke start like a rep and not count (rejected) (match 82)
+16:25:31.134 [log] [TIMING] cross shown 1300 ms after the engine event, when no verdict came for stroke #9
+16:25:31.212 [log] [DEBUG] [REP-TRACE] shoulderPress angle=79.0184 repMinAngle=48.4525 framesSincePoseGap=105
+16:25:31.319 [log] [DEBUG] [REP-TRACE] shoulderPress angle=68.1785 repMinAngle=48.4525 framesSincePoseGap=105
+16:25:31.424 [log] [DEBUG] [METRIC] shoulderPress value=57.9493 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:25:31.424 [log] [DEBUG] [REP-TRACE] shoulderPress angle=57.9493 repMinAngle=48.4525 framesSincePoseGap=105
+16:25:31.514 [log] [DEBUG] [REP-TRACE] shoulderPress angle=47.6128 repMinAngle=48.4525 framesSincePoseGap=105
+16:25:31.621 [log] [DEBUG] [REP-TRACE] shoulderPress angle=57.0563 repMinAngle=47.6128 framesSincePoseGap=105
+16:25:31.724 [log] [DEBUG] [REP-TRACE] shoulderPress angle=66.7710 repMinAngle=47.6128 framesSincePoseGap=105
+16:25:31.825 [log] [DEBUG] [METRIC] shoulderPress value=80.5454 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:25:31.825 [log] [ATTEMPT] #10 score=100 low=55.3 high=88.8 period=2.0s outcome=missed blocker=bottom-short (enter=50 exit=58)
+16:25:31.825 [log] [ATTEMPT] STUCK 3 attempts in a row / 6s with no rep: blocker=bottom-short -> "Go higher"
+16:25:31.825 [log] [DEBUG] [REP-TRACE] shoulderPress angle=80.5454 repMinAngle=47.6128 framesSincePoseGap=105
+16:25:31.920 [log] [DEBUG] [REP-TRACE] shoulderPress angle=85.4839 repMinAngle=47.6128 framesSincePoseGap=105
+16:25:31.934 [log] [GUIDE] says nothing (nothing to fix: every joint is seen all through the stroke; the strokes are just short (a form problem, the Coach's job))
+16:25:32.016 [log] [DEBUG] [REP-TRACE] shoulderPress angle=89.5473 repMinAngle=47.6128 framesSincePoseGap=105
+16:25:32.116 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.9263 repMinAngle=47.6128 framesSincePoseGap=105
+16:25:32.223 [log] [DEBUG] [METRIC] shoulderPress value=88.2595 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:25:32.223 [log] [DEBUG] [REP-TRACE] shoulderPress angle=88.2595 repMinAngle=47.6128 framesSincePoseGap=105
+16:25:32.320 [log] [DEBUG] [REP-TRACE] shoulderPress angle=88.4083 repMinAngle=47.6128 framesSincePoseGap=105
+16:25:32.420 [log] [DEBUG] [REP-TRACE] shoulderPress angle=88.2672 repMinAngle=47.6128 framesSincePoseGap=105
+16:25:32.526 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.9624 repMinAngle=47.6128 framesSincePoseGap=105
+16:25:32.630 [log] [DEBUG] [METRIC] shoulderPress value=87.8470 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:25:32.630 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.8470 repMinAngle=47.6128 framesSincePoseGap=105
+16:25:32.717 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.7473 repMinAngle=47.6128 framesSincePoseGap=105
+16:25:32.767 [log] [CONFIDENCE] 100 (the camera sees 100) match=89 counting=yes (PLACEHOLDER numbers)
+16:25:32.824 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.7309 repMinAngle=47.6128 framesSincePoseGap=105
+16:25:32.925 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.6475 repMinAngle=47.6128 framesSincePoseGap=105
+16:25:32.984 [log] [MOVE-MATCH] score=94 TRYING (motion 100, rhythm 84, range 94, position 100) spread=0.75R onPath=100% period=3.8s cut=none (top 0, bottom 0, frame 0) samples=55 (PLACEHOLDER numbers)
+16:25:33.019 [log] [DEBUG] [METRIC] shoulderPress value=87.5272 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:25:33.019 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.5272 repMinAngle=47.6128 framesSincePoseGap=105
+16:25:33.115 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.5468 repMinAngle=47.6128 framesSincePoseGap=105
+16:25:33.221 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.5112 repMinAngle=47.6128 framesSincePoseGap=105
+16:25:33.317 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.1985 repMinAngle=47.6128 framesSincePoseGap=105
+16:25:33.425 [log] [DEBUG] [METRIC] shoulderPress value=87.3218 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:25:33.425 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.3218 repMinAngle=47.6128 framesSincePoseGap=105
+16:25:33.520 [log] [DEBUG] [REP-TRACE] shoulderPress angle=89.4924 repMinAngle=47.6128 framesSincePoseGap=105
+16:25:33.584 [log] [MOVE-MATCH] score=83 TRYING (motion 100, rhythm 43, range 93, position 100) spread=0.74R onPath=100% period=3.8s cut=none (top 0, bottom 0, frame 0) samples=53 (PLACEHOLDER numbers)
+16:25:33.621 [log] [DEBUG] [REP-TRACE] shoulderPress angle=78.1503 repMinAngle=47.6128 framesSincePoseGap=105
+16:25:33.726 [log] [DEBUG] [REP-TRACE] shoulderPress angle=64.7891 repMinAngle=47.6128 framesSincePoseGap=105
+16:25:33.829 [log] [DEBUG] [METRIC] shoulderPress value=47.8365 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:25:33.830 [log] [DEBUG] [REP-TRACE] shoulderPress angle=47.8365 repMinAngle=47.6128 framesSincePoseGap=105
+16:25:33.918 [log] [DEBUG] [REP-TRACE] shoulderPress angle=31.1286 repMinAngle=47.6128 framesSincePoseGap=105
+16:25:33.918 [log] [DEBUG] [UNIV-DBG] ingestFrame called, total frames buffered=330 ts_epoch=1795883134
+16:25:34.015 [log] [DEBUG] [REP-TRACE] shoulderPress angle=43.5004 repMinAngle=31.1286 framesSincePoseGap=105
+16:25:34.120 [log] [DEBUG] [REP-TRACE] shoulderPress angle=59.7551 repMinAngle=31.1286 framesSincePoseGap=105
+16:25:34.120 [log] [ATTEMPT] #11 score=100 low=57.1 high=88.3 period=2.2s outcome=missed blocker=bottom-short (enter=50 exit=58)
+16:25:34.121 [log] [ATTEMPT] STUCK 4 attempts in a row / 9s with no rep: blocker=bottom-short -> "Go higher"
+16:25:34.219 [log] [DEBUG] [METRIC] shoulderPress value=71.7224 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:25:34.219 [log] [DEBUG] [REP-TRACE] shoulderPress angle=71.7224 repMinAngle=31.1286 framesSincePoseGap=105
+16:25:34.319 [log] [DEBUG] [REP-TRACE] shoulderPress angle=80.5010 repMinAngle=31.1286 framesSincePoseGap=105
+16:25:34.422 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.0378 repMinAngle=31.1286 framesSincePoseGap=105
+16:25:34.520 [log] [DEBUG] [REP-TRACE] shoulderPress angle=89.8374 repMinAngle=31.1286 framesSincePoseGap=105
+16:25:34.626 [log] [DEBUG] [METRIC] shoulderPress value=80.1723 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:25:34.626 [log] [DEBUG] [REP-TRACE] shoulderPress angle=80.1723 repMinAngle=31.1286 framesSincePoseGap=105
+16:25:34.721 [log] [DEBUG] [REP-TRACE] shoulderPress angle=88.4487 repMinAngle=31.1286 framesSincePoseGap=105
+16:25:34.785 [log] [CONFIDENCE] 100 (the camera sees 100) match=87 counting=yes (PLACEHOLDER numbers)
+16:25:34.824 [log] [DEBUG] [REP-TRACE] shoulderPress angle=88.9316 repMinAngle=31.1286 framesSincePoseGap=105
+16:25:34.926 [log] [DEBUG] [REP-TRACE] shoulderPress angle=88.3921 repMinAngle=31.1286 framesSincePoseGap=105
+16:25:35.017 [log] [DEBUG] [METRIC] shoulderPress value=82.6240 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:25:35.017 [log] [DEBUG] [REP-TRACE] shoulderPress angle=82.6240 repMinAngle=31.1286 framesSincePoseGap=105
+16:25:35.117 [log] [DEBUG] [REP-TRACE] shoulderPress angle=75.0137 repMinAngle=31.1286 framesSincePoseGap=105
+16:25:35.223 [log] [DEBUG] [REP-TRACE] shoulderPress angle=63.3979 repMinAngle=31.1286 framesSincePoseGap=105
+16:25:35.322 [log] [DEBUG] [REP-TRACE] shoulderPress angle=56.7554 repMinAngle=31.1286 framesSincePoseGap=105
+16:25:35.322 [log] [ATTEMPT] #12 score=100 low=43.5 high=87.0 period=1.2s outcome=missed blocker=none (enter=50 exit=58)
+16:25:35.322 [log] [ATTEMPT] STUCK 5 attempts in a row / 10s with no rep: blocker=bottom-short -> "Go higher"
+16:25:35.422 [log] [DEBUG] [METRIC] shoulderPress value=57.6084 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:25:35.422 [log] [DEBUG] [REP-TRACE] shoulderPress angle=57.6084 repMinAngle=31.1286 framesSincePoseGap=105
+16:25:35.519 [log] [DEBUG] [REP-TRACE] shoulderPress angle=69.4647 repMinAngle=31.1286 framesSincePoseGap=105
+16:25:35.584 [log] [MOVE-MATCH] score=96 TRYING (motion 100, rhythm 84, range 100, position 100) spread=1.07R onPath=100% period=6.0s cut=none (top 0, bottom 0, frame 0) samples=57 (PLACEHOLDER numbers)
+16:25:35.584 [log] [SILENT] stroke #11 ended with no verdict from the engine: the screen gives it its cross (short_bottom)
+16:25:35.585 [log] [COACH] X "Go higher" because the engine saw a stroke start like a rep and not count (short_bottom) (match 96)
+16:25:35.585 [log] [TIMING] cross shown 1300 ms after the engine event, when no verdict came for stroke #11
+16:25:35.617 [log] [DEBUG] [REP-TRACE] shoulderPress angle=77.6811 repMinAngle=31.1286 framesSincePoseGap=105
+16:25:35.719 [log] [DEBUG] [REP-TRACE] shoulderPress angle=86.3329 repMinAngle=31.1286 framesSincePoseGap=105
+16:25:35.824 [log] [DEBUG] [METRIC] shoulderPress value=86.6503 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:25:35.824 [log] [DEBUG] [REP-TRACE] shoulderPress angle=86.6503 repMinAngle=31.1286 framesSincePoseGap=105
+16:25:35.921 [log] [DEBUG] [REP-TRACE] shoulderPress angle=78.2216 repMinAngle=31.1286 framesSincePoseGap=105
+16:25:35.985 [log] [GUIDE] says nothing (nothing to fix: every joint is seen all through the stroke; the strokes are just short (a form problem, the Coach's job))
+16:25:36.014 [log] [DEBUG] [REP-TRACE] shoulderPress angle=82.3707 repMinAngle=31.1286 framesSincePoseGap=105
+16:25:36.014 [log] [DEBUG] [REP-QUALITY] shoulderPress entry-to-exit=8.21s unreliable=0/82 (0%) travel=58.7
+16:25:36.014 [log] [DEBUG] [REP-GATE] shoulderPress counted at the start position: gate=0.033 (need>=0.015) peakGate=-0.143 (need<=0.000)
+16:25:36.014 [log] [DEBUG] [UNIV-DBG] rep #6: buffer=320 frames windowStart_epoch=1795883132 repEnd_epoch=1795883136 window=45 frames
+16:25:36.014 [log] [DEBUG] [UNIV] rep #6 | range=58.709 baseline=52.878 ratio=1.11
+16:25:36.017 [log] [DEBUG] [UNIV] rep #6 | dur=3.91s baseline=1.80s ratio=2.17 ← OFF
+16:25:36.017 [log] [DEBUG] [UNIV] rep #6 | jerk=6107.81183 baseline=13878.50581 ratio=0.44
+16:25:36.017 [log] [DEBUG] [UNIV] rep #6 | symmetry L=132.5° R=133.5° diff=1%
+16:25:36.017 [log] [DEBUG] [UNIV] rep #6 | anchors stable
+16:25:36.017 [log] [DEBUG] [UNIV] rep #6 | → SLOWING — rep slower than your baseline
+16:25:36.017 [log] [DEBUG] [REP] #6 top=89.8 bottom=31.1 thr=55.0 swing=58.7 ROM=ok cue=GOOD
+16:25:36.017 [log] [DEBUG] [CALIB] rep 6  min=31.1 max=89.8 range=58.7 dur=3.91s  → COUNTED (rom=OK, cue=GOOD)  [thr in use: enter=50 exit=58 goodROM=55 top=84]
+16:25:36.017 [log] [COACH] CHECK because a rep counted with good form (match 91)
+16:25:36.018 [log] [DEBUG] [REP #6] GOOD ✓  peak=31.1°
+  (no form checks)
+  planarity=PASS  n/a
+  cue=GOOD
+16:25:36.018 [log] [DEBUG] [COMPARE] shoulderPress rep#6  2D=31.1°  boneGated=31.1°  blazePose3D=66.7°  | lElb(z=-0.22 v=0.99) rElb(z=-0.24 v=0.99) lWri(z=-0.37 v=0.99) rWri(z=-0.38 v=0.98) | AV=7ms BP=20ms
+16:25:36.213 [log] [DEBUG] [METRIC] shoulderPress value=78.6383 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:36.624 [log] [DEBUG] [METRIC] shoulderPress value=78.6749 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:36.785 [log] [CONFIDENCE] 100 (the camera sees 100) match=90 counting=yes (PLACEHOLDER numbers)
+16:25:36.918 [log] [DEBUG] [UNIV-DBG] ingestFrame called, total frames buffered=330 ts_epoch=1795883137
+16:25:37.009 [log] [DEBUG] [METRIC] shoulderPress value=88.8469 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:37.421 [log] [DEBUG] [METRIC] shoulderPress value=47.9538 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:37.421 [log] [ATTEMPT] #13 score=100 low=57.6 high=86.7 period=2.0s outcome=counted blocker=none (enter=50 exit=58)
+16:25:37.519 [log] [DEBUG] [REP-TRACE] shoulderPress angle=59.5274 repMinAngle=47.9538 framesSincePoseGap=105
+16:25:37.519 [log] [DEBUG] [REP-WAIT] shoulderPress metric=59.5 is above exit but arms are not back at the start (gate=-0.096 need>=0.015; peakGate=-0.096 need<=0.000) — not counted yet
+16:25:37.602 [log] [CONFIDENCE] 95 (the camera sees 95) match=91 counting=yes (PLACEHOLDER numbers)
+16:25:37.619 [log] [DEBUG] [REP-TRACE] shoulderPress angle=74.0879 repMinAngle=47.9538 framesSincePoseGap=105
+16:25:37.722 [log] [DEBUG] [REP-TRACE] shoulderPress angle=80.8997 repMinAngle=47.9538 framesSincePoseGap=105
+16:25:37.819 [log] [DEBUG] [METRIC] shoulderPress value=89.8131 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:25:37.819 [log] [DEBUG] [REP-TRACE] shoulderPress angle=89.8131 repMinAngle=47.9538 framesSincePoseGap=105
+16:25:37.919 [log] [DEBUG] [REP-TRACE] shoulderPress angle=82.2219 repMinAngle=47.9538 framesSincePoseGap=105
+16:25:38.001 [log] [MOVE-MATCH] score=84 TRYING (motion 100, rhythm 37, range 100, position 100) spread=0.95R onPath=100% period=6.0s cut=none (top 0, bottom 0, frame 0) samples=61 (PLACEHOLDER numbers)
+16:25:38.013 [log] [DEBUG] [REP-TRACE] shoulderPress angle=81.3879 repMinAngle=47.9538 framesSincePoseGap=105
+16:25:38.013 [log] [DEBUG] [REP-QUALITY] shoulderPress entry-to-exit=0.59s unreliable=0/6 (0%) travel=41.8
+16:25:38.013 [log] [DEBUG] [REP-GATE] shoulderPress counted at the start position: gate=0.036 (need>=0.015) peakGate=-0.096 (need<=0.000)
+16:25:38.013 [log] [DEBUG] [UNIV-DBG] rep #7: buffer=310 frames windowStart_epoch=1795883134 repEnd_epoch=1795883138 window=45 frames
+16:25:38.013 [log] [DEBUG] [UNIV] rep #7 | range=41.884 baseline=52.878 ratio=0.79 ← SHORT
+16:25:38.013 [log] [DEBUG] [UNIV] rep #7 | dur=3.40s baseline=1.80s ratio=1.89 ← OFF
+16:25:38.013 [log] [DEBUG] [UNIV] rep #7 | jerk=5463.89388 baseline=13878.50581 ratio=0.39
+16:25:38.014 [log] [DEBUG] [UNIV] rep #7 | symmetry L=93.1° R=115.4° diff=19%
+16:25:38.014 [log] [DEBUG] [UNIV] rep #7 | anchors stable
+16:25:38.014 [log] [DEBUG] [UNIV] rep #7 | → CUTTING SHORT — range dropped vs your start
+16:25:38.014 [log] [DEBUG] [REP] #7 top=89.8 bottom=48.0 thr=55.0 swing=41.8 ROM=ok cue=GOOD
+16:25:38.014 [log] [DEBUG] [CALIB] rep 7  min=48 max=89.8 range=41.8 dur=3.40s  → COUNTED (rom=OK, cue=GOOD)  [thr in use: enter=50 exit=58 goodROM=55 top=84]
+16:25:38.014 [log] [COACH] CHECK because a rep counted with good form (match 84)
+16:25:38.014 [log] [DEBUG] [REP #7] GOOD ✓  peak=48.0°
+  (no form checks)
+  planarity=PASS  n/a
+  cue=GOOD
+16:25:38.015 [log] [DEBUG] [COMPARE] shoulderPress rep#7  2D=48.0°  boneGated=48.0°  blazePose3D=59.5°  | lElb(z=-0.21 v=1.00) rElb(z=-0.22 v=0.99) lWri(z=-0.34 v=0.98) rWri(z=-0.32 v=0.97) | AV=7ms BP=19ms
+16:25:38.207 [log] [DEBUG] [METRIC] shoulderPress value=85.7277 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:38.402 [log] [MOVE-MATCH] score=95 TRYING (motion 100, rhythm 81, range 100, position 100) spread=0.96R onPath=100% period=5.8s cut=none (top 0, bottom 0, frame 0) samples=60 (PLACEHOLDER numbers)
+16:25:38.402 [log] [CONFIDENCE] 100 (the camera sees 100) match=95 counting=yes (PLACEHOLDER numbers)
+16:25:38.618 [log] [CONFIDENCE] 99 (the camera sees 99) match=100 counting=yes (PLACEHOLDER numbers)
+16:25:38.624 [log] [DEBUG] [METRIC] shoulderPress value=84.3035 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:38.624 [log] [ATTEMPT] #14 score=100 low=48.0 high=89.8 period=1.4s outcome=counted blocker=none (enter=50 exit=58)
+16:25:38.820 [log] [CONFIDENCE] 100 (the camera sees 100) match=100 counting=yes (PLACEHOLDER numbers)
+16:25:39.012 [log] [DEBUG] [METRIC] shoulderPress value=84.5111 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:39.426 [log] [DEBUG] [METRIC] shoulderPress value=85.5428 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:39.828 [log] [DEBUG] [METRIC] shoulderPress value=86.3154 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:39.852 [log] [MOVE-MATCH] score=82 TRYING (motion 100, rhythm 26, range 100, position 100) spread=1.02R onPath=100% period=5.8s cut=none (top 0, bottom 0, frame 0) samples=54 (PLACEHOLDER numbers)
+16:25:39.919 [log] [DEBUG] [UNIV-DBG] ingestFrame called, total frames buffered=330 ts_epoch=1795883140
+16:25:40.052 [log] [GUIDE] says nothing (nothing to fix: every joint is seen all through the stroke; the strokes are just short (a form problem, the Coach's job))
+16:25:40.085 [log] [AWAKE] screen lock re-applied (released and taken again), the screen cannot dim
+16:25:40.221 [log] [DEBUG] [METRIC] shoulderPress value=55.5943 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:40.425 [log] [DEBUG] [REP-TRACE] shoulderPress angle=60.2461 repMinAngle=49.7104 framesSincePoseGap=105
+16:25:40.426 [log] [DEBUG] [REP-WAIT] shoulderPress metric=60.2 is above exit but arms are not back at the start (gate=-0.101 need>=0.015; peakGate=-0.101 need<=0.000) — not counted yet
+16:25:40.469 [log] [CONFIDENCE] 94 (the camera sees 94) match=81 counting=yes (PLACEHOLDER numbers)
+16:25:40.513 [log] [DEBUG] [REP-TRACE] shoulderPress angle=80.6456 repMinAngle=49.7104 framesSincePoseGap=105
+16:25:40.555 [log] [DEBUG] [AWAKE] native: idle timer disabled = true (tick), app state active, brightness 0.35, low power false
+16:25:40.619 [log] [DEBUG] [METRIC] shoulderPress value=81.9784 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:25:40.619 [log] [DEBUG] [REP-TRACE] shoulderPress angle=81.9784 repMinAngle=49.7104 framesSincePoseGap=105
+16:25:40.718 [log] [DEBUG] [REP-TRACE] shoulderPress angle=86.4383 repMinAngle=49.7104 framesSincePoseGap=105
+16:25:40.822 [log] [DEBUG] [REP-TRACE] shoulderPress angle=89.1766 repMinAngle=49.7104 framesSincePoseGap=105
+16:25:40.923 [log] [DEBUG] [REP-TRACE] shoulderPress angle=89.5379 repMinAngle=49.7104 framesSincePoseGap=105
+16:25:41.017 [log] [DEBUG] [METRIC] shoulderPress value=88.1175 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:25:41.017 [log] [DEBUG] [REP-TRACE] shoulderPress angle=88.1175 repMinAngle=49.7104 framesSincePoseGap=105
+16:25:41.115 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.6523 repMinAngle=49.7104 framesSincePoseGap=105
+16:25:41.222 [log] [DEBUG] [REP-TRACE] shoulderPress angle=87.3320 repMinAngle=49.7104 framesSincePoseGap=105
+16:25:41.302 [log] [CONFIDENCE] 100 (the camera sees 100) match=78 counting=yes (PLACEHOLDER numbers)
+16:25:41.325 [log] [DEBUG] [REP-TRACE] shoulderPress angle=86.9197 repMinAngle=49.7104 framesSincePoseGap=105
+16:25:41.424 [log] [DEBUG] [METRIC] shoulderPress value=86.5040 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:25:41.424 [log] [DEBUG] [REP-TRACE] shoulderPress angle=86.5040 repMinAngle=49.7104 framesSincePoseGap=105
+16:25:41.522 [log] [DEBUG] [REP-TRACE] shoulderPress angle=86.1506 repMinAngle=49.7104 framesSincePoseGap=105
+16:25:41.522 [log] [DEBUG] [REP] rejected — movement=40.0920 minSwing=8.7000 (start=89.8023 peak=49.7104) required=6.2644 movementPastEntry=0.2896 requiredPastEntry=0.9000 (phantom)
+16:25:41.522 [log] [DEBUG] [CALIB] rep dropped. movement=40.0920 minSwing=8.7000 (start=89.8023 peak=49.7104) required=6.2644 movementPastEntry=0.2896 requiredPastEntry=0.9000 (phantom)
+16:25:41.826 [log] [DEBUG] [METRIC] shoulderPress value=83.6683 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:42.228 [log] [DEBUG] [METRIC] shoulderPress value=78.6748 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:42.625 [log] [DEBUG] [METRIC] shoulderPress value=78.4182 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:42.625 [log] [ATTEMPT] #15 score=100 low=55.6 high=89.2 period=3.8s outcome=rejected blocker=bottom-short (enter=50 exit=58)
+16:25:42.928 [log] [DEBUG] [UNIV-DBG] ingestFrame called, total frames buffered=330 ts_epoch=1795883143
+16:25:42.936 [log] [MOVE-MATCH] score=81 TRYING (motion 100, rhythm 25, range 100, position 100) spread=0.90R onPath=100% period=5.0s cut=none (top 0, bottom 0, frame 0) samples=44 (PLACEHOLDER numbers)
+16:25:43.017 [log] [DEBUG] [METRIC] shoulderPress value=76.6641 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:43.352 [log] [CONFIDENCE] 100 (the camera sees 100) match=80 counting=yes (PLACEHOLDER numbers)
+16:25:43.427 [log] [DEBUG] [METRIC] shoulderPress value=74.4585 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:43.826 [log] [DEBUG] [METRIC] shoulderPress value=70.1139 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:43.953 [log] [SILENT] stroke #15 ended with no verdict from the engine: the screen gives it its cross (short_bottom)
+16:25:43.953 [log] [COACH] X "Go higher" because the engine saw a stroke start like a rep and not count (short_bottom) (match 79)
+16:25:43.953 [log] [TIMING] cross shown 1301 ms after the engine event, when no verdict came for stroke #15
+16:25:44.153 [log] [GUIDE] says nothing (nothing to fix: every joint is seen all through the stroke; the strokes are just short (a form problem, the Coach's job))
+16:25:44.224 [log] [DEBUG] [METRIC] shoulderPress value=65.4642 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:44.615 [log] [DEBUG] [METRIC] shoulderPress value=64.2270 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=up phase=top
+16:25:45.019 [log] [DEBUG] [METRIC] shoulderPress value=35.5161 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:25:45.019 [log] [DEBUG] [REP-TRACE] shoulderPress angle=35.5161 repMinAngle=43.8914 framesSincePoseGap=105
+16:25:45.121 [log] [DEBUG] [REP-TRACE] shoulderPress angle=28.6054 repMinAngle=35.5161 framesSincePoseGap=105
+16:25:45.169 [log] [CONFIDENCE] 94 (the camera sees 94) match=84 counting=yes (PLACEHOLDER numbers)
+16:25:45.225 [log] [DEBUG] [REP-TRACE] shoulderPress angle=24.0462 repMinAngle=28.6054 framesSincePoseGap=105
+16:25:45.324 [log] [DEBUG] [REP-TRACE] shoulderPress angle=21.0968 repMinAngle=24.0462 framesSincePoseGap=105
+16:25:45.427 [log] [DEBUG] [METRIC] shoulderPress value=15.8172 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:25:45.427 [log] [DEBUG] [REP-TRACE] shoulderPress angle=15.8172 repMinAngle=21.0968 framesSincePoseGap=105
+16:25:45.521 [log] [DEBUG] [REP-TRACE] shoulderPress angle=14.1555 repMinAngle=15.8172 framesSincePoseGap=105
+16:25:45.618 [log] [DEBUG] [REP-TRACE] shoulderPress angle=12.2500 repMinAngle=14.1555 framesSincePoseGap=105
+16:25:45.723 [log] [DEBUG] [REP-TRACE] shoulderPress angle=11.7145 repMinAngle=12.2500 framesSincePoseGap=105
+16:25:45.770 [log] [MOVE-MATCH] score=63 TRYING (motion 100, rhythm 0, range 100, position 96) spread=0.81R onPath=93% period=5.3s cut=none (top 0, bottom 0, frame 0) samples=37 (PLACEHOLDER numbers)
+16:25:45.770 [log] [CONFIDENCE] 100 (the camera sees 100) match=63 counting=yes (PLACEHOLDER numbers)
+16:25:45.813 [log] [DEBUG] [METRIC] shoulderPress value=15.3309 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:25:45.813 [log] [DEBUG] [REP-TRACE] shoulderPress angle=15.3309 repMinAngle=11.7145 framesSincePoseGap=105
+16:25:45.919 [log] [DEBUG] [REP-TRACE] shoulderPress angle=18.4112 repMinAngle=11.7145 framesSincePoseGap=105
+16:25:45.919 [log] [DEBUG] [UNIV-DBG] ingestFrame called, total frames buffered=330 ts_epoch=1795883146
+16:25:45.970 [log] [MOVE-MATCH] score=49 unsure (motion 100, rhythm 0, range 92, position 95) spread=0.74R onPath=90% period=2.8s cut=none (top 0, bottom 0, frame 0) samples=37 (PLACEHOLDER numbers)
+16:25:46.012 [log] [DEBUG] [REP-TRACE] shoulderPress angle=20.0176 repMinAngle=11.7145 framesSincePoseGap=105
+16:25:46.529 [log] [DEBUG] [METRIC] shoulderPress value=20.9415 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:25:46.529 [log] [DEBUG] [REP-TRACE] shoulderPress angle=20.9415 repMinAngle=11.7145 framesSincePoseGap=1
+16:25:46.586 [log] [CONFIDENCE] 90 (reps are counting, so 90+ (the camera sees 44)) match=40 counting=yes (PLACEHOLDER numbers)
+16:25:46.623 [log] [DEBUG] [REP-TRACE] shoulderPress angle=20.2901 repMinAngle=11.7145 framesSincePoseGap=2
+16:25:46.722 [log] [DEBUG] [REP-TRACE] shoulderPress angle=20.4620 repMinAngle=11.7145 framesSincePoseGap=3
+16:25:46.827 [log] [DEBUG] [REP-TRACE] shoulderPress angle=20.9639 repMinAngle=11.7145 framesSincePoseGap=4
+16:25:46.917 [log] [DEBUG] [METRIC] shoulderPress value=19.9976 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:25:46.917 [log] [DEBUG] [REP-TRACE] shoulderPress angle=19.9976 repMinAngle=11.7145 framesSincePoseGap=5
+16:25:47.014 [log] [DEBUG] [REP-TRACE] shoulderPress angle=18.4838 repMinAngle=11.7145 framesSincePoseGap=6
+16:25:47.122 [log] [DEBUG] [REP-TRACE] shoulderPress angle=17.7875 repMinAngle=11.7145 framesSincePoseGap=7
+16:25:47.223 [log] [DEBUG] [REP-TRACE] shoulderPress angle=18.1082 repMinAngle=11.7145 framesSincePoseGap=8
+16:25:47.327 [log] [DEBUG] [METRIC] shoulderPress value=18.1258 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:25:47.327 [log] [DEBUG] [REP-TRACE] shoulderPress angle=18.1258 repMinAngle=11.7145 framesSincePoseGap=9
+16:25:47.387 [log] [GUIDE] says "Step back further" because evidence: the camera says "Step back into frame"
+16:25:47.387 [log] [CONFIDENCE] the Guide says "Step back further" so the number is capped at 55 (it falls with the line)
+16:25:47.415 [log] [DEBUG] [REP-TRACE] shoulderPress angle=16.7600 repMinAngle=11.7145 framesSincePoseGap=10
+16:25:47.521 [log] [DEBUG] [REP-TRACE] shoulderPress angle=16.6638 repMinAngle=11.7145 framesSincePoseGap=11
+16:25:47.623 [log] [DEBUG] [REP-TRACE] shoulderPress angle=16.8588 repMinAngle=11.7145 framesSincePoseGap=12
+16:25:47.727 [log] [DEBUG] [METRIC] shoulderPress value=16.8506 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:25:47.727 [log] [DEBUG] [REP-TRACE] shoulderPress angle=16.8506 repMinAngle=11.7145 framesSincePoseGap=13
+16:25:47.820 [log] [DEBUG] [REP-TRACE] shoulderPress angle=16.7866 repMinAngle=11.7145 framesSincePoseGap=14
+16:25:47.920 [log] [DEBUG] [REP-TRACE] shoulderPress angle=16.4250 repMinAngle=11.7145 framesSincePoseGap=15
+16:25:48.014 [log] [DEBUG] [REP-TRACE] shoulderPress angle=15.6123 repMinAngle=11.7145 framesSincePoseGap=16
+16:25:48.118 [log] [DEBUG] [METRIC] shoulderPress value=15.1744 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:25:48.118 [log] [DEBUG] [REP-TRACE] shoulderPress angle=15.1744 repMinAngle=11.7145 framesSincePoseGap=17
+16:25:48.203 [log] [MOVE-MATCH] score=0 not trying (motion 100, rhythm 0, range 98, position 84) spread=0.78R onPath=68% period=n/a cut=none (top 0, bottom 0, frame 0) samples=41 (PLACEHOLDER numbers)
+16:25:48.223 [log] [DEBUG] [REP-TRACE] shoulderPress angle=14.8440 repMinAngle=11.7145 framesSincePoseGap=18
+16:25:48.320 [log] [DEBUG] [REP-TRACE] shoulderPress angle=14.1456 repMinAngle=11.7145 framesSincePoseGap=19
+16:25:48.415 [log] [DEBUG] [REP-TRACE] shoulderPress angle=14.2042 repMinAngle=11.7145 framesSincePoseGap=20
+16:25:48.522 [log] [DEBUG] [METRIC] shoulderPress value=15.4755 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:25:48.522 [log] [DEBUG] [REP-TRACE] shoulderPress angle=15.4755 repMinAngle=11.7145 framesSincePoseGap=21
+16:25:48.603 [log] [CONFIDENCE] 90 (reps are counting, so 90+ (the camera sees 73)) match=0 counting=yes (PLACEHOLDER numbers)
+16:25:48.622 [log] [DEBUG] [REP-TRACE] shoulderPress angle=17.9606 repMinAngle=11.7145 framesSincePoseGap=22
+16:25:48.722 [log] [DEBUG] [REP-TRACE] shoulderPress angle=19.7390 repMinAngle=11.7145 framesSincePoseGap=23
+16:25:48.822 [log] [DEBUG] [REP-TRACE] shoulderPress angle=24.8218 repMinAngle=11.7145 framesSincePoseGap=24
+16:25:48.921 [log] [DEBUG] [METRIC] shoulderPress value=32.0942 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:25:48.921 [log] [DEBUG] [REP-TRACE] shoulderPress angle=32.0942 repMinAngle=11.7145 framesSincePoseGap=25
+16:25:49.013 [log] [DEBUG] [REP-TRACE] shoulderPress angle=30.5899 repMinAngle=11.7145 framesSincePoseGap=26
+16:25:49.122 [log] [DEBUG] [REP-TRACE] shoulderPress angle=32.6483 repMinAngle=11.7145 framesSincePoseGap=27
+16:25:49.225 [log] [DEBUG] [REP-TRACE] shoulderPress angle=9.0911 repMinAngle=11.7145 framesSincePoseGap=28
+16:25:49.323 [log] [DEBUG] [METRIC] shoulderPress value=9.7763 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:25:49.324 [log] [DEBUG] [REP-TRACE] shoulderPress angle=9.7763 repMinAngle=9.0911 framesSincePoseGap=29
+16:25:49.325 [log] [DEBUG] [UNIV-DBG] ingestFrame called, total frames buffered=330 ts_epoch=1795883149
+16:25:49.523 [log] [DEBUG] [REP-TRACE] shoulderPress angle=44.2342 repMinAngle=9.0911 framesSincePoseGap=30
+16:25:49.623 [log] [DEBUG] [REP-TRACE] shoulderPress angle=7.0402 repMinAngle=9.0911 framesSincePoseGap=31
+16:25:49.804 [log] [CONFIDENCE] 90 (the camera sees 90) match=0 counting=yes (PLACEHOLDER numbers)
+16:25:49.821 [log] [DEBUG] [METRIC] shoulderPress value=8.8114 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:25:49.821 [log] [ATTEMPT] ignored low=9.8 high=44.2 dur=0.7s: the low is far below this exercise's path (arms dropped) (not the exercise path, no check or X)
+16:25:49.821 [log] [DEBUG] [REP-TRACE] shoulderPress angle=8.8114 repMinAngle=7.0402 framesSincePoseGap=32
+16:25:50.016 [log] [DEBUG] [REP-TRACE] shoulderPress angle=9.8442 repMinAngle=7.0402 framesSincePoseGap=33
+16:25:50.022 [log] [CONFIDENCE] 92 (the camera sees 92) match=0 counting=yes (PLACEHOLDER numbers)
+16:25:50.118 [log] [DEBUG] [REP-TRACE] shoulderPress angle=9.8015 repMinAngle=7.0402 framesSincePoseGap=34
+16:25:50.224 [log] [DEBUG] [METRIC] shoulderPress value=9.8806 enter=50.0000 exit=58.0000 rom=55.0000 top=84.0 state=down phase=inRep
+16:25:50.224 [log] [DEBUG] [REP-TRACE] shoulderPress angle=9.8806 repMinAngle=7.0402 framesSincePoseGap=35
+16:25:50.237 [log] [CONFIDENCE] 95 (the camera sees 95) match=0 counting=yes (PLACEHOLDER numbers)
+16:25:50.318 [log] [DEBUG] [REP-TRACE] shoulderPress angle=9.9006 repMinAngle=7.0402 framesSincePoseGap=36
+16:25:50.397 [log] [POST-LAG] +0ms START Stop pressed (formcheck)
+16:25:50.422 [log] [DEBUG] [REP-TRACE] shoulderPress angle=9.8771 repMinAngle=7.0402 framesSincePoseGap=37
+16:25:50.530 [log] [POST-LAG] +133ms (d133ms) formcheck: native stopTracking returned (recording finished)
+16:25:50.530 [log] [VIDEO] stop: camera returned a clip (athlt_1795883094.mov), 56s tracked
+16:25:50.532 [log] [warm:recap] prefetched before navigation (solo)
+16:25:50.532 [log] [SESSION-LOG] 653 lines kept quietly for this set (7 reps, 7 good), no review screen
+16:25:50.532 [log] [POST-LAG] +135ms (d2ms) formcheck: navigating to the next screen
+16:25:50.532 [log] [warm:recap] prefetched before navigation (solo)
+16:25:50.549 [log] [warm:recap] injecting data (epoch 0)
+16:25:50.561 [log] [recap-debug] repEvents exerciseId= shoulderPress
+16:25:50.562 [log] [recap-debug] repEvent 0 good= true reason= "GOOD" -> what= "Arms fully overhead, steady. You pressed your arms straight up above your head without leaning your body."
+16:25:50.562 [log] [recap-debug] repEvent 1 good= true reason= "GOOD" -> what= "Same full press again. Keep your body still and press it all the way up like that."
+16:25:50.562 [log] [recap-debug] repEvent 2 good= true reason= "GOOD" -> what= "That's the one. Straight arms overhead, no lean. Stay right there."
+16:25:50.562 [log] [recap-debug] repEvent 3 good= true reason= "GOOD" -> what= "Arms fully overhead, steady. You pressed your arms straight up above your head without leaning your body."
+16:25:50.562 [log] [recap-debug] repEvent 4 good= true reason= "GOOD" -> what= "Same full press again. Keep your body still and press it all the way up like that."
+16:25:50.562 [log] [recap-debug] repEvent 5 good= true reason= "GOOD" -> what= "That's the one. Straight arms overhead, no lean. Stay right there."
+16:25:50.562 [log] [recap-debug] repEvent 6 good= true reason= "GOOD" -> what= "Arms fully overhead, steady. You pressed your arms straight up above your head without leaning your body."
+16:25:50.570 [log] [BRIGHTNESS] expo-brightness is NOT in this build: the flash cannot raise the brightness (old build)
+16:25:50.570 [log] [recap-debug] RecapScreen MOUNTED
+16:25:50.570 [log] [POST-LAG] +173ms (d38ms) recap: screen mounted (first render done)
+16:25:50.579 [log] [warm:recap] activated, waiting for ready (card not shown yet)
+16:25:50.579 [log] [POST-LAG] +182ms (d9ms) recap: mounting the All sets page (idle)
+16:25:50.587 [log] [SESSION-WRITE] source=recap-camera entries=1 new=1 :: Shoulder Press x7
+16:25:50.587 [log] [recap-debug] videoPlayer statusChange: loading
+16:25:50.602 [log] [POST-LAG] +205ms (d23ms) formcheck: camera teardown finished in the background (72ms, no longer blocks navigation)
+16:25:50.729 [log] [warm:recap:page] [recap-page] injected JS running, HAS_VIDEO= true
+16:25:50.729 [log] [warm:recap:page] [recap-page] sizeWired applied, ovLabel= true ovBody= true
+16:25:50.730 [log] [warm:recap] ready
+16:25:50.730 [log] [recap-debug] onMessage: ready current view= summary effectiveView= summary
+16:25:50.741 [log] [warm:recap] fade IN (220ms, no sideways motion)
+16:25:50.744 [log] [warm:recap] VISIBLE 176ms after the screen asked for it
+16:25:50.745 [log] [POST-LAG] +347ms (d142ms) recap page VISIBLE (176ms after the screen asked)
+16:25:50.763 [log] [recap] all-sets thumbnail OK at 1.604s in 189ms 640x1137
+16:25:50.763 [log] [recap-debug] videoPlayer statusChange: readyToPlay
+16:25:50.764 [log] [recap-debug] videoPlayer playingChange: true currentTime= 0.023624333 duration= 55.545
+16:25:50.981 [log] [warm:repfeedback] warm (epoch 0)
+16:25:50.984 [log] [warm:repfeedback] injecting data (epoch 0)
+16:25:50.987 [log] [warm:repfeedback:page] [rep-feedback-page] injected JS running, HAS_VIDEO= true reps= 7
+16:25:50.988 [log] [warm:repfeedback:page] [rep-feedback-page] old controls wiring: speedBtn= true fullscreenBtn= true
+16:25:50.989 [log] [warm:repfeedback:page] [rep-feedback-page] bodyEl found via sparkle-icon selector: true
+16:25:50.989 [log] [warm:repfeedback:page] [rep-feedback-page] track fillEl found= true thumbEl found= true
+16:25:50.989 [log] [warm:repfeedback:page] [rep-feedback-page] prev button found and wired
+16:25:50.989 [log] [warm:repfeedback:page] [rep-feedback-page] next button found and wired
+16:25:50.989 [log] [warm:repfeedback:page] [rep-feedback-page] card play/pause button found and wired
+16:25:50.995 [log] [warm:repfeedback:page] [rep-feedback-page] show(0) -> idx=0 rep= {"timeSec":1.604,"good":true,"what":"Arms fully overhead, steady. You pressed your arms straight up above your head without leaning your body."} bodyEl found= true bodyEl.textContent after set= "Arms fully overhead, steady. You pressed your arms straight up above your head without leaning your body."
+16:25:50.995 [log] [warm:repfeedback:page] [rep-feedback-page] ready, posting to RN
+16:25:50.995 [log] [warm:repfeedback] ready
+16:25:50.996 [log] [warm:repfeedback:page] [rep-feedback-page] card rect (immediate): {"x":-0.9312795996665955,"y":559.1943359375,"width":403.862548828125,"height":314.8056640625,"top":559.1943359375,"bottom":874} display= block visibility= visible opacity= 1 zIndex= 4 transform= none
+16:25:50.996 [log] [warm:repfeedback:page] [rep-feedback-page] bodyEl rect (immediate): {"x":19.779621124267578,"y":681.3886108398438,"width":362.44073486328125,"height":90.0924072265625} text= "Arms fully overhead, steady. You pressed your arms straight "
+16:25:51.030 [log] [warm:allsets] warm (epoch 0)
+16:25:51.032 [log] [warm:allsets] injecting data (epoch 0)
+16:25:51.043 [log] [warm:repfeedback:page] [rep-feedback-page] prev button found and wired
+16:25:51.048 [log] [warm:allsets] ready
+16:25:51.293 [log] [warm:repfeedback:page] [rep-feedback-page] card rect (+300ms): {"x":-0.9312795996665955,"y":559.1943359375,"width":403.862548828125,"height":314.8056640625,"top":559.1943359375,"bottom":874} display= block visibility= visible opacity= 1 zIndex= 4 transform= none
+16:25:51.294 [log] [warm:repfeedback:page] [rep-feedback-page] bodyEl rect (+300ms): {"x":19.779621124267578,"y":681.3886108398438,"width":362.44073486328125,"height":90.0924072265625} text= "Arms fully overhead, steady. You pressed your arms straight "
+16:25:54.669 [log] [recap-debug] onMessage: viewRepFeedback current view= summary effectiveView= summary
+16:25:54.669 [log] [recap-debug] router.push(/rep-feedback)
+16:25:54.714 [log] [rep-feedback-debug] parsed reps from route param: [{"timeSec":1.604,"good":true,"what":"Arms fully overhead, steady. You pressed your arms straight up above your head without leaning your body."},{"timeSec":2.9,"good":true,"what":"Same full press again. Keep your body still and press it all the way up like that."},{"timeSec":4.582,"good":true,"what":"That's the one. Straight arms overhead, no lean. Stay right there."},{"timeSec":12.893,"good":true,"what":"Arms fully overhead, steady. You pressed your arms straight up above your head without leaning your body."},{"timeSec":29.793,"good":true,"what":"Same full press again. Keep your body still and press it all the way up like that."},{"timeSec":41.09,"good":true,"what":"That's the one. Straight arms overhead, no lean. Stay right there."},{"timeSec":43.086,"good":true,"what":"Arms fully overhead, steady. You pressed your arms straight up above your head without leaning your body."}]
+16:25:54.722 [log] [rep-feedback-debug] MOUNT, params: {"exerciseName":"Shoulder Press","videoUri":"file:///private/var/mobile/Containers/Data/Application/DAB024E5-6152-4986-A453-7FB8107E0868/tmp/athlt_1795883094.mov","repEventsLen":893}
+16:25:54.723 [log] [POST-LAG] +4325ms (d3978ms) rep feedback: screen mounted
+16:25:54.733 [log] [warm:repfeedback] fade IN (220ms, no sideways motion)
+16:25:54.735 [log] [warm:repfeedback] VISIBLE 15ms after the screen asked for it
+16:25:54.735 [log] [POST-LAG] +4338ms (d13ms) repfeedback page VISIBLE (15ms after the screen asked)
+16:25:54.744 [log] [recap-debug] videoPlayer playingChange: false currentTime= 4.004040667 duration= 55.545
+16:25:54.800 [log] [rep-feedback-debug] videoPlayer statusChange: readyToPlay
+16:25:54.806 [log] [rep-feedback-debug] videoPlayer playingChange: true currentTime= 0 duration= 55.545
+16:25:54.811 [log] [warm:repfeedback:page] [rep-feedback-page] real duration received: 55.545
+16:26:01.959 [log] [warm:repfeedback:page] [rep-feedback-page] NEXT tapped, idx before= 0
+16:26:01.960 [log] [rep-feedback-debug] onMessage: repShown
+16:26:01.960 [log] [warm:repfeedback:page] [rep-feedback-page] show(1) -> idx=1 rep= {"timeSec":2.9,"good":true,"what":"Same full press again. Keep your body still and press it all the way up like that."} bodyEl found= true bodyEl.textContent after set= "Same full press again. Keep your body still and press it all the way up like that."
+16:26:01.960 [log] [rep-feedback-debug] onMessage: seek
+16:26:01.961 [log] [rep-feedback-debug] seek message received, timeSec= 1.4 - videoPlayer.currentTime immediately after = 7.148767709
+16:26:02.809 [log] [rep-feedback-debug] onMessage: repShown
+16:26:02.809 [log] [warm:repfeedback:page] [rep-feedback-page] show(2) -> idx=2 rep= {"timeSec":4.582,"good":true,"what":"That's the one. Straight arms overhead, no lean. Stay right there."} bodyEl found= true bodyEl.textContent after set= "That's the one. Straight arms overhead, no lean. Stay right there."
+16:26:02.809 [log] [rep-feedback-debug] onMessage: seek
+16:26:02.809 [log] [rep-feedback-debug] seek message received, timeSec= 3.082 - videoPlayer.currentTime immediately after = 2.229668666
+16:26:02.892 [log] [rep-feedback-debug] onMessage: repShown
+16:26:02.893 [log] [warm:repfeedback:page] [rep-feedback-page] show(3) -> idx=3 rep= {"timeSec":12.893,"good":true,"what":"Arms fully overhead, steady. You pressed your arms straight up above your head without leaning your body."} bodyEl found= true bodyEl.textContent after set= "Arms fully overhead, steady. You pressed your arms straight up above your head without leaning your body."
+16:26:02.893 [log] [rep-feedback-debug] onMessage: seek
+16:26:02.893 [log] [rep-feedback-debug] seek message received, timeSec= 11.393 - videoPlayer.currentTime immediately after = 3.150774458
+16:26:03.295 [log] [rep-feedback-debug] onMessage: repShown
+16:26:03.296 [log] [warm:repfeedback:page] [rep-feedback-page] show(4) -> idx=4 rep= {"timeSec":29.793,"good":true,"what":"Same full press again. Keep your body still and press it all the way up like that."} bodyEl found= true bodyEl.textContent after set= "Same full press again. Keep your body still and press it all the way up like that."
+16:26:03.296 [log] [rep-feedback-debug] onMessage: seek
+16:26:03.296 [log] [rep-feedback-debug] seek message received, timeSec= 28.293 - videoPlayer.currentTime immediately after = 11.783770708
+16:26:04.850 [log] [rep-feedback-debug] onMessage: repShown
+16:26:04.851 [log] [warm:repfeedback:page] [rep-feedback-page] show(5) -> idx=5 rep= {"timeSec":41.09,"good":true,"what":"That's the one. Straight arms overhead, no lean. Stay right there."} bodyEl found= true bodyEl.textContent after set= "That's the one. Straight arms overhead, no lean. Stay right there."
+16:26:04.851 [log] [rep-feedback-debug] onMessage: seek
+16:26:04.852 [log] [rep-feedback-debug] seek message received, timeSec= 39.59 - videoPlayer.currentTime immediately after = 29.83443875
+16:26:05.113 [log] [rep-feedback-debug] onMessage: repShown
+16:26:05.114 [log] [warm:repfeedback:page] [rep-feedback-page] show(6) -> idx=6 rep= {"timeSec":43.086,"good":true,"what":"Arms fully overhead, steady. You pressed your arms straight up above your head without leaning your body."} bodyEl found= true bodyEl.textContent after set= "Arms fully overhead, steady. You pressed your arms straight up above your head without leaning your body."
+16:26:05.114 [log] [rep-feedback-debug] onMessage: seek
+16:26:05.114 [log] [rep-feedback-debug] seek message received, timeSec= 41.586 - videoPlayer.currentTime immediately after = 39.834749083
+16:26:05.364 [log] [rep-feedback-debug] onMessage: finishReview
+16:26:05.364 [log] [POST-LAG] +14967ms (d10629ms) rep feedback: Finish review tapped
+16:26:05.392 [log] [DONE] shown: "Form check complete!" | Shoulder Press: 7 reps, 100% clean.
+16:26:06.707 [log] [DONE] covering the screen under it: the caller may leave behind it now
+16:26:06.707 [log] [LEAVE] form check exit behind the done screen: warm pages hidden at once, recap video hidden, stack popped to the tabs (no flash: the done screen covers it)
+16:26:06.731 [log] [warm:recap] hidden -> parked off-screen, opacity 0, behind navigator
+16:26:06.732 [log] [warm:recap] hidden INSTANTLY (leaving for good, no fade)
+16:26:06.734 [log] [warm:repfeedback] slide OUT -> parked off-screen, opacity 0, behind navigator
+16:26:06.735 [log] [warm:repfeedback] hidden INSTANTLY (leaving for good, no fade)
+16:26:06.763 [log] [recap-debug] RecapScreen UNMOUNTED
+16:26:06.764 [log] [rep-feedback-debug] UNMOUNT
+16:26:06.765 [log] [TAB-LAG] profile shown again 91037ms after the tap | page already visible: yes
+16:26:06.992 [log] [warm:recap] warm (epoch 1)
+16:26:09.106 [log] [DONE] spare page loaded and ready
+16:26:11.567 [log] [MUSIC] screen shown (until "Don't show this page again" is ticked)
+16:26:12.008 [log] [MUSIC] page drawn 439ms after the screen opened
+16:26:12.381 [log] [DEMO] gobletSquat: placeholder timing (18s, steps at 0, 9) - set real start times in lib/demoVideos.ts
+16:26:12.875 [log] [DEMO] shown with the real data
+16:26:12.879 [log] [DEMO] gobletSquat: placeholder timing (18s, steps at 0, 9) - set real start times in lib/demoVideos.ts
+16:26:13.078 [log] [DEMO] gobletSquat: placeholder timing (18s, steps at 0, 9) - set real start times in lib/demoVideos.ts
+16:26:13.085 [log] [DEMO] visible: the clock starts at 0
+16:26:15.215 [log] [AWAKE] camera screen open, app state active, keep-awake held every 15s
+16:26:15.215 [log] [BRIGHTNESS] expo-brightness is NOT in this build: the flash cannot raise the brightness (old build)
+16:26:15.233 [log] [AWAKE] screen lock re-applied (released and taken again), the screen cannot dim
+16:26:15.250 [log] [DEF-LOOKUP] id=gobletSquat found=yes overrides=none
+16:26:15.251 [log] [DEBUG] [UNIV] relevant joints: leftAnkle, leftHip, leftKnee, rightAnkle, rightHip, rightKnee
+16:26:15.251 [log] [DEBUG] [DEF-LOAD] loaded 'gobletSquat' from JSON: repMetric=average formChecks=3 cameraSetup=ok calibration=ok startGate=no setupExtraJoints=0 source=JSON
+16:26:15.251 [log] [DEBUG] [STD-LOAD] received standard for 'gobletSquat': peak=110.0 start=155.0 minRange=45.0 staticChecks=2 reviewed=false
+16:26:15.251 [log] [DEBUG] [STD] ⚠ 'gobletSquat' standard NOT YET HUMAN-REVIEWED — verify numbers on-device
+16:26:15.251 [log] [DEBUG] [STD] standard loaded: peak≤110.0°  start≥155.0°  minRange≥45.0°
+16:26:15.458 [log] [SETUP-GUIDE] fit: "Step back further" (confidence cap 35, placeholder numbers)
+16:26:15.739 [log] [DEBUG] [AWAKE] native: idle timer disabled = true (session started), app state active, brightness 0.30, low power false
+16:26:15.799 [log] [SETUP-SEEN] Vision says a person is NOT in the picture (frames received 3, analysed 1)
+16:26:15.866 [log] [SETUP-GUIDE] fit: "Move back" (confidence cap 35, placeholder numbers)
+16:26:15.886 [log] [DRAWER] demo page loaded 688 ms after the screen opened (the strip was drawn natively from the first frame)
+16:26:16.075 [log] [SETUP-GUIDE] fit: "Step back further" (confidence cap 35, placeholder numbers)
+16:26:16.475 [log] [GUIDE] setup line now "Step back further" (wanted "Step back further")
+16:26:16.821 [log] [SETUP-SEEN] Vision says a person is IN the picture (frames received 34, analysed 11)
+16:26:16.875 [log] [SETUP-GUIDE] fit: "Move back" (confidence cap 35, placeholder numbers) at once: Vision sees him but the native setup says joints are not in view (too close)
+16:26:16.875 [log] [GUIDE] setup line now "Move back" (wanted "Move back")
+16:26:20.786 [log] [BRIGHTNESS] expo-brightness is NOT in this build: the flash cannot raise the brightness (old build)
+16:26:20.788 [log] [TAB-LAG] profile shown again 105060ms after the tap | page already visible: yes
+16:26:21.934 [log] [TAB-LAG] home shown again 38ms after the tap | page already visible: yes
+16:26:22.746 [log] [TAB-LAG] profile shown again 26ms after the tap | page already visible: yes
+16:26:26.929 [log] [TRAIN] unmounted
+16:34:56.832 [log] [TRIAL-REMINDER] expo-notifications is not in this build: no reminder can be asked for or scheduled (needs the new iOS build)
+16:34:56.857 [log] [PAYWALL] the paywall appeared: asking the page to start the 5 s auto-scroll
+16:34:57.211 [log] [PAYWALL] auto-scroll: asked: the list was found (scrolls 307 px), waiting 5 s
+16:34:58.463 [log] [TRIAL-REMINDER] not scheduled: expo-notifications is not in this build (needs the new iOS build)
+16:34:58.485 [log] [TABS] layout mounted, tabs: index, train, plus, progress, profile | inactive tabs detached natively (web views stay loaded)
+16:34:58.545 [log] [TRAIN] mounted train-4
+16:34:58.546 [log] [TRAIN] html file: name traintab.html | md5 6e71acbc | uri ?unstable_path=.%2Fassets%2Fapp%20screens/traintab.html?platform=ios&hash=6e71acbc518f4149c049ed6b4eb39908
+16:34:58.547 [log] [TAB-LAG] progress mounted (data prefetch starts now)
+16:34:58.548 [log] [TAB-LAG] profile mounted (data prefetch starts now)
+16:34:58.567 [log] [TRAIN] rendered; container 402x874
+16:34:58.580 [log] [TAB-LAG] progress data ready 34ms after mount (before the tab was shown)
+16:34:58.664 [log] [TAB-LAG] profile data ready 117ms after mount (before the tab was shown)
+16:34:59.438 [log] [THUMB] clip already gone, cannot keep it 1793562362803
+16:34:59.440 [log] [THUMB] clip already gone, cannot keep it 1793565085549
+16:34:59.442 [log] [THUMB] clip already gone, cannot keep it 1793649685649
+16:34:59.443 [log] [THUMB] clip already gone, cannot keep it 1793651336103
+16:34:59.444 [log] [THUMB] clip already gone, cannot keep it 1793721086555
+16:34:59.446 [log] [THUMB] clip already gone, cannot keep it 1793721137332
+16:34:59.447 [log] [THUMB] clip already gone, cannot keep it 1793723526676
+16:34:59.449 [log] [THUMB] clip already gone, cannot keep it 1793723568725
+16:34:59.450 [log] [THUMB] clip already gone, cannot keep it 1793724307566
+16:34:59.451 [log] [THUMB] clip already gone, cannot keep it 1793744661268
+16:34:59.453 [log] [THUMB] clip already gone, cannot keep it 1793919900492
+16:34:59.454 [log] [THUMB] clip already gone, cannot keep it 1793920145227
+16:34:59.456 [log] [THUMB] clip already gone, cannot keep it 1793921943401
+16:34:59.458 [log] [THUMB] clip already gone, cannot keep it 1793923975496
+16:34:59.459 [log] [THUMB] clip already gone, cannot keep it 1794167843217
+16:34:59.460 [log] [THUMB] clip already gone, cannot keep it 1794349832025
+16:34:59.467 [log] [THUMB] clip file is gone for workout 1794349833313
+16:34:59.470 [log] [THUMB] clip file is gone for workout 1793923976716
+16:34:59.472 [log] [THUMB] clip file is gone for workout 1793921944474
+16:34:59.475 [log] [THUMB] clip file is gone for workout 1793920145846
+16:34:59.477 [log] [THUMB] clip file is gone for workout 1793919916365
+16:34:59.480 [log] [THUMB] clip file is gone for workout 1793744662253
+16:34:59.482 [log] [THUMB] clip file is gone for workout 1793724308690
+16:34:59.485 [log] [THUMB] clip file is gone for workout 1793723569135
+16:34:59.487 [log] [THUMB] clip file is gone for workout 1793723527690
+16:34:59.490 [log] [THUMB] clip file is gone for workout 1793721138056
+16:34:59.492 [log] [THUMB] clip file is gone for workout 1793721087511
+16:34:59.495 [log] [THUMB] clip file is gone for workout 1793651337215
+16:34:59.497 [log] [THUMB] clip file is gone for workout 1793649742758
+16:34:59.499 [log] [THUMB] clip file is gone for workout 1793565086253
+16:34:59.502 [log] [THUMB] clip file is gone for workout 1793562364013
+16:35:00.206 [log] [THUMB] clip already gone, cannot keep it 1793562362803
+16:35:00.207 [log] [THUMB] clip already gone, cannot keep it 1793565085549
+16:35:00.209 [log] [THUMB] clip already gone, cannot keep it 1793649685649
+16:35:00.210 [log] [THUMB] clip already gone, cannot keep it 1793651336103
+16:35:00.211 [log] [THUMB] clip already gone, cannot keep it 1793721086555
+16:35:00.213 [log] [THUMB] clip already gone, cannot keep it 1793721137332
+16:35:00.214 [log] [THUMB] clip already gone, cannot keep it 1793723526676
+16:35:00.216 [log] [THUMB] clip already gone, cannot keep it 1793723568725
+16:35:00.217 [log] [THUMB] clip already gone, cannot keep it 1793724307566
+16:35:00.219 [log] [THUMB] clip already gone, cannot keep it 1793744661268
+16:35:00.221 [log] [THUMB] clip already gone, cannot keep it 1793919900492
+16:35:00.222 [log] [THUMB] clip already gone, cannot keep it 1793920145227
+16:35:00.223 [log] [THUMB] clip already gone, cannot keep it 1793921943401
+16:35:00.225 [log] [THUMB] clip already gone, cannot keep it 1793923975496
+16:35:00.226 [log] [THUMB] clip already gone, cannot keep it 1794167843217
+16:35:00.228 [log] [THUMB] clip already gone, cannot keep it 1794349832025
+16:35:00.229 [log] [THUMB] no clip logged for workout 1792943478451 | nearest logged clip 1793562362803 is 618884s from it (window: 1792943410s..+5s)
+16:35:00.229 [log] [THUMB] no clip logged for workout 1792943410423 | nearest logged clip 1793562362803 is 618952s from it (window: 1792706594s..+5s)
+16:35:00.230 [log] [THUMB] no clip logged for workout 1792706593536 | nearest logged clip 1793562362803 is 855769s from it (window: 0s..+5s)
+16:35:00.232 [log] [THUMB] clip file is gone for workout 1794349833313
+16:35:00.234 [log] [THUMB] clip file is gone for workout 1793923976716
+16:35:00.237 [log] [THUMB] clip file is gone for workout 1793921944474
+16:35:00.240 [log] [THUMB] clip file is gone for workout 1793920145846
+16:35:00.242 [log] [THUMB] clip file is gone for workout 1793919916365
+16:35:00.245 [log] [THUMB] clip file is gone for workout 1793744662253
+16:35:00.247 [log] [THUMB] clip file is gone for workout 1793724308690
+16:35:00.249 [log] [THUMB] clip file is gone for workout 1793723569135
+16:35:00.252 [log] [THUMB] clip file is gone for workout 1793723527690
+16:35:00.254 [log] [THUMB] clip file is gone for workout 1793721138056
+16:35:00.257 [log] [THUMB] clip file is gone for workout 1793721087511
+16:35:00.259 [log] [THUMB] clip file is gone for workout 1793651337215
+16:35:00.262 [log] [THUMB] clip file is gone for workout 1793649742758
+16:35:00.264 [log] [THUMB] clip file is gone for workout 1793565086253
+16:35:00.267 [log] [THUMB] clip file is gone for workout 1793562364013
+16:35:00.972 [log] [THUMB] clip already gone, cannot keep it 1793562362803
+16:35:00.974 [log] [THUMB] clip already gone, cannot keep it 1793565085549
+16:35:00.975 [log] [THUMB] clip already gone, cannot keep it 1793649685649
+16:35:00.977 [log] [THUMB] clip already gone, cannot keep it 1793651336103
+16:35:00.978 [log] [THUMB] clip already gone, cannot keep it 1793721086555
+16:35:00.979 [log] [THUMB] clip already gone, cannot keep it 1793721137332
+16:35:00.981 [log] [THUMB] clip already gone, cannot keep it 1793723526676
+16:35:00.982 [log] [THUMB] clip already gone, cannot keep it 1793723568725
+16:35:00.984 [log] [THUMB] clip already gone, cannot keep it 1793724307566
+16:35:00.985 [log] [THUMB] clip already gone, cannot keep it 1793744661268
+16:35:00.986 [log] [THUMB] clip already gone, cannot keep it 1793919900492
+16:35:00.988 [log] [THUMB] clip already gone, cannot keep it 1793920145227
+16:35:00.990 [log] [THUMB] clip already gone, cannot keep it 1793921943401
+16:35:00.991 [log] [THUMB] clip already gone, cannot keep it 1793923975496
+16:35:00.993 [log] [THUMB] clip already gone, cannot keep it 1794167843217
+16:35:00.994 [log] [THUMB] clip already gone, cannot keep it 1794349832025
+16:35:00.996 [log] [THUMB] no clip logged for workout 1792943478451 | nearest logged clip 1793562362803 is 618884s from it (window: 1792943410s..+5s)
+16:35:00.996 [log] [THUMB] no clip logged for workout 1792943410423 | nearest logged clip 1793562362803 is 618952s from it (window: 1792706594s..+5s)
+16:35:00.996 [log] [THUMB] no clip logged for workout 1792706593536 | nearest logged clip 1793562362803 is 855769s from it (window: 0s..+5s)
+16:35:01.047 [log] [TRAIN] focused; insets 62 34
+16:35:01.127 [log] [TAB-LAG] home shown again | page already visible: NO (it is loading again)
+16:35:01.128 [log] [TRAIN] data loaded: plan 18 workouts | sessions 129
+16:35:01.130 [log] [TRAIN] data pushed to page; today = My workout | streak 0 | my workouts 3
+16:35:01.136 [log] [TRAIN] html images: flame ok, 4 photos
+16:35:01.168 [log] [TRAIN] html file: size 450139 chars | fnv e448ea90
+16:35:01.933 [log] [THUMB] clip already gone, cannot keep it 1793562362803
+16:35:01.935 [log] [THUMB] clip already gone, cannot keep it 1793565085549
+16:35:01.937 [log] [THUMB] clip already gone, cannot keep it 1793649685649
+16:35:01.938 [log] [THUMB] clip already gone, cannot keep it 1793651336103
+16:35:01.939 [log] [THUMB] clip already gone, cannot keep it 1793721086555
+16:35:01.941 [log] [THUMB] clip already gone, cannot keep it 1793721137332
+16:35:01.942 [log] [THUMB] clip already gone, cannot keep it 1793723526676
+16:35:01.944 [log] [THUMB] clip already gone, cannot keep it 1793723568725
+16:35:01.945 [log] [THUMB] clip already gone, cannot keep it 1793724307566
+16:35:01.946 [log] [THUMB] clip already gone, cannot keep it 1793744661268
+16:35:01.948 [log] [THUMB] clip already gone, cannot keep it 1793919900492
+16:35:01.949 [log] [THUMB] clip already gone, cannot keep it 1793920145227
+16:35:01.951 [log] [THUMB] clip already gone, cannot keep it 1793921943401
+16:35:01.952 [log] [THUMB] clip already gone, cannot keep it 1793923975496
+16:35:01.954 [log] [THUMB] clip already gone, cannot keep it 1794167843217
+16:35:01.955 [log] [THUMB] clip already gone, cannot keep it 1794349832025
+16:35:01.958 [log] [TRAIN] web view load start
+16:35:01.961 [log] [THUMB] clip file is gone for workout 1794349833313
+16:35:01.964 [log] [THUMB] clip file is gone for workout 1793923976716
+16:35:01.966 [log] [THUMB] clip file is gone for workout 1793921944474
+16:35:01.969 [log] [THUMB] clip file is gone for workout 1793920145846
+16:35:01.972 [log] [THUMB] clip file is gone for workout 1793919916365
+16:35:01.974 [log] [THUMB] clip file is gone for workout 1793744662253
+16:35:01.977 [log] [THUMB] clip file is gone for workout 1793724308690
+16:35:01.979 [log] [THUMB] clip file is gone for workout 1793723569135
+16:35:01.981 [log] [THUMB] clip file is gone for workout 1793723527690
+16:35:01.984 [log] [THUMB] clip file is gone for workout 1793721138056
+16:35:01.986 [log] [THUMB] clip file is gone for workout 1793721087511
+16:35:01.989 [log] [THUMB] clip file is gone for workout 1793651337215
+16:35:01.992 [log] [THUMB] clip file is gone for workout 1793649742758
+16:35:01.994 [log] [THUMB] clip file is gone for workout 1793565086253
+16:35:01.996 [log] [THUMB] clip file is gone for workout 1793562364013
+16:35:01.997 [log] [PROFILE] web view load start +3473ms after mount
+16:35:02.695 [log] [THUMB] clip already gone, cannot keep it 1793562362803
+16:35:02.697 [log] [THUMB] clip already gone, cannot keep it 1793565085549
+16:35:02.698 [log] [THUMB] clip already gone, cannot keep it 1793649685649
+16:35:02.700 [log] [THUMB] clip already gone, cannot keep it 1793651336103
+16:35:02.701 [log] [THUMB] clip already gone, cannot keep it 1793721086555
+16:35:02.703 [log] [THUMB] clip already gone, cannot keep it 1793721137332
+16:35:02.704 [log] [THUMB] clip already gone, cannot keep it 1793723526676
+16:35:02.705 [log] [THUMB] clip already gone, cannot keep it 1793723568725
+16:35:02.707 [log] [THUMB] clip already gone, cannot keep it 1793724307566
+16:35:02.708 [log] [THUMB] clip already gone, cannot keep it 1793744661268
+16:35:02.710 [log] [THUMB] clip already gone, cannot keep it 1793919900492
+16:35:02.711 [log] [THUMB] clip already gone, cannot keep it 1793920145227
+16:35:02.712 [log] [THUMB] clip already gone, cannot keep it 1793921943401
+16:35:02.714 [log] [THUMB] clip already gone, cannot keep it 1793923975496
+16:35:02.716 [log] [THUMB] clip already gone, cannot keep it 1794167843217
+16:35:02.717 [log] [THUMB] clip already gone, cannot keep it 1794349832025
+16:35:02.719 [log] [THUMB] no clip logged for workout 1792943478451 | nearest logged clip 1793562362803 is 618884s from it (window: 1792943410s..+5s)
+16:35:02.719 [log] [THUMB] no clip logged for workout 1792943410423 | nearest logged clip 1793562362803 is 618952s from it (window: 1792706594s..+5s)
+16:35:02.719 [log] [THUMB] no clip logged for workout 1792706593536 | nearest logged clip 1793562362803 is 855769s from it (window: 0s..+5s)
+16:35:02.719 [log] [TRAIN] page asked for data; sending
+16:35:02.735 [log] [PROFILE] page asked for data; sending
+16:35:02.746 [log] [THUMB] clip file is gone for workout 1794349833313
+16:35:02.749 [log] [THUMB] clip file is gone for workout 1793923976716
+16:35:02.751 [log] [THUMB] clip file is gone for workout 1793921944474
+16:35:02.754 [log] [THUMB] clip file is gone for workout 1793920145846
+16:35:02.756 [log] [THUMB] clip file is gone for workout 1793919916365
+16:35:02.759 [log] [THUMB] clip file is gone for workout 1793744662253
+16:35:02.761 [log] [THUMB] clip file is gone for workout 1793724308690
+16:35:02.764 [log] [THUMB] clip file is gone for workout 1793723569135
+16:35:02.766 [log] [THUMB] clip file is gone for workout 1793723527690
+16:35:02.769 [log] [THUMB] clip file is gone for workout 1793721138056
+16:35:02.771 [log] [THUMB] clip file is gone for workout 1793721087511
+16:35:02.774 [log] [THUMB] clip file is gone for workout 1793651337215
+16:35:02.776 [log] [THUMB] clip file is gone for workout 1793649742758
+16:35:02.778 [log] [THUMB] clip file is gone for workout 1793565086253
+16:35:02.781 [log] [THUMB] clip file is gone for workout 1793562364013
+16:35:03.480 [log] [THUMB] clip already gone, cannot keep it 1793562362803
+16:35:03.482 [log] [THUMB] clip already gone, cannot keep it 1793565085549
+16:35:03.483 [log] [THUMB] clip already gone, cannot keep it 1793649685649
+16:35:03.484 [log] [THUMB] clip already gone, cannot keep it 1793651336103
+16:35:03.486 [log] [THUMB] clip already gone, cannot keep it 1793721086555
+16:35:03.487 [log] [THUMB] clip already gone, cannot keep it 1793721137332
+16:35:03.489 [log] [THUMB] clip already gone, cannot keep it 1793723526676
+16:35:03.491 [log] [THUMB] clip already gone, cannot keep it 1793723568725
+16:35:03.492 [log] [THUMB] clip already gone, cannot keep it 1793724307566
+16:35:03.494 [log] [THUMB] clip already gone, cannot keep it 1793744661268
+16:35:03.495 [log] [THUMB] clip already gone, cannot keep it 1793919900492
+16:35:03.496 [log] [THUMB] clip already gone, cannot keep it 1793920145227
+16:35:03.498 [log] [THUMB] clip already gone, cannot keep it 1793921943401
+16:35:03.499 [log] [THUMB] clip already gone, cannot keep it 1793923975496
+16:35:03.501 [log] [THUMB] clip already gone, cannot keep it 1794167843217
+16:35:03.502 [log] [THUMB] clip already gone, cannot keep it 1794349832025
+16:35:03.504 [log] [THUMB] no clip logged for workout 1792943478451 | nearest logged clip 1793562362803 is 618884s from it (window: 1792943410s..+5s)
+16:35:03.504 [log] [THUMB] no clip logged for workout 1792943410423 | nearest logged clip 1793562362803 is 618952s from it (window: 1792706594s..+5s)
+16:35:03.504 [log] [THUMB] no clip logged for workout 1792706593536 | nearest logged clip 1793562362803 is 855769s from it (window: 0s..+5s)
+16:35:03.538 [log] [TAB-LAG] cover lifted 5011ms after the tab bar mounted | all four pages ready: yes
+16:35:05.740 [log] [TRAIN] page NOT ready after 3s, parts: {"fit":false,"header":false,"sheets":false,"my":false,"img":true,"data":true,"logic":false,"rail":false,"left":-1,"w":402,"h":874}
