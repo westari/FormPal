@@ -48,24 +48,13 @@ const esc = (s) => JSON.stringify(s).slice(1, -1);
   console.log('--- "Your info": a skipped onboarding shows "–" (Ari 2026-11-27: not blank) ---');
   let p = await load({});
   let r = await rowTexts(p);
-  check('nothing answered: Weight, Height, Age and Experience all show "–" (not blank)', ['weight', 'height', 'age', 'experience'].every((k) => r.fields[k] === '–'), JSON.stringify(r.fields));
+  // (Ari 2026-11-28) "Your info" is GOAL, TRAINS AT, DAYS / WEEK, EXPERIENCE and SESSION now (no weight, height or age: see test-onboarding-r13.js)
+  check('nothing answered: every "Your info" tile shows "–" (not blank)', ['info-goal', 'info-where', 'info-days', 'info-experience', 'info-session'].every((k) => r.fields[k] === '–'), JSON.stringify(r.fields));
   const title = await p.evaluate(() => { const h = Array.from(document.querySelectorAll('#dc-root span')).find((e) => /Your goal is to/.test(e.textContent || '')); return h ? h.textContent.replace(/\s+/g, ' ').trim() : ''; });
   check('nothing answered: the title says "Your goal is to gain – lbs" (no made-up "0 lbs by Dec 4")', title === 'Your goal is to gain – lbs', title);
   check('nothing answered: none of the design\'s sample values is left on the page (184 lb, 195 lb, 5\'11", 27, Beginner)', r.samples.length === 0, JSON.stringify(r.samples));
-  // the pencil on a blank row still opens the in-place edit
-  const edit = await p.evaluate(() => {
-    const blank = Array.from(document.querySelectorAll('#dc-root [data-pr-field="weight"]'))[0];
-    const row = blank.closest('div[style*="justify-content: space-between"]') || blank.parentElement.parentElement;
-    const pencil = row.querySelector('svg[style*="cursor: pointer"],svg[style*="cursor:pointer"]');
-    if (!pencil) return { pencil: false };
-    pencil.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
-    return { pencil: true, editable: blank.contentEditable === 'true', w: Math.round(blank.getBoundingClientRect().width) };
-  });
-  check('the pencil next to a "–" value still works (tap opens the edit) and it has a tap area', edit.pencil && edit.editable && edit.w >= 40, JSON.stringify(edit));
-  const typed = await p.evaluate(() => { const el = document.querySelector('#dc-root [data-pr-field="weight"]'); el.textContent = '181'; el.blur(); el.dispatchEvent(new Event('blur')); return { text: el.textContent, posts: (window.__posts || []).filter((m) => /^editvalue:weight/.test(m)) }; });
-  check('typing a value over the "–" saves it ("181 lb", editvalue:weight:181)', typed.text === '181 lb' && typed.posts.includes('editvalue:weight:181'), JSON.stringify(typed));
-  const leftEmpty = await p.evaluate(() => { const el = document.querySelector('#dc-root [data-pr-field="age"]'); const row = el.closest('div[style*="justify-content: space-between"]') || el.parentElement.parentElement; const pen = row.querySelector('svg[style*="cursor: pointer"],svg[style*="cursor:pointer"]'); pen.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); el.blur(); el.dispatchEvent(new Event('blur')); return { text: el.textContent, posts: (window.__posts || []).filter((m) => /^editvalue:age/.test(m)) }; });
-  check('opening the edit and leaving it empty keeps "–" (and saves nothing, not the dash)', leftEmpty.text === '–' && leftEmpty.posts.every((m) => m === 'editvalue:age:'), JSON.stringify(leftEmpty));
+  const pen = await p.evaluate(() => { window.__posts.length = 0; const el = document.querySelector('[data-f="experience"]'); el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); return window.__posts.slice(); });
+  check('the pencil next to a "–" experience still works: it opens the experience picker', pen.includes('editinfo:experience'), JSON.stringify(pen));
   const badgeTxt = await p.evaluate(() => { const svg = document.querySelector('#dc-root svg'); const b = [...svg.parentElement.querySelectorAll('div')].find((d) => (d.textContent || '').includes('TARGET') && d.querySelector('div')); return [...b.querySelectorAll('div,span')].filter((e) => !e.children.length).map((e) => (e.textContent || '').trim()); });
   check('no target: the Target card shows a dash (the card is not empty)', badgeTxt.includes('–') && badgeTxt.some((t) => /TARGET/.test(t)), JSON.stringify(badgeTxt));
   await p.waitForTimeout(1500);   // the card pops in at 3.05 s
@@ -80,11 +69,11 @@ const esc = (s) => JSON.stringify(s).slice(1, -1);
   check('with a target the Target card shows it (no dash)', badgeTxt2.some((t) => /180/.test(t)) && !badgeTxt2.includes('–'), JSON.stringify(badgeTxt2));
   const title3 = await p.evaluate(() => { const h = Array.from(document.querySelectorAll('#dc-root span')).find((e) => /Your goal is to/.test(e.textContent || '')); return h ? h.textContent.replace(/\s+/g, ' ').trim() : ''; });
   check('with real numbers the title keeps the number and the date ("lose 20 lbs by ...")', /^Your goal is to lose 20 lbs by \w+ \d+$/.test(title3), title3);
-  check('everything answered: his own answers show (weight, height, age, experience, goal)', r.fields.weight === '200 lb' && r.fields.height === `5'9"` && r.fields.age === '31' && r.fields.experience === 'Intermediate' && /180/.test(r.fields.goal), JSON.stringify(r.fields));
+  check('everything answered: his own answers show (goal, experience; the Target card has his goal weight)', r.fields['info-goal'] === 'Lose fat' && r.fields['info-experience'] === 'Intermediate' && /180/.test(r.fields.goal), JSON.stringify(r.fields));
   await p.close();
   p = await load({ weight: 200, mainGoal: 'Build muscle' });
   r = await rowTexts(p);
-  check('only some answered: the answered ones show, the skipped ones show "–" (weight 200 given; height, age, experience, goal skipped)', r.fields.weight === '200 lb' && r.fields.height === '–' && r.fields.age === '–' && r.fields.experience === '–' && r.fields.goal === '–', JSON.stringify(r.fields));
+  check('only some answered: the answered ones show, the skipped ones show "–" (goal given; where, days, experience, session skipped)', r.fields['info-goal'] === 'Build muscle' && ['info-where', 'info-days', 'info-experience', 'info-session'].every((k) => r.fields[k] === '–') && r.fields.goal === '–', JSON.stringify(r.fields));
   const title2 = await p.evaluate(() => { const h = Array.from(document.querySelectorAll('#dc-root span')).find((e) => /Your goal is to/.test(e.textContent || '')); return h ? h.textContent.replace(/\s+/g, ' ').trim() : ''; });
   check('no goal weight: the title is "Your goal is to gain – lbs"', title2 === 'Your goal is to gain – lbs', title2);
   await p.close();

@@ -27,9 +27,9 @@ check('the paywall / gift X close buttons are left alone (they are not back butt
 
 // ── notifications screen ──
 check('the "Don\'t miss a session" notification screen is gone: no such text, no \'notifications\' state, not in the progress flow', !/Don't miss a session/.test(ob) && !/appState === 'notifications'/.test(ob) && !/setAppState\('notifications'\)/.test(ob) && !/'connectHealth' \| 'notifications'/.test(ob) && !/'connectHealth', 'notifications'/.test(ob));
-check('Connect Health goes straight to the ready-to-build beat and Back from there returns to Connect Health', /onPress=\{\(\) => setAppState\('readyToBuild'\)\}[^>]*>\s*<Text style=\{s\.ct\}>Continue/.test(ob) && /onBackReadyToBuild=\{\(\) => setAppState\('connectHealth'\)\}/.test(ob) && !/onBackReadyToBuild=\{\(\) => setAppState\('notifications'\)\}/.test(ob));
+check('Connect Health goes straight to the ready-to-build beat and Back from there returns to Connect Health', /onPress=\{\(\) => setAppState\('readyToBuild'\)\}[^>]*>\s*<Text style=\{s\.ct\}>Continue/.test(ob) && /statePage\('readyToBuild', 'readyToBuild', \{[^}]*onBack: \(\) => setAppState\('connectHealth'\)/.test(ob) && !/setAppState\('notifications'\)/.test(ob));
 const ch = ob.slice(ob.indexOf("if (appState === 'connectHealth') {"), ob.indexOf("if (appState === 'connectHealth') {") + 2200);
-check('the ready-to-build page is still prewarmed one screen early (the prewarm pool now sits on Connect Health, and its trigger is connectHealth)', /<ShadowPrewarmPool/.test(ch) && /appState === 'connectHealth'\) \{ next\.readyToBuild = true/.test(ob));
+check('(2026-11-28) the ready-to-build page is loaded ahead by the deck (every design page is, a few screens early: OnbWebDeck; see test-onboarding-speed.js)', /const DECK_AHEAD = 4;/.test(ob) && /statePage\('readyToBuild'/.test(ob));
 
 // ── wording ──
 const tf = read('components/onboarding/TryForFreeScreen.tsx');

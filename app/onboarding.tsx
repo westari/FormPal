@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useMemo } from 'react';
+import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import { CAMERA_TIPS_KEY, cameraTipsRoute } from '../lib/cameraTips';
 import {
   View, Text, StyleSheet, TouchableOpacity, Platform, ScrollView,
@@ -23,7 +23,7 @@ import { LiquidGlassButton } from '../components/LiquidGlass';
 import GlassBackButton from '../components/GlassBackButton';
 import LiquidGlass from '../components/LiquidGlass';
 import OnbBackButton from '../components/onboarding/OnbBackButton';
-import RankWheelScreen from '../components/onboarding/RankWheelScreen';
+import RankWheelScreen, { SHIELD_SIZES } from '../components/onboarding/RankWheelScreen';
 import SaveProgressScreen from '../components/onboarding/SaveProgressScreen';
 import TryForFreeScreen from '../components/onboarding/TryForFreeScreen';
 import { PUSHUP_ICON, PULLUP_ICON, SQUAT_ICON } from '../assets/onboarding/onbIcons';
@@ -122,8 +122,10 @@ const ICON = {
   yes: require('../assets/icons/yes.webp'), no: require('../assets/icons/no.webp'),
   onAndOff: require('../assets/icons/onandoff.webp'),
   // trainingLocation bubbles — transparent-bg variants for the gradient art
-  homeNoBg: require('../assets/icons/homenobg.webp'), gymNoBg: require('../assets/icons/gymnobg.webp'),
-  mixNoBg: require('../assets/icons/homeandgymnobg.webp'),
+  // (Ari 2026-11-28: these came in 5 s late) the originals are 1024 x 1024 lossless webp (114-171 KB) shown at 28 px: decoding three of them is what was slow.
+  // 96 x 96 copies (8-10 KB, 3x the 28 px they are drawn at), made from the originals.
+  homeNoBg: require('../assets/icons/homenobg-96.png'), gymNoBg: require('../assets/icons/gymnobg-96.png'),
+  mixNoBg: require('../assets/icons/homeandgymnobg-96.png'),
   // notifications
   notifOn: require('../assets/icons/notison.webp'), notifOff: require('../assets/icons/notisoff.webp'),
 } as const;
@@ -437,6 +439,8 @@ const ONB_HTML = {
 // separate keyed map (not imported from that component) so this file can
 // warm them well before RankWheelScreen ever mounts (see the preload
 // effect below).
+const FORMPAL_LOGO = require('../assets/images/formpal-logo.png');
+const RANK_SHIELD_LIST = ['bronze', 'silver', 'gold', 'platinum', 'diamond', 'master', 'champion'];
 const RANK_SHIELD_ASSETS: Record<string, any> = {
   bronze:   require('../assets/ranks/bronze.png'),
   silver:   require('../assets/ranks/silver.png'),
@@ -446,6 +450,7 @@ const RANK_SHIELD_ASSETS: Record<string, any> = {
   master:   require('../assets/ranks/master.png'),
   champion: require('../assets/ranks/champion.png'),
 };
+RANK_SHIELD_LIST.forEach((k, i) => { (RANK_SHIELD_LIST as any)[i] = RANK_SHIELD_ASSETS[k]; });
 
 // Draws the plan-ready graph line in fully via JS, triggered when the page
 // actually becomes visible (see the poolActive effect below) — NOT the
@@ -646,7 +651,7 @@ function planReadyInject(a: Record<string, any>): string {
   const goalRow = goal.kind === 'recomp' ? (typeof a.mainGoal === 'string' && a.mainGoal ? goal.shortGoal : '') : (typeof a.goalWeight === 'number' ? goal.shortGoal : '');
   // (Ari 2026-11-27) a row with no answer shows "–", not blank
   const dash = (v: string) => v || '–';
-  return `
+  return planInfoTilesJs(a) + `
 (function(){
   function post(m){ try{ window.ReactNativeWebView.postMessage(m); }catch(e){} }
   var MAP = {
@@ -990,6 +995,76 @@ function planReadyInject(a: Record<string, any>): string {
 `;
 }
 
+// (Ari 2026-11-28) "Your info" on the plan page shows what he ACTUALLY answered: goal, experience, where he trains, days per week and session length
+// (onboarding never asks height or age). The design has four tiles (weight, height, age, experience): they become GOAL, EXPERIENCE, TRAINS AT and DAYS / WEEK, and a
+// fifth, SESSION, is added as a full-width tile under them. A skipped answer shows "–". The goal and experience pencils open the app's picker for that answer
+// (editinfo:mainGoal / editinfo:experience); the other three have no pencil. window.__prInfo(values) refreshes the values after an edit.
+function planInfoValues(a: Record<string, any>): { goal: string; experience: string; where: string; days: string; session: string } {
+  const mg = typeof a.mainGoal === 'string' ? a.mainGoal : '';
+  const goal = mg.startsWith('Build muscle') ? 'Build muscle' : mg.startsWith('Lose fat') ? 'Lose fat' : mg.startsWith('Tone up') ? 'Recomp' : '';
+  const str = (v: any) => (typeof v === 'string' && v.trim() ? v.trim() : '');
+  const d = (v: string) => v || '\u2013';
+  return { goal: d(goal), experience: d(str(a.experience)), where: d(str(a.trainingLocation)), days: d(str(a.daysPerWeek)), session: d(str(a.duration)) };
+}
+function planInfoTilesJs(a: Record<string, any>): string {
+  return `
+(function(){
+  var V = ${JSON.stringify(planInfoValues(a))};
+  var ICONS = {
+    goal: '<path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z"/><path d="M12 16.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Z"/><circle cx="12" cy="12" r="1" fill="#111114"/>',
+    where: '<path d="M3.5 10.5 12 4l8.5 6.5"/><path d="M5.5 9v10.5h13V9"/><path d="M10 19.5v-5h4v5"/>',
+    days: '<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/>',
+    session: '<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M10 2.5h4"/>'
+  };
+  var MAPL = { WEIGHT: ['GOAL', 'goal'], HEIGHT: ['TRAINS AT', 'where'], AGE: ['DAYS / WEEK', 'days'], EXPERIENCE: ['EXPERIENCE', 'experience'] };
+  function icon(k){ return '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#111114" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.85;display:block">' + ICONS[k] + '</svg>'; }
+  function tiles(){
+    var labs = document.querySelectorAll('#dc-root div'), found = 0, last = null;
+    for (var i = 0; i < labs.length; i++) {
+      var lb = labs[i]; if (lb.children.length) continue;
+      var key = lb.getAttribute('data-pr-label') || (lb.textContent || '').trim();
+      var m = MAPL[key]; if (!m) continue;
+      var tile = lb.parentElement, val = lb.nextElementSibling; if (!tile || !val) continue;
+      found++; last = tile;
+      if (!lb.getAttribute('data-pr-label')) {
+        lb.setAttribute('data-pr-label', key); lb.textContent = m[0];
+        var top = tile.firstElementChild, img = top && top.querySelector('img'), pen = top && top.querySelector('svg');
+        if (img && m[1] !== 'experience') { var sp = document.createElement('span'); sp.innerHTML = icon(m[1]); img.parentNode.replaceChild(sp.firstChild, img); }
+        if (pen) {
+          pen.__wired = 1; // the page's own pencil wiring (in-place typing) skips it
+          if (m[1] === 'goal' || m[1] === 'experience') {
+            var f = m[1] === 'goal' ? 'mainGoal' : 'experience';
+            pen.addEventListener('click', function(ev){ ev.preventDefault(); ev.stopPropagation(); try { window.ReactNativeWebView.postMessage('__tap'); window.ReactNativeWebView.postMessage('editinfo:' + this.getAttribute('data-f')); } catch (e) {} }, true);
+            pen.setAttribute('data-f', f);
+          } else pen.style.setProperty('visibility', 'hidden', 'important');
+        }
+      }
+      val.setAttribute('data-pr-field', m[1] === 'goal' ? 'info-goal' : 'info-' + m[1]);
+      if (val.textContent !== V[m[1]]) val.textContent = V[m[1]];
+    }
+    // the fifth tile, SESSION: a copy of the last tile, full width, under the four
+    if (found === 4 && last && !document.querySelector('[data-pr-session]')) {
+      var t5 = last.cloneNode(true); t5.setAttribute('data-pr-session', '1'); t5.style.setProperty('grid-column', '1 / -1', 'important');
+      var l5 = null, kids = t5.querySelectorAll('div');
+      for (var k = 0; k < kids.length; k++) if (!kids[k].children.length && kids[k].getAttribute('data-pr-label')) { l5 = kids[k]; break; }
+      if (l5) { l5.setAttribute('data-pr-label', 'SESSION'); l5.textContent = 'SESSION'; l5.nextElementSibling.setAttribute('data-pr-field', 'info-session'); }
+      var top5 = t5.firstElementChild, ic5 = top5 && (top5.querySelector('img') || top5.querySelector('svg'));
+      if (ic5) { var s5 = document.createElement('span'); s5.innerHTML = icon('session'); ic5.parentNode.replaceChild(s5.firstChild, ic5); }
+      var pens = top5 ? top5.querySelectorAll('svg') : [];
+      for (var q = 1; q < pens.length; q++) { pens[q].style.setProperty('visibility', 'hidden', 'important'); pens[q].removeAttribute('data-f'); }
+      last.parentElement.appendChild(t5);
+    }
+    var sv = document.querySelector('[data-pr-session] [data-pr-field="info-session"]');
+    if (sv && sv.textContent !== V.session) sv.textContent = V.session;
+    return found === 4 && !!sv;
+  }
+  window.__prInfo = function(v){ V = v; tiles(); };
+  if (!tiles()) { var n = 0, iv = setInterval(function(){ if (tiles() || ++n > 60) clearInterval(iv); }, 50); }
+  try { new MutationObserver(function(){ tiles(); }).observe(document.getElementById('dc-root') || document.body, { childList: true, subtree: true }); } catch (e) {}
+})();
+`;
+}
+
 const DURATION_YEARS: Record<string, number> = {
   '1-2 months': 1, '2-6 months': 1, '6-12 months': 1,
   '1-2 years': 2, '2-5 years': 3, '5-10 years': 7, '10+ years': 12,
@@ -1208,7 +1283,8 @@ function readyToTrainInject(workoutName: string | null, workoutMeta: string | nu
 function thankYouInject(): string {
   const MAP: Record<string, string> = {
     'Your privacy matters to us. Your workout videos are only used to check your form, and we never sell or share your data.':
-      "Your starting point stays on your phone. Here's what we'll do with it.",
+      // (Ari 2026-11-28) it comes right before Apple Health: say so
+      'Connect Apple Health so FormPal can track your weight and workouts.',
   };
   // Animation suppression is now applied via extraJsBeforeLoad at the
   // call site, before the page's own script ever runs.
@@ -1407,7 +1483,7 @@ const DC_PAGE_INJECT = `
     // so the user never sees the artboard paint at 1:1 and then visibly
     // shrink ("quickly zooms out for a sec").
     + '#dc-root{position:relative!important;margin:0 auto!important;width:'+W+'px!important;transform-origin:top center!important;opacity:0!important;}'
-    + '#dc-root.__dcshow{opacity:1!important;transition:opacity 200ms ease!important;}'
+    + '#dc-root.__dcshow{opacity:1!important;}'
     // Perf: backdrop-filter + mask-image are the two big WebView repaint
     // killers on these artboards (frosted pills, faded scroll edges). Drop
     // them — the pills already carry a solid-ish rgba fill, so they stay
@@ -1454,6 +1530,8 @@ const DC_PAGE_INJECT = `
       var t=(el.textContent||'').trim();
       if(t==='\\u2715' || t==='\\u2716' || t==='\\u00d7'){ el.style.setProperty('display','none','important'); }
       else if(t==='Unlock my full plan' || t==='Unlock my plan'){ el.textContent='Continue'; }
+      // (Ari 2026-11-28) the rank reveal's button: "See my plan", not "See my route"
+      else if(t==='See my route'){ el.textContent='See my plan'; }
       // visibility:hidden, NOT display:none — these fake rows occupy space
       // the artboard's OWN layout was designed around (the status bar row
       // reserves the real notch area; the fake header row is what pushes
@@ -1526,7 +1604,8 @@ const DC_PAGE_INJECT = `
     // window.__dcFitBoth (set by the per-page inject for the one-screen
     // pages) instead shrinks to fit the height too, so everything — the
     // grey line under the CTA included — is visible with no scrolling.
-    var S = window.__dcFitBoth ? Math.min(1, vw/W, vh/rh) : Math.min(1, vw/W);
+    // (2026-11-28) __dcFitMax caps the size (Meet Cue: zoomed out so its big phone picture and Continue both fit), __dcFitReserve keeps that much free at the bottom
+    var S = window.__dcFitBoth ? Math.min(window.__dcFitMax || 1, vw/W, (vh - (window.__dcFitReserve || 0))/rh) : Math.min(1, vw/W);
     if(Math.abs(S-lastS)>=0.002){ lastS=S; root.style.setProperty('transform','scale('+S+')','important'); }
     // +28 tail padding so the grey footnote under the CTA is never clipped
     // by a too-tight body height.
@@ -1537,10 +1616,20 @@ const DC_PAGE_INJECT = `
     var r=document.getElementById('dc-root');
     return !!(r && r.children && r.children.length) && !document.documentElement.classList.contains('sc-dc-streaming');
   }
-  var n=0, done=false;
-  // Show the artboard as soon as it has painted. No waiting for the scale to
-  // "settle" and no long safety timeout — that was making 'Continue' feel
-  // like a 5s freeze whenever the fast path didn't fire.
+  var n=0, done=false, drawing=false;
+  // (Ari 2026-11-28: "never show a page until it's fully drawn") the page is reported drawn only when it is laid out at its final size, tidied (polish),
+  // its fonts are in and every picture on it is decoded, and two frames have been painted. The pages are loaded ahead of time, hidden, so this wait is
+  // never seen; it only makes sure that what appears is the finished page (no late icons, no text changing, no zoom).
+  function whenDrawn(go){
+    if(drawing) return; drawing=true;
+    try{ fit(); polish(); }catch(e){}
+    var imgs=[].slice.call(document.querySelectorAll('#dc-root img'));
+    var waits=imgs.map(function(im){ return (im.decode ? im.decode() : Promise.resolve()).catch(function(){}); });
+    if(document.fonts && document.fonts.ready) waits.push(document.fonts.ready.catch(function(){}));
+    var fired=false, fire=function(){ if(fired) return; fired=true; try{ fit(); polish(); }catch(e){} requestAnimationFrame(function(){ requestAnimationFrame(go); }); };
+    Promise.all(waits).then(fire, fire);
+    setTimeout(fire, 1500); // a picture that never decodes cannot hold the page forever
+  }
   function reveal(){
     if(done) return;
     done=true;
@@ -1566,11 +1655,11 @@ const DC_PAGE_INJECT = `
   // budget otherwise (n>10 bump doubled to match the faster interval).
   (function wait(){
     fit();
-    if(painted() || n>20){ reveal(); return; }
+    if(painted() || n>20){ whenDrawn(reveal); return; }
     if(n++<80) setTimeout(wait, 80);
   })();
-  // Short backstop — worst case the page shows ~1.2s in, never a long hang.
-  setTimeout(reveal, 1200);
+  // Backstop: never stuck hidden (the pages load ahead of time, so this is not seen)
+  setTimeout(reveal, 3000);
   window.addEventListener('resize', fit);
   true;
 })();
@@ -1589,6 +1678,9 @@ const VIEWPORT_JS = `(function(){try{
 
 // One-screen pages: fit to the screen height too so nothing needs scrolling.
 const FIT_BOTH_INJECT = `window.__dcFitBoth=1;`;
+// (Ari 2026-11-28) Meet Cue: its phone picture was too big and Continue was cut off. Fit to the screen, a little smaller still (at most 88%), and keep 20px free
+// at the bottom. Set before the page loads, so the very first layout is already the final size.
+const MEET_CUE_FIT_JS = 'window.__dcFitBoth=1;window.__dcFitMax=0.88;window.__dcFitReserve=20;';
 
 // Pages that are DRAWN with backdrop blur / masks (see DC_PAGE_INJECT): they keep them. Set BEFORE the page loads.
 const KEEP_FX_KEYS: string[] = ['trialTimeline', 'paywall', 'giftOffer'];
@@ -1819,6 +1911,7 @@ function onbHeaderJs(progress: number | null, dark: boolean): string {
 // time animating things nobody sees while the visible page (building your plan, the goal graph) animates. It resumes when it comes on screen.
 const ONB_PAUSE_JS = `(function(){
   window.__onbPause = function(p){
+    try { if (window.__onbClock) window.__onbClock(!!p); } catch (e) {}
     try {
       var s = document.getElementById('__onb_pause');
       if (p) { if (!s) { s = document.createElement('style'); s.id = '__onb_pause'; s.textContent = '*,*::before,*::after{animation-play-state:paused!important;}'; (document.head || document.documentElement).appendChild(s); } }
@@ -1826,6 +1919,29 @@ const ONB_PAUSE_JS = `(function(){
     } catch (e) {}
   };
 })(); true;`;
+
+// (Ari 2026-11-28: "every page must appear instantly") Every design page is now loaded AHEAD of time, hidden (OnbWebDeck). A page loaded hidden must not
+// play its entrance or run its own timeline while nobody sees it (the "building your plan" bar is a 9 s requestAnimationFrame timeline; the rank reveal reel
+// spins on one): this runs BEFORE the page's own scripts and
+//   - freezes the page's clock: performance.now() and the time requestAnimationFrame hands its callbacks stand still while the page is hidden, and carry on
+//     from where they were when it is shown (so a timeline that started while hidden starts at 0 when it is shown)
+//   - pauses every CSS animation from the very start (the same rule ONB_PAUSE_JS uses, put in before any element exists)
+// window.__onbPause(false) (ONB_PAUSE_JS) undoes both the moment the page is shown.
+function onbEarlyPauseJs(startPaused: boolean): string {
+  return `(function(){
+  if (window.__onbClock) return;
+  var realNow = performance.now.bind(performance), realRaf = window.requestAnimationFrame.bind(window);
+  var paused = ${startPaused ? 'true' : 'false'}, pausedAt = realNow(), lost = 0;
+  function now(){ return (paused ? pausedAt : realNow()) - lost; }
+  try { performance.now = now; } catch (e) {}
+  window.requestAnimationFrame = function(cb){ return realRaf(function(){ cb(now()); }); };
+  window.__onbClock = function(p){ if (p === paused) return; if (p) pausedAt = realNow(); else lost += realNow() - pausedAt; paused = p; };
+  if (paused) {
+    var put = function(){ try { if (document.getElementById('__onb_pause')) return; var s = document.createElement('style'); s.id = '__onb_pause'; s.textContent = '*,*::before,*::after{animation-play-state:paused!important;}'; (document.head || document.documentElement).appendChild(s); } catch (e) {} };
+    put(); document.addEventListener('DOMContentLoaded', function(){ if (paused) put(); });
+  }
+})(); true;`;
+}
 
 // (round 8, NOT USED since 2026-11-27: the back button stays fixed) Reported how far the page had scrolled.
 const ONB_SCROLL_REPORT_JS = `(function(){
@@ -1841,7 +1957,7 @@ const ONB_SCROLL_REPORT_JS = `(function(){
   }, true);
 })(); true;`;
 
-function OnboardingWebScreen({ htmlKey, onAdvance, onBack, onEditInfo, onEditValue, onStrengthVals, onCustomMessage, topInset, progress, extraJs: extraJsProp, extraJsBeforeLoad, poolActive, htmlOverride }: {
+function OnboardingWebScreen({ htmlKey, onAdvance, onBack, onEditInfo, onEditValue, onStrengthVals, onCustomMessage, topInset, progress, extraJs: extraJsProp, extraJsBeforeLoad, poolActive, htmlOverride, onDrawn, enterAnim, liveJs, interactive: interactiveProp }: {
   htmlKey: keyof typeof ONB_HTML;
   onAdvance: () => void;
   onBack: () => void;
@@ -1876,8 +1992,20 @@ function OnboardingWebScreen({ htmlKey, onAdvance, onBack, onEditInfo, onEditVal
   // so per-user text ({{HEADER}}/{{SUBLINE}}) is baked in before the page
   // ever renders rather than searched-and-replaced in the DOM after.
   htmlOverride?: string;
+  // (2026-11-28, OnbWebDeck) told once the page is fully drawn (its 'rendered', or a fallback reveal)
+  onDrawn?: () => void;
+  // the same fade + slide the question screens use (animTrans), for a page that IS a question step; the back button is not inside it (real glass)
+  enterAnim?: { opacity: Animated.Value; translateX: Animated.Value };
+  // injected again every time it changes after the page has loaded (planReady's "Your info" after an edit)
+  liveJs?: string;
+  // a page can be on screen but not take part (it is held on screen while the next page finishes drawing): it then ignores its buttons
+  interactive?: boolean;
 }) {
   const inPool = poolActive !== undefined;
+  const interactive = interactiveProp ?? (inPool ? !!poolActive : true);
+  const interactiveRef = useRef(interactive); interactiveRef.current = interactive;
+  const startedHidden = useRef(inPool && !poolActive).current;
+  const [drawn, setDrawn] = useState(false);
   const fade = useRef(new Animated.Value(0)).current;
   const [headerOn, setHeaderOn] = useState(false);   // the header (back button, Restore) shows from 450 ms on: a plain switch, never an animated opacity (real glass)
   useEffect(() => { if (inPageHeaderRef.current) webRef.current?.injectJavaScript('window.__onbSetProgress && window.__onbSetProgress(' + (progress == null ? 'null' : progress) + '); true;'); }, [progress]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -1921,9 +2049,15 @@ function OnboardingWebScreen({ htmlKey, onAdvance, onBack, onEditInfo, onEditVal
     webRef.current?.injectJavaScript('window.__onbPause && window.__onbPause(' + (poolActive ? 'false' : 'true') + '); true;');
   }, [poolActive, webReady]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    if (inPool) {
-      Animated.timing(containerFade, { toValue: poolActive ? 1 : 0, duration: 200, easing: Easing.out(Easing.quad), useNativeDriver: true }).start();
-    }
+    if (!webReady || !liveJs) return;
+    webRef.current?.injectJavaScript(liveJs + '\ntrue;');
+  }, [liveJs, webReady]);
+  // (2026-11-28) a page in the pool is on screen the INSTANT it is active and drawn: no fade of its own (a question step gets the question transition via
+  // enterAnim), and never before it is drawn (that was the white screen: the page's white box shown while its content was still loading)
+  useEffect(() => {
+    if (inPool) containerFade.setValue(poolActive && drawn ? 1 : 0);
+  }, [poolActive, drawn]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
     // planReady's goal-graph line/badge draw in via a CSS animation that
     // fires once on load — which happens during generatePlan's prewarm,
     // while this page is invisible in the pool. By the time the user
@@ -1939,7 +2073,10 @@ function OnboardingWebScreen({ htmlKey, onAdvance, onBack, onEditInfo, onEditVal
   const reveal = () => {
     if (shown.current) return;
     shown.current = true;
-    Animated.timing(fade, { toValue: 1, duration: 320, easing: Easing.out(Easing.quad), useNativeDriver: true }).start();
+    if (inPool) fade.setValue(1);
+    else Animated.timing(fade, { toValue: 1, duration: 320, easing: Easing.out(Easing.quad), useNativeDriver: true }).start();
+    setDrawn(true);
+    onDrawn?.();
   };
   // The back button is its own thing now — it fades in on a fixed timer from
   // mount, on EVERY web screen (rank run, the 4 pre-paywall pages, the
@@ -1987,6 +2124,8 @@ function OnboardingWebScreen({ htmlKey, onAdvance, onBack, onEditInfo, onEditVal
     'trialTimeline', 'paywall', 'strengthAssessment', 'rankReveal',
     'giveVsWithout', 'giveRealisticTarget', 'formConfidence', 'thankYou', 'goalPace',
     'giveGoodHands', 'notAlone', 'readyToBuild', 'startingPoint',
+    // (Ari 2026-11-28) Meet Cue: zoomed out so the phone picture is smaller and Continue is fully on screen, no scrolling
+    'meetCue',
   ];
   const dcExtra =
     htmlKey === 'generatePlan' ? GENERATE_PLAN_INJECT :
@@ -2005,16 +2144,19 @@ function OnboardingWebScreen({ htmlKey, onAdvance, onBack, onEditInfo, onEditVal
       style={{ ...StyleSheet.absoluteFillObject, backgroundColor: isDcPage ? pageBg : '#f4f4f2', opacity: containerFade }}
     >
       {!isDcPage && <AppBackground />}
-      <Animated.View style={{ flex: 1, marginTop: topInset, opacity: fade }}>
+      <Animated.View style={[{ flex: 1, marginTop: topInset, opacity: enterAnim ? Animated.multiply(fade, enterAnim.opacity) : fade }, enterAnim ? { transform: [{ translateX: enterAnim.translateX }] } : null]}>
         <WebView
           ref={webRef}
           source={htmlOverride != null ? { html: htmlOverride } : (ONB_HTML[htmlKey] as any)}
           originWhitelist={['*']}
-          injectedJavaScriptBeforeContentLoaded={isDcPage ? VIEWPORT_JS + '\n' + CUE_ORB_JS + '\n' + (KEEP_FX_KEYS.includes(htmlKey) ? KEEP_FX_JS + '\n' : '') + (htmlKey === 'paywall' ? PAYWALL_EARLY_JS + '\n' : '') + (extraJsBeforeLoad ?? '') : undefined}
+          injectedJavaScriptBeforeContentLoaded={isDcPage ? (inPool ? onbEarlyPauseJs(startedHidden) + '\n' : '') + VIEWPORT_JS + '\n' + CUE_ORB_JS + '\n' + (KEEP_FX_KEYS.includes(htmlKey) ? KEEP_FX_JS + '\n' : '') + (htmlKey === 'paywall' ? PAYWALL_EARLY_JS + '\n' : '') + (htmlKey === 'meetCue' ? MEET_CUE_FIT_JS + '\n' : '') + (extraJsBeforeLoad ?? '') : undefined}
           injectedJavaScript={(extraJs ? baseInject + '\n' + extraJs : baseInject) + '\n' + (inPageHeader ? onbHeaderJs(progress ?? null, !isDcPage) + '\n' : '') + (inPool ? ONB_PAUSE_JS : '')}
           onLoadEnd={() => setWebReady(true)}
           onMessage={(e) => {
             const m = e.nativeEvent.data;
+            if (m === 'rendered') { reveal(); return; }
+            // a page that is loaded ahead of time (hidden) or held on screen for a moment never moves the flow: only the page he is on does
+            if (!interactiveRef.current && (m === 'onbback' || m === 'advance' || m === 'skip' || m === 'requestCameraPermission' || m.indexOf('editinfo') === 0)) return;
             if (m === 'onbback') { Haptics.selectionAsync(); onBack(); return; }
             if (m === '__tap' || m === '__tick') { Haptics.selectionAsync(); return; }
             if (m === 'rendered') { reveal(); return; }
@@ -2211,7 +2353,7 @@ function DcPagePool({ activeKey, answers, topInset, progressFor, onAdvance, onBa
   }, [activeKey, lateMounted]);
   return (
     <View style={StyleSheet.absoluteFill}>
-      {POOL_ORDER.filter((key) => key === 'planReady' || lateMounted).map((key) => (
+      {POOL_ORDER.filter((key) => (key === 'planReady' ? planReadyHtml != null : lateMounted)).map((key) => (
         <OnboardingWebScreen
           key={key}
           htmlKey={key}
@@ -2220,6 +2362,7 @@ function DcPagePool({ activeKey, answers, topInset, progressFor, onAdvance, onBa
           progress={progressFor(key)}
           poolActive={activeKey === key}
           extraJs={key === 'planReady' ? planReadyInject(answers) : undefined}
+          liveJs={key === 'planReady' ? `window.__prInfo && window.__prInfo(${JSON.stringify(planInfoValues(answers))});` : undefined}
           onAdvance={() => onAdvance(key)}
           onBack={() => onBack(key)}
           onEditInfo={key === 'planReady' ? onEditInfo : undefined}
@@ -2299,6 +2442,66 @@ function ShadowPrewarmPool({
           onAdvance={onAdvanceStartingPoint} onBack={onBackStartingPoint}
         />
       )}
+    </View>
+  );
+}
+
+// ── OnbWebDeck (Ari 2026-11-28: "almost every non-question page shows a black or white screen for 1-10 seconds") ──────────────────────────────────────
+// WHY THE PAGES WERE LATE: every screen type returned its OWN React tree from OnboardingScreen (a question, a design page, the rank wheel...). The "prewarm"
+// pools (ShadowPrewarmPool) sat at a DIFFERENT place in each of those trees, so every time the screen type changed React threw the prewarmed WebViews away
+// and built them again from nothing; and most design pages were not prewarmed at all (Meet Cue, form confidence, plan comparison, goal pace, realistic target,
+// thank you, the rank reveal, "building your plan"...). A WebView built on arrival is a blank (black/white) screen while it loads its 150-400 KB page.
+// NOW: ONE deck, always at the same place in the tree, holds every design page of the flow. A page is loaded (hidden, its clock and animations frozen:
+// onbEarlyPauseJs) a few screens BEFORE it is reached, it reports when it is fully drawn, and it appears the instant it becomes current. If it is somehow not
+// drawn yet, the page that was showing stays on screen until it is (never a blank screen). Pages more than one step behind are let go (memory).
+type DeckSpec = {
+  id: string;                              // the instance (React key): changes only when the page must be built again (the rank reveal's rank, the ready-to-train workout)
+  htmlKey: keyof typeof ONB_HTML;
+  pos: number;                             // its place in the whole flow
+  isStep?: boolean;                        // a question step: it moves with the question transition
+  eligible?: boolean;                      // false = not loadable yet (its data is not known yet)
+  props: Omit<React.ComponentProps<typeof OnboardingWebScreen>, 'htmlKey' | 'topInset'>;
+};
+const DECK_AHEAD = 4;                      // how many screens ahead a page is loaded
+const DECK_KEEP = 8;                       // a page already loaded is kept while it is up to this many screens ahead (an answer can add or remove questions:
+                                           // the page must not be let go and built again just because the count of questions in between changed)
+const DECK_STAGGER_MS = 120;               // pages are started one at a time, not all at once
+
+function OnbWebDeck({ specs, mounted, showId, activeId, topInset, onDrawn, enterAnim }: {
+  specs: DeckSpec[]; mounted: string[]; showId: string | null; activeId: string | null; topInset: number;
+  onDrawn: (id: string) => void; enterAnim: { opacity: Animated.Value; translateX: Animated.Value };
+}) {
+  return (
+    <View style={StyleSheet.absoluteFill} pointerEvents="box-none" testID="onb-web-deck">
+      {specs.filter((sp) => mounted.includes(sp.id)).map((sp) => (
+        <OnboardingWebScreen
+          key={sp.id}
+          {...sp.props}
+          htmlKey={sp.htmlKey}
+          topInset={topInset}
+          poolActive={sp.id === showId}
+          interactive={sp.id === showId && sp.id === activeId}
+          enterAnim={sp.isStep ? enterAnim : undefined}
+          onDrawn={() => onDrawn(sp.id)}
+        />
+      ))}
+    </View>
+  );
+}
+
+// Every picture the onboarding shows, drawn once off-screen at the exact size it is shown at, from the moment onboarding opens: the phone loads and decodes
+// each one ahead of time, so an icon is never late (Ari: the Home / Gym / Mix icons 5 s late, time-of-day icons late, rank icons ~10 s on the wheel).
+function OnbImageWarmer() {
+  const items: { src: any; w: number; h: number; mode: 'cover' | 'contain' }[] = [
+    ...Object.values(ICON).map((src) => ({ src, w: 32, h: 32, mode: 'cover' as const })),
+    ...BUBBLES.map((b) => ({ src: b.customIcon, w: 28, h: 28, mode: 'contain' as const })),
+    ...RANK_SHIELD_LIST.map((src, i) => ({ src, w: SHIELD_SIZES[i]?.width ?? 120, h: SHIELD_SIZES[i]?.height ?? 120, mode: 'contain' as const })),
+    // the FormPal logo on Save your progress (a 1012 px picture shown at 132): the screen right after the plan page (Ari: "plan ready -> next: white 5 s")
+    { src: FORMPAL_LOGO, w: 132, h: 132, mode: 'contain' as const },
+  ];
+  return (
+    <View pointerEvents="none" style={{ position: 'absolute', left: -5000, top: 0, opacity: 0.01 }} testID="onb-image-warmer">
+      {items.map((x, i) => <Image key={i} source={x.src} style={{ width: x.w, height: x.h }} resizeMode={x.mode} />)}
     </View>
   );
 }
@@ -2501,7 +2704,7 @@ const STEPS: Step[] = [
     options: [
       { label: 'Build muscle · Gain weight',    sfSymbol: 'dumbbell.fill',                customIcon: ICON.muscle },
       { label: 'Lose fat · Lose weight',        sfSymbol: 'flame.fill',                   customIcon: ICON.scale  },
-      { label: 'Tone up · Lose fat & build muscle', sfSymbol: 'arrow.triangle.2.circlepath', customIcon: ICON.onAndOff },
+      { label: 'Tone up · Recomp', sfSymbol: 'arrow.triangle.2.circlepath', customIcon: ICON.onAndOff },
     ]},
   { id: 'goalWeight', section: 'Your Goal', type: 'ruler', question: "What's your goal weight?",
     subtitle: "We'll build a realistic plan to get you there.",
@@ -2546,7 +2749,7 @@ const STEPS: Step[] = [
       { label: 'Advanced', sfSymbol: '4.circle.fill', customIcon: ICON.expertGym },
     ]},
   { id: 'duration', section: 'Your Training', type: 'select', question: 'How long per session?',
-    subtitle: 'How much time can you realistically give each workout?',
+    subtitle: "How long do you want each workout to be? We'll build your plan around it.",
     options: [
       { label: '15-20 min', sfSymbol: 'clock.fill', customIcon: ICON.fifteenMin },
       { label: '30 min', sfSymbol: 'clock.fill', customIcon: ICON.thirtyMin },
@@ -3633,6 +3836,9 @@ export default function OnboardingScreen() {
 
   const [stepIndex, setStepIndex] = useState(0);
   const [answers,   setAnswers]   = useState<Record<string, any>>({});
+  const [deckMounted, setDeckMounted] = useState<string[]>([]);
+  const [deckDrawn, setDeckDrawn] = useState<Record<string, boolean>>({});
+  const markDeckDrawn = useCallback((id: string) => setDeckDrawn((d) => (d[id] ? d : { ...d, [id]: true })), []);
   const [plan,      setPlan]      = useState<{ focus: string; exercises: WorkoutExercise[] } | null>(null);
   // Which single info field the plan-ready page's pencil opened for editing
   // (null = not editing). Rendered as an overlay so the WebView stays put.
@@ -3641,8 +3847,8 @@ export default function OnboardingScreen() {
   // once the user is actually approaching that screen (no need any earlier).
   const [planForReadyScreen, setPlanForReadyScreen] = useState<PlanT | null>(null);
   useEffect(() => {
-    if (appState === 'allowCamera' || appState === 'readyToTrain') {
-      loadPlan().then(setPlanForReadyScreen).catch(() => {});
+    if (appState === 'welcomeToFormPal' || appState === 'howFormPalWorks' || appState === 'allowCamera' || appState === 'readyToTrain') {
+      if (!planForReadyScreen) loadPlan().then(setPlanForReadyScreen).catch(() => {});
     }
   }, [appState]);
 
@@ -3889,9 +4095,121 @@ export default function OnboardingScreen() {
     router.replace(cameraTipsRoute(tipsSeen) as any);
   };
 
+  // ── The design-page deck (see OnbWebDeck) ─────────────────────────────────────────────────────────────────────────────────────────────────────────
+  const FLOW_AFTER_PAYWALL: AppState[] = ['giftOffer', 'welcomeToFormPal', 'howFormPalWorks', 'allowCamera', 'readyToTrain'];
+  const flowPosOfState = (st: AppState): number => {
+    const i = RANK_POST_FLOW.indexOf(st); if (i >= 0) return visibleSteps.length + i;
+    const j = FLOW_AFTER_PAYWALL.indexOf(st); return j >= 0 ? visibleSteps.length + RANK_POST_FLOW.length + j : -1;
+  };
+  const curPos = appState === 'onboarding' ? stepIndex : appState === 'welcome' ? -1 : flowPosOfState(appState);
+  const progOf = (pos: number) => (pos + 1) / TOTAL_FLOW_LEN;
+  const rankNow = computeRank(answers);
+  const deckSpecs: DeckSpec[] = [];
+  visibleSteps.forEach((st, i) => {
+    if (st.type !== 'webview' || !st.htmlKey) return;
+    deckSpecs.push({
+      id: 'step:' + st.id, htmlKey: st.htmlKey, pos: i, isStep: true,
+      eligible: st.htmlKey !== 'giveRealisticTarget' || !!realisticTargetHtml,
+      props: {
+        // pre-load token replace for the realistic-target sentence (see realisticTargetHtml)
+        htmlOverride: st.htmlKey === 'giveRealisticTarget' ? realisticTargetHtml ?? undefined : undefined,
+        progress: progOf(i),
+        // plan comparison keeps its own entrance (the chart draws in: it now plays when the page is shown); every other step page is still
+        extraJsBeforeLoad: st.htmlKey !== 'giveVsWithout' ? SUPPRESS_DC_ANIM_JS : undefined,
+        extraJs: st.htmlKey !== 'giveRealisticTarget' && st.webviewInject ? st.webviewInject(answers) : undefined,
+        onAdvance: () => advance(answers),
+        onBack: goBack,
+        onEditValue: (field: string, value: string) => { const num = parseFloat(value); setAnswers((a) => ({ ...a, [field]: isNaN(num) ? value : num })); },
+      },
+    });
+  });
+  // the pages after the paywall (gift offer, welcome, how it works, camera, ready to train) start loading only once he is ON the paywall: not while the
+  // plan page, the trial reminder and the paywall themselves are loading (too much at once made "building your plan" laggy before, 2026-11-27)
+  const afterPaywall = curPos >= flowPosOfState('webPaywall');
+  const statePage = (st: AppState, htmlKey: keyof typeof ONB_HTML, props: DeckSpec['props'], extra: Partial<DeckSpec> = {}) =>
+    deckSpecs.push({ id: 'state:' + st, htmlKey, pos: flowPosOfState(st), eligible: FLOW_AFTER_PAYWALL.includes(st) ? afterPaywall : undefined, props: { progress: RANK_POST_FLOW.includes(st) ? progOf(flowPosOfState(st)) : undefined, ...props }, ...extra });
+  statePage('startingPoint', 'startingPoint', { extraJsBeforeLoad: SUPPRESS_DC_ANIM_JS, onAdvance: () => setAppState('rankWheel'), onBack: () => setAppState('onboarding') });
+  statePage('rankAssess', 'strengthAssessment', { onAdvance: () => setRankCalcOverlay(true), onBack: () => setAppState('rankWheel'), onStrengthVals: (vals) => setAnswers((a) => ({ ...a, strength: vals })) });
+  // the reveal lands on HIS rank: built once his strength answers are in ("Reading your answers"), built again only if the rank itself changes
+  statePage('rankReveal', 'rankReveal', { extraJsBeforeLoad: rankRevealPreloadJs(answers), extraJs: RANK_REVEAL_FOOTER_JS, onAdvance: () => setAppState('thankYou'), onBack: () => setAppState('rankAssess') },
+    { id: 'state:rankReveal:' + rankNow.label, eligible: rankCalcOverlay || curPos >= flowPosOfState('rankReveal') });
+  statePage('thankYou', 'thankYou', { extraJsBeforeLoad: SUPPRESS_DC_ANIM_JS, extraJs: thankYouInject(), onAdvance: () => setAppState('connectHealth'), onBack: () => setAppState('rankReveal') });
+  statePage('readyToBuild', 'readyToBuild', { extraJsBeforeLoad: SUPPRESS_DC_ANIM_JS, onAdvance: () => setAppState('generatePlan'), onBack: () => setAppState('connectHealth') });
+  statePage('generatePlan', 'generatePlan', { onAdvance: () => setAppState('planReady'), onBack: () => setAppState('connectHealth') });
+  statePage('giftOffer', 'giftOffer', { onAdvance: () => setAppState('welcomeToFormPal'), onBack: () => setAppState('welcomeToFormPal') });
+  statePage('welcomeToFormPal', 'welcomeToFormPal', { onAdvance: () => setAppState('howFormPalWorks'), onBack: () => setAppState('welcomeToFormPal') });
+  statePage('howFormPalWorks', 'howFormPalWorks', { onAdvance: () => setAppState('allowCamera'), onBack: () => setAppState('welcomeToFormPal') });
+  statePage('allowCamera', 'allowCamera', {
+    extraJs: ALLOW_CAMERA_EXTRA_JS, onAdvance: () => setAppState('readyToTrain'), onBack: () => setAppState('howFormPalWorks'),
+    onCustomMessage: (msg) => {
+      if (msg !== 'requestCameraPermission') return;
+      (async () => {
+        try {
+          // Deferred require — see this file's own import-site comment for why a top-level import crashed the whole screen on any binary that hasn't
+          // linked the native module yet.
+          const { Camera } = require('expo-camera') as typeof import('expo-camera');
+          await Camera.requestCameraPermissionsAsync();
+        } catch (e) {
+          if (__DEV__) console.log('[onboarding] camera permission request failed (native module not linked yet?):', e);
+        }
+        setAppState('readyToTrain');
+      })();
+    },
+  });
+  {
+    const nextWorkout = planForReadyScreen?.workouts?.[planForReadyScreen.currentWorkoutIndex ?? 0] ?? null;
+    statePage('readyToTrain', 'readyToTrain', {
+      extraJs: readyToTrainInject(nextWorkout?.splitLabel ?? null, nextWorkout ? `${nextWorkout.exercises.length} exercise${nextWorkout.exercises.length === 1 ? '' : 's'}` : null),
+      onAdvance: () => void finishOnboarding(), onBack: () => setAppState('allowCamera'),
+    }, { id: 'state:readyToTrain:' + (nextWorkout?.splitLabel ?? '-'), eligible: afterPaywall && (!!planForReadyScreen || appState === 'readyToTrain') });
+  }
+  const deckActiveId: string | null =
+    appState === 'onboarding' ? (currentStep?.type === 'webview' && currentStep.htmlKey ? 'step:' + currentStep.id : null)
+    : (deckSpecs.find((sp) => sp.id === 'state:' + appState || sp.id.startsWith('state:' + appState + ':'))?.id ?? null);
+  const deckWanted = deckSpecs
+    .filter((sp) => sp.eligible !== false && sp.pos >= 0 && ((sp.pos >= curPos - 1 && (sp.pos <= curPos + DECK_AHEAD || (deckMounted.includes(sp.id) && sp.pos <= curPos + DECK_KEEP))) || sp.id === deckActiveId))
+    .sort((x, y) => (x.id === deckActiveId ? -1 : y.id === deckActiveId ? 1 : Math.abs(x.pos - curPos - 0.5) - Math.abs(y.pos - curPos - 0.5)))
+    .map((sp) => sp.id);
+  const deckWantedKey = deckWanted.join('|');
+  // drop what is no longer wanted at once (and forget that it was drawn); the page he is on is mounted at once
+  useEffect(() => {
+    setDeckMounted((prev) => {
+      const keep = prev.filter((id) => deckWanted.includes(id));
+      if (deckActiveId && !keep.includes(deckActiveId)) keep.push(deckActiveId);
+      if (keep.length === prev.length && keep.every((id, i) => id === prev[i])) return prev;
+      setDeckDrawn((d) => { const n: Record<string, boolean> = {}; keep.forEach((id) => { if (d[id]) n[id] = true; }); return n; });
+      return keep;
+    });
+  }, [deckWantedKey, deckActiveId]); // eslint-disable-line react-hooks/exhaustive-deps
+  // the rest are started one at a time, nearest first
+  useEffect(() => {
+    const next = deckWanted.find((id) => !deckMounted.includes(id));
+    if (!next) return;
+    const t = setTimeout(() => setDeckMounted((m) => (m.includes(next) ? m : [...m, next])), deckMounted.length ? DECK_STAGGER_MS : 0);
+    return () => clearTimeout(t);
+  }, [deckWantedKey, deckMounted]); // eslint-disable-line react-hooks/exhaustive-deps
+  // On screen: the current page once it is drawn; until then the page that was on screen (if the screen before was a design page too) stays.
+  const deckLastShown = useRef<string | null>(null);
+  let deckShowId: string | null = null;
+  if (deckActiveId && deckDrawn[deckActiveId] && deckMounted.includes(deckActiveId)) deckShowId = deckActiveId;
+  else if (deckActiveId && deckLastShown.current && deckMounted.includes(deckLastShown.current) && deckDrawn[deckLastShown.current]) deckShowId = deckLastShown.current;
+  deckLastShown.current = deckActiveId ? deckShowId : null;
+  // [ONB-SPEED] dev log for the phone: how long after the switch the page was on screen, and whether it was already loaded
+  const deckSwitchRef = useRef<{ id: string | null; at: number; ready: boolean; logged: boolean }>({ id: null, at: 0, ready: false, logged: true });
+  if (deckSwitchRef.current.id !== deckActiveId) deckSwitchRef.current = { id: deckActiveId, at: Date.now(), ready: !!(deckActiveId && deckDrawn[deckActiveId]), logged: !deckActiveId };
+  useEffect(() => {
+    const sw = deckSwitchRef.current;
+    if (sw.logged || !sw.id || deckShowId !== sw.id) return;
+    sw.logged = true;
+    const id = sw.id, at = sw.at, ready = sw.ready;
+    requestAnimationFrame(() => { if (__DEV__) console.log(`[ONB-SPEED] ${id}: on screen ${Date.now() - at}ms after the switch (${ready ? 'was already loaded and drawn' : 'had to wait for it to load'})`); });
+  });
+  useEffect(() => { if (__DEV__) console.log(`[ONB-SPEED] deck: ${deckMounted.length} page(s) loaded: ${deckMounted.join(', ')}`); }, [deckMounted.join('|')]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // ── WELCOME — Cal-AI style: white screen, a small floating phone mock
   // playing the demo clip, one bold line + "Get Started" + Sign In.
 
+  const nativeEl = (() => {
   if (appState === 'welcome') {
     return (
       <View style={[h.root, { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 16 }]}>
@@ -4171,82 +4489,9 @@ export default function OnboardingScreen() {
     // own comment). onEditValue reuses the same 'editvalue:field:value'
     // channel planReady's pencil-edit uses — formConfidence's inject posts
     // through it to capture the slider's final value before advancing.
-    if (st.type === 'webview' && st.htmlKey) {
-      // giveGoodHands/notAlone are shadow-pooled (see ShadowPrewarmPool) —
-      // by the time stepIndex actually points at either, the pool already
-      // mounted it one step earlier (while 'accomplish'/'formConfidence'
-      // was showing), so this just shows the already-loaded instance
-      // instead of cold-mounting a fresh one here.
-      const shadowKey: ShadowKey | null =
-        st.htmlKey === 'giveGoodHands' ? 'giveGoodHands' :
-        st.htmlKey === 'notAlone' ? 'notAlone' : null;
-      if (shadowKey) {
-        return (
-          <ShadowPrewarmPool
-            activeKey={shadowKey}
-            mounted={shadowMounted}
-            topInset={insets.top}
-            progressFor={shadowProgress}
-            onAdvanceStep={() => advance(answers)}
-            onBackStep={goBack}
-            onAdvanceReadyToBuild={() => setAppState('generatePlan')}
-            onBackReadyToBuild={() => setAppState('connectHealth')}
-            onAdvanceStartingPoint={() => setAppState('rankWheel')}
-            onBackStartingPoint={() => setAppState('onboarding')}
-          />
-        );
-      }
-      // Animation suppression needs to run BEFORE the page's own script
-      // ever executes (extraJsBeforeLoad), not after (extraJs) — running
-      // it after-load was the actual cause of "white screen, then content
-      // snaps in": the artboard's own entrance animations had already
-      // started (invisible, behind the not-yet-revealed WebView) by the
-      // time the after-load script froze them mid-flight. giveVsWithout
-      // (plan comparison) is the one exception — its own staggered
-      // entrance (title/card rise, then the chart actually draws in) is
-      // real content the user explicitly wants to see play, not screen
-      // chrome to suppress.
-      const suppressAnim = st.htmlKey !== 'giveVsWithout' ? SUPPRESS_DC_ANIM_JS : undefined;
-      // Pre-load token replace (see realisticTargetHtml above) instead of
-      // runtime DOM text-injection for this one screen — webviewInject is
-      // skipped for it since there's nothing left for it to do.
-      const htmlOverride = st.htmlKey === 'giveRealisticTarget' ? realisticTargetHtml ?? undefined : undefined;
-      return (
-        <>
-          <OnboardingWebScreen
-            htmlKey={st.htmlKey}
-            htmlOverride={htmlOverride}
-            topInset={insets.top}
-            progress={progress}
-            extraJsBeforeLoad={suppressAnim}
-            extraJs={st.htmlKey !== 'giveRealisticTarget' && st.webviewInject ? st.webviewInject(answers) : undefined}
-            onAdvance={() => advance(answers)}
-            onBack={goBack}
-            onEditValue={(field, value) => {
-              const num = parseFloat(value);
-              setAnswers((a) => ({ ...a, [field]: isNaN(num) ? value : num }));
-            }}
-          />
-          {/* Keeps any already-triggered shadow-pool screens (e.g.
-              startingPoint, triggered back on 'formConfidence') mounted
-              while other webview steps (goalPace, giveRealisticTarget...)
-              render in between — invisible/non-interactive, nothing here
-              is "active" yet. */}
-          <ShadowPrewarmPool
-            activeKey={null}
-            mounted={shadowMounted}
-            topInset={insets.top}
-            progressFor={shadowProgress}
-            onAdvanceStep={() => advance(answers)}
-            onBackStep={goBack}
-            onAdvanceReadyToBuild={() => setAppState('generatePlan')}
-            onBackReadyToBuild={() => setAppState('connectHealth')}
-            onAdvanceStartingPoint={() => setAppState('rankWheel')}
-            onBackStartingPoint={() => setAppState('onboarding')}
-          />
-        </>
-      );
-    }
+    // A design-page question step (plan comparison, goal pace, realistic target, good hands, Meet Cue, form confidence, not alone): the deck shows it
+    // (OnbWebDeck), loaded ahead of time. Nothing native here.
+    if (st.type === 'webview' && st.htmlKey) return null;
 
     // Video clip — full-bleed player (black until the file exists), headline
     // + caption over the bottom, Continue. Used for the demo.
@@ -4391,22 +4636,6 @@ export default function OnboardingScreen() {
           </View>
         </View>
         {isTrainTime && rememberingOverlay && <ProgressOverlay label="Reviewing your responses" bottomInset={insets.bottom} />}
-        {/* Keeps shadow-pooled screens mounted across every select/
-            multiselect step (accomplish, cardio, cardioTypes, trainTime —
-            all render through this same fallthrough) — invisible/
-            non-interactive, nothing here is "active" yet. */}
-        <ShadowPrewarmPool
-          activeKey={null}
-          mounted={shadowMounted}
-          topInset={insets.top}
-          progressFor={shadowProgress}
-          onAdvanceStep={() => advance(answers)}
-          onBackStep={goBack}
-          onAdvanceReadyToBuild={() => setAppState('generatePlan')}
-          onBackReadyToBuild={() => setAppState('connectHealth')}
-          onAdvanceStartingPoint={() => setAppState('rankWheel')}
-          onBackStartingPoint={() => setAppState('onboarding')}
-        />
       </OnboardingBackground>
     );
   }
@@ -4417,19 +4646,11 @@ export default function OnboardingScreen() {
   // Real design artboard (goodhands.html — its content turned out to be
   // this exact privacy/trust screen despite the filename). New subtext
   // per explicit copy change, via thankYouInject.
-  if (appState === 'thankYou') {
-    return (
-      <OnboardingWebScreen
-        htmlKey="thankYou"
-        topInset={insets.top}
-        progress={progress}
-        extraJsBeforeLoad={SUPPRESS_DC_ANIM_JS}
-        extraJs={thankYouInject()}
-        onAdvance={() => setAppState('connectHealth')}
-        onBack={() => setAppState('rankReveal')}
-      />
-    );
-  }
+  // thank you, ready to build, starting point, the strength questions, the rank reveal, building your plan and the after-purchase pages: the deck
+  // (OnbWebDeck) shows them. Nothing native.
+  if (appState === 'thankYou' || appState === 'readyToBuild' || appState === 'startingPoint' || appState === 'rankAssess' || appState === 'rankReveal'
+    || appState === 'giftOffer' || appState === 'welcomeToFormPal' || appState === 'howFormPalWorks' || appState === 'allowCamera' || appState === 'readyToTrain'
+    || appState === 'generatePlan' || appState === 'planReady' || appState === 'trialTimeline' || appState === 'webPaywall') return null;
 
   if (appState === 'connectHealth') {
     return (
@@ -4446,67 +4667,7 @@ export default function OnboardingScreen() {
             </TouchableOpacity>
           </View>
         </View>
-        {/* Starts readyToBuild's prewarm here, one screen early (it used to start on the notifications screen that is now gone) - see
-            ShadowPrewarmPool. Invisible/non-interactive until active. */}
-        <ShadowPrewarmPool
-          activeKey={null}
-          mounted={shadowMounted}
-          topInset={insets.top}
-          progressFor={shadowProgress}
-          onAdvanceStep={() => advance(answers)}
-          onBackStep={goBack}
-          onAdvanceReadyToBuild={() => setAppState('generatePlan')}
-          onBackReadyToBuild={() => setAppState('connectHealth')}
-          onAdvanceStartingPoint={() => setAppState('rankWheel')}
-          onBackStartingPoint={() => setAppState('onboarding')}
-        />
       </OnboardingBackground>
-    );
-  }
-
-  // (round 8) The native notifications screen (the one with the bell) is gone: the app already has one notification screen, so Connect Health goes
-  // straight to the ready-to-build beat.
-
-  // Real design artboard (readytobuild.html) — one more beat right before
-  // generatePlan actually starts building the plan. Shadow-pooled (see
-  // ShadowPrewarmPool) — prewarmed one screen early, while 'connectHealth'
-  // was showing, instead of cold-mounting fresh here.
-  if (appState === 'readyToBuild') {
-    return (
-      <ShadowPrewarmPool
-        activeKey="readyToBuild"
-        mounted={shadowMounted}
-        topInset={insets.top}
-        progressFor={shadowProgress}
-        onAdvanceStep={() => advance(answers)}
-        onBackStep={goBack}
-        onAdvanceReadyToBuild={() => setAppState('generatePlan')}
-        onBackReadyToBuild={() => setAppState('connectHealth')}
-        onAdvanceStartingPoint={() => setAppState('rankWheel')}
-        onBackStartingPoint={() => setAppState('onboarding')}
-      />
-    );
-  }
-
-  // Real design artboard (startingpoint.html) — "Answers locked in, / Time
-  // to set your starting point." + "Let's go" CTA. Replaces the old native
-  // PreRankLoaderScreen placeholder entirely (explicit ask). Shadow-pooled
-  // (see ShadowPrewarmPool) — prewarmed back on 'formConfidence', long
-  // before the user actually reaches it.
-  if (appState === 'startingPoint') {
-    return (
-      <ShadowPrewarmPool
-        activeKey="startingPoint"
-        mounted={shadowMounted}
-        topInset={insets.top}
-        progressFor={shadowProgress}
-        onAdvanceStep={() => advance(answers)}
-        onBackStep={goBack}
-        onAdvanceReadyToBuild={() => setAppState('generatePlan')}
-        onBackReadyToBuild={() => setAppState('connectHealth')}
-        onAdvanceStartingPoint={() => setAppState('rankWheel')}
-        onBackStartingPoint={() => setAppState('onboarding')}
-      />
     );
   }
 
@@ -4521,10 +4682,10 @@ export default function OnboardingScreen() {
   // already uses for planReady/trialTimeline/paywall: mount it now, hidden,
   // while RankWheelScreen (fully native) is still showing, so by the time
   // the user taps Continue it's already loaded and just fades in.
-  if (appState === 'rankWheel' || appState === 'rankAssess') {
+  if (appState === 'rankWheel') {
     return (
       <View style={{ flex: 1 }}>
-        {appState === 'rankWheel' && (
+        {(
           <RankWheelScreen
             topInset={insets.top}
             progress={progress}
@@ -4554,214 +4715,111 @@ export default function OnboardingScreen() {
             }}
           />
         )}
-        <OnboardingWebScreen
-          htmlKey="strengthAssessment"
-          topInset={insets.top}
-          progress={progress}
-          poolActive={appState === 'rankAssess'}
-          onAdvance={() => setRankCalcOverlay(true)}
-          onBack={() => setAppState('rankWheel')}
-          onStrengthVals={(vals) => setAnswers((a) => ({ ...a, strength: vals }))}
-        />
-        {rankCalcOverlay && <ProgressOverlay label="Reading your answers" bottomInset={insets.bottom} />}
       </View>
-    );
-  }
-
-  if (appState === 'rankReveal') {
-    return (
-      <OnboardingWebScreen
-        htmlKey="rankReveal"
-        topInset={insets.top}
-        progress={progress}
-        extraJsBeforeLoad={rankRevealPreloadJs(answers)}
-        extraJs={RANK_REVEAL_FOOTER_JS}
-        onAdvance={() => setAppState('thankYou')}
-        onBack={() => setAppState('rankAssess')}
-      />
-    );
-  }
-
-  // Explicit ask: "if the user closes the paywall without buying, show the
-  // gift offer screen. It must show ONLY ONCE EVER per user." Not part of
-  // the prewarm pool (rare path, no need to pay the prewarm cost) — by the
-  // time we're here it's already been marked shown (see the pool's onBack
-  // below), both locally and in Supabase.
-  if (appState === 'giftOffer') {
-    return (
-      <OnboardingWebScreen
-        htmlKey="giftOffer"
-        topInset={insets.top}
-        progress={progress}
-        onAdvance={() => setAppState('welcomeToFormPal')}
-        onBack={() => setAppState('welcomeToFormPal')}
-      />
-    );
-  }
-
-  // Explicit ask: after-purchase one-time sequence — Welcome -> How it
-  // works -> Allow camera -> Ready to train -> app. Reached either from the
-  // paywall's own CTA or from the gift offer (whichever happened), both
-  // immediately above.
-  if (appState === 'welcomeToFormPal') {
-    return (
-      <OnboardingWebScreen
-        htmlKey="welcomeToFormPal"
-        topInset={insets.top}
-        onAdvance={() => setAppState('howFormPalWorks')}
-        onBack={() => setAppState('welcomeToFormPal')}
-      />
-    );
-  }
-  if (appState === 'howFormPalWorks') {
-    return (
-      <OnboardingWebScreen
-        htmlKey="howFormPalWorks"
-        topInset={insets.top}
-        onAdvance={() => setAppState('allowCamera')}
-        onBack={() => setAppState('welcomeToFormPal')}
-      />
-    );
-  }
-  if (appState === 'allowCamera') {
-    return (
-      <OnboardingWebScreen
-        htmlKey="allowCamera"
-        topInset={insets.top}
-        extraJs={ALLOW_CAMERA_EXTRA_JS}
-        onAdvance={() => setAppState('readyToTrain')}
-        onBack={() => setAppState('howFormPalWorks')}
-        onCustomMessage={(msg) => {
-          if (msg === 'requestCameraPermission') {
-            (async () => {
-              try {
-                // Deferred require — see this file's own import-site comment
-                // for why a top-level import crashed the whole screen on any
-                // binary that hasn't linked the native module yet.
-                const { Camera } = require('expo-camera') as typeof import('expo-camera');
-                await Camera.requestCameraPermissionsAsync();
-              } catch (e) {
-                if (__DEV__) console.log('[onboarding] camera permission request failed (native module not linked yet?):', e);
-              }
-              setAppState('readyToTrain');
-            })();
-          }
-        }}
-      />
-    );
-  }
-  if (appState === 'readyToTrain') {
-    const nextWorkout = planForReadyScreen?.workouts?.[planForReadyScreen.currentWorkoutIndex ?? 0] ?? null;
-    return (
-      <OnboardingWebScreen
-        htmlKey="readyToTrain"
-        topInset={insets.top}
-        extraJs={readyToTrainInject(
-          nextWorkout?.splitLabel ?? null,
-          nextWorkout ? `${nextWorkout.exercises.length} exercise${nextWorkout.exercises.length === 1 ? '' : 's'}` : null,
-        )}
-        onAdvance={() => void finishOnboarding()}
-        onBack={() => setAppState('allowCamera')}
-      />
     );
   }
 
   // ── The pre-paywall WebView pages. generatePlan is a one-shot loading
   // screen; the last three (plan ready / trial / paywall) live in a pool
   // that boots during generatePlan so switching between them is instant.
-  if (
-    appState === 'generatePlan' || appState === 'planReady' || appState === 'saveProgress' ||
-    appState === 'tryForFree' || appState === 'trialTimeline' || appState === 'webPaywall'
-  ) {
-    const poolActive: PoolKey | null =
-      appState === 'planReady' ? 'planReady' :
-      appState === 'trialTimeline' ? 'trialTimeline' :
-      appState === 'webPaywall' ? 'paywall' : null;
+  if (appState === 'saveProgress') {
     return (
-      <View style={{ flex: 1, backgroundColor: '#ffffff' }}>
-        <DcPagePool
-          activeKey={poolActive}
-          answers={answers}
-          topInset={insets.top}
-          progressFor={(key) => {
-            const st: AppState = key === 'planReady' ? 'planReady' : key === 'trialTimeline' ? 'trialTimeline' : 'webPaywall';
-            const idx = RANK_POST_FLOW.indexOf(st);
-            return (visibleSteps.length + idx + 1) / TOTAL_FLOW_LEN;
-          }}
-          onAdvance={(from) => {
-            if (from === 'planReady') setAppState('saveProgress');
-            else if (from === 'trialTimeline') { void askTrialReminderPermission(); setAppState('webPaywall'); }
-            // from === 'webPaywall' (the paywall's own CTA) — straight into
-            // the app now, nothing runs after the paywall any more.
-            else { void scheduleTrialReminder(); void finishOnboarding(); }
-          }}
-          onBack={(from) => {
-            if (from === 'planReady') setAppState('generatePlan');
-            else if (from === 'trialTimeline') setAppState('tryForFree');
-            else {
-              // from === 'webPaywall' — closing the paywall without buying.
-              // Explicit ask: show the gift offer, but only the first time
-              // this ever happens for this account/device.
-              void hasGiftOfferBeenShown().then((shown) => {
-                if (shown) { void finishOnboarding(); return; }
-                void markGiftOfferShown();
-                setAppState('giftOffer');
-              });
-            }
-          }}
-          onEditInfo={(f) => setEditField(f as EditField)}
-          onEditValue={(field, value) => {
-            if (field === 'weight') {
-              const n = parseFloat(value);
-              if (!Number.isNaN(n)) setAnswers(a => ({ ...a, weight: n }));
-            } else if (field === 'age') {
-              const n = parseInt(value, 10);
-              if (!Number.isNaN(n)) setAnswers(a => ({ ...a, age: n }));
-            } else if (value.trim()) {
-              setAnswers(a => ({ ...a, [field]: value.trim() }));
-            }
-          }}
-        />
-        {appState === 'generatePlan' && (
-          <OnboardingWebScreen
-            htmlKey="generatePlan"
-            topInset={insets.top}
-            progress={progress}
-            onAdvance={() => setAppState('planReady')}
-            onBack={() => setAppState('connectHealth')}
-          />
-        )}
-        {appState === 'saveProgress' && (
-          <SaveProgressScreen
-            topInset={insets.top}
-            progress={progress}
-            answers={answers}
-            onAdvance={() => setAppState('tryForFree')}
-            onBack={() => setAppState('planReady')}
-          />
-        )}
-        {appState === 'tryForFree' && (
-          <TryForFreeScreen
-            topInset={insets.top}
-            progress={progress}
-            onAdvance={() => setAppState('trialTimeline')}
-            onBack={() => setAppState('saveProgress')}
-          />
-        )}
-        {editField && appState === 'planReady' && (
-          <EditFieldOverlay
-            field={editField}
-            answers={answers}
-            topInset={insets.top}
-            onSave={(patch) => { setAnswers(a => ({ ...a, ...patch })); setEditField(null); }}
-            onClose={() => setEditField(null)}
-          />
-        )}
-      </View>
+      <SaveProgressScreen
+        topInset={insets.top}
+        progress={progress}
+        answers={answers}
+        onAdvance={() => setAppState('tryForFree')}
+        onBack={() => setAppState('planReady')}
+      />
+    );
+  }
+  if (appState === 'tryForFree') {
+    return (
+      <TryForFreeScreen
+        topInset={insets.top}
+        progress={progress}
+        onAdvance={() => setAppState('trialTimeline')}
+        onBack={() => setAppState('saveProgress')}
+      />
     );
   }
 
   return null;
+  })();
+
+  // The plan page, the trial reminder and the paywall (DcPagePool) load from "ready to build" on (the plan page draws its goal from the final answers).
+  const poolOn = curPos >= flowPosOfState('readyToBuild') && curPos <= flowPosOfState('webPaywall');
+  const poolActiveKey: PoolKey | null = appState === 'planReady' ? 'planReady' : appState === 'trialTimeline' ? 'trialTimeline' : appState === 'webPaywall' ? 'paywall' : null;
+  return (
+    // White under everything, always: no screen change can ever show the navigator's dark background (the black flashes)
+    <View style={{ flex: 1, backgroundColor: '#ffffff' }}>
+      <OnbImageWarmer />
+      {nativeEl}
+      <OnbWebDeck
+        specs={deckSpecs}
+        mounted={deckMounted}
+        showId={deckShowId}
+        activeId={deckActiveId}
+        topInset={insets.top}
+        onDrawn={markDeckDrawn}
+        enterAnim={{ opacity: fadeAnim, translateX: slideAnim }}
+      />
+      {poolOn && (
+        <View style={StyleSheet.absoluteFill} pointerEvents={poolActiveKey ? 'box-none' : 'none'}>
+          <DcPagePool
+            activeKey={poolActiveKey}
+            answers={answers}
+            topInset={insets.top}
+            progressFor={(key) => {
+              const st: AppState = key === 'planReady' ? 'planReady' : key === 'trialTimeline' ? 'trialTimeline' : 'webPaywall';
+              return progOf(flowPosOfState(st));
+            }}
+            onAdvance={(from) => {
+              if (from === 'planReady') setAppState('saveProgress');
+              else if (from === 'trialTimeline') { void askTrialReminderPermission(); setAppState('webPaywall'); }
+              // from === 'webPaywall' (the paywall's own CTA) — straight into the app now, nothing runs after the paywall any more.
+              else { void scheduleTrialReminder(); void finishOnboarding(); }
+            }}
+            onBack={(from) => {
+              if (from === 'planReady') setAppState('generatePlan');
+              else if (from === 'trialTimeline') setAppState('tryForFree');
+              else {
+                // from === 'webPaywall' — closing the paywall without buying. Explicit ask: show the gift offer, but only the first time this ever
+                // happens for this account/device.
+                void hasGiftOfferBeenShown().then((shown) => {
+                  if (shown) { void finishOnboarding(); return; }
+                  void markGiftOfferShown();
+                  setAppState('giftOffer');
+                });
+              }
+            }}
+            onEditInfo={(f) => setEditField(f as EditField)}
+            onEditValue={(field, value) => {
+              if (field === 'weight') {
+                const n = parseFloat(value);
+                if (!Number.isNaN(n)) setAnswers(a => ({ ...a, weight: n }));
+              } else if (field === 'age') {
+                const n = parseInt(value, 10);
+                if (!Number.isNaN(n)) setAnswers(a => ({ ...a, age: n }));
+              } else if (value.trim()) {
+                setAnswers(a => ({ ...a, [field]: value.trim() }));
+              }
+            }}
+          />
+        </View>
+      )}
+      {rankCalcOverlay && <ProgressOverlay label="Reading your answers" bottomInset={insets.bottom} />}
+      {editField && appState === 'planReady' && (
+        <EditFieldOverlay
+          field={editField}
+          answers={answers}
+          topInset={insets.top}
+          onSave={(patch) => { setAnswers(a => ({ ...a, ...patch })); setEditField(null); }}
+          onClose={() => setEditField(null)}
+        />
+      )}
+    </View>
+  );
 }
 
 // ── EditFieldOverlay — a pencil on the plan-ready page opens ONE field
@@ -4769,7 +4827,7 @@ export default function OnboardingScreen() {
 // experience field gets its four options. Save/Cancel dismiss it. ────────────
 
 const EXPERIENCE_OPTS = ['Beginner', 'Some experience', 'Intermediate', 'Advanced'];
-const MAIN_GOAL_OPTS = ['Build muscle · Gain weight', 'Lose fat · Lose weight', 'Tone up · Lose fat & build muscle'];
+const MAIN_GOAL_OPTS = ['Build muscle · Gain weight', 'Lose fat · Lose weight', 'Tone up · Recomp'];
 const FIELD_META: Record<EditField, { title: string; kbd: 'number-pad' | 'default'; ph: string; unit?: string }> = {
   age:        { title: 'age',        kbd: 'number-pad', ph: '27' },
   height:     { title: 'height',     kbd: 'default',    ph: `5'10"` },

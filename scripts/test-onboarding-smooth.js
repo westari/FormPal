@@ -58,7 +58,7 @@ async function hiddenCost(br, file, keepFx, paused, R) {
   console.log('--- the app ---');
   const ob = read('app/onboarding.tsx');
   check('"building your plan" loads only the plan page: the trial reminder and the paywall load after the goal graph has drawn (4.5 s) or when he leaves the plan page',
-    ob.includes("POOL_ORDER.filter((key) => key === 'planReady' || lateMounted)") && ob.includes('const LATE_POOL_MS = 4500;') && ob.includes("if (activeKey === null && sawPlanReady.current) setLateMounted(true);"));
+    ob.includes("POOL_ORDER.filter((key) => (key === 'planReady' ? planReadyHtml != null : lateMounted))") && ob.includes('const LATE_POOL_MS = 4500;') && ob.includes("if (activeKey === null && sawPlanReady.current) setLateMounted(true);"));
   check('a pool page that is not on screen pauses its animations, and resumes when it comes on screen', ob.includes("window.__onbPause && window.__onbPause(' + (poolActive ? 'false' : 'true') + ')") && ob.includes("(inPool ? ONB_PAUSE_JS : '')"));
   check('no page reports its scroll to the app any more (a message on every scrolled frame)', !/ONB_SCROLL_REPORT_JS : ONB_SCROLL_REPORT_JS|\+ ONB_SCROLL_REPORT_JS/.test(ob) && !ob.includes("m.indexOf('onbscroll:')"));
   const rw = read('components/onboarding/RankWheelScreen.tsx'), rs = read('components/onboarding/RankShield.tsx');
