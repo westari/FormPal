@@ -19,18 +19,24 @@
  */
 export const NATIVE_WAIT_MS = 520;   // PLACEHOLDER: the engine counted a normal press 300-500 ms after the arms were back in the 11-27 / 11-28 logs: it gets that chance first (its check can carry a form fault)
 /** a half press the engine did not report at all (its half-rep tracker drops quick dips) gets its cross this long after the arms are back. PLACEHOLDER. */
-export const HALF_WAIT_MS = 250;
+export const HALF_WAIT_MS = 150;
+/** ...and not before the arms are back near the rack (the finish level), or at most this long after the stroke's end (2026-12-16: a cross must not fire at the top of the stroke) */
+export const HALF_MAX_WAIT_MS = 700;
+const MIN_REAL_STROKE_R = 0.55;   // lib/verdictTiming.ts MIN_REAL_STROKE_R
 
 /** barely = how far past the rep line a rep must go or the engine throws it away (its phantom guard: |enter - goodROM| x phantomGuardFraction, 0.9 for presses) */
-export interface RepWatchLines { enter: number; startLevel: number; barely?: number }
+export interface RepWatchLines { enter: number; startLevel: number; /** the arms are back near the rack (lib/verdictTiming.ts finishLevel); default = startLevel */ finishLevel?: number; barely?: number; /** one rep span R (|start value - goodROM|): a stroke smaller than MIN_REAL_STROKE_R of it is a wobble */ span?: number }
 export type RepWatchEvent = { kind: 'full' | 'half'; t: number; low: number; endT: number; why: 'stuck' | 'barely' | 'unreported' };
 
 export function createRepWatch(lines: RepWatchLines) {
   let out = false, low = 999, lowAt = 0, strokeStuck = false, seenTop = false;
   let lastInRepAt = -1e12, wasInRep = false, lastRepMin = Infinity;
   let pendingFull: { t: number; low: number; lowAt: number } | null = null;
-  let pendingHalf: { t: number; low: number; lowAt: number; start: number } | null = null;
-  let strokeStart = 0, lastEngineHalfAt = -1e12;
+  let pendingHalf: { t: number; low: number; lowAt: number; start: number; stuckStroke?: boolean } | null = null;
+  let strokeStart = 0, lastEngineHalfAt = -1e12, lastV = 0, lastVAt = -1e12;
+  const finish = lines.finishLevel ?? lines.startLevel;
+  let rest = lines.startLevel, restAt = -1e12;   // the highest reading while in the start zone, over the last ~3 s: where the stroke started from
+  const tiny = (lowV: number) => !!lines.span && (rest - lowV) / lines.span < MIN_REAL_STROKE_R;
   let answered = false;                      // the last stroke has had its result and no new stroke has started
   let owed = false;                          // the engine owes ONE late count for a stuck stretch: absorb it
   let barelyAnswered = false;                // a press that only just touched the rep line got its cross here: the engine's phantom rejection of it gets nothing more
@@ -41,6 +47,7 @@ export function createRepWatch(lines: RepWatchLines) {
     /** an arm-number reading; inRep = the engine says it is in a rep (a [REP-TRACE] line, or a [METRIC] line with state=down); repMin = the engine's own lowest
      *  reading of its rep so far ([REP-TRACE] repMinAngle: it sees every frame, the log only some), used only when it goes down (a new low in THIS stroke) */
     sample(t: number, v: number, inRep: boolean, repMin?: number) {
+      lastV = v; lastVAt = t;
       if (inRep) lastInRepAt = t;
       else if (owed && t - lastInRepAt > 1000) owed = false;   // the engine left its rep without counting it (rejected): it owes nothing
       if (inRep && !wasInRep) lastRepMin = Infinity;            // a new rep in the engine
@@ -48,7 +55,7 @@ export function createRepWatch(lines: RepWatchLines) {
       let newLow: number | null = null;
       if (typeof repMin === 'number' && isFinite(repMin) && repMin < lastRepMin) { newLow = repMin; lastRepMin = repMin; }
       if (!out) {
-        if (v >= lines.startLevel) { seenTop = true; return; }
+        if (v >= lines.startLevel) { seenTop = true; if (v > rest || t - restAt > 3000) { rest = v; restAt = t; } return; }
         if (!seenTop) return;   // (a stroke starts only from the start zone)
         // a stroke that STARTS while the engine is already in a rep: the engine is stuck in an earlier press
         out = true; low = v; lowAt = t; strokeStart = t; strokeStuck = inRep && t - lastInRepAt < 300; answered = false;
@@ -61,15 +68,17 @@ export function createRepWatch(lines: RepWatchLines) {
         out = false;
         if (low < lines.enter - barely) pendingFull = { t, low, lowAt };
         else if (low < lines.enter && !strokeStuck) { events.push({ kind: 'half', t: lowAt, low, endT: t, why: 'barely' }); barelyAnswered = true; }   // it only just touched the rep line: the engine will throw it away (its phantom guard) only later, when its gate lets it finish
-        else if (strokeStuck && stuck(t)) events.push({ kind: 'half', t: lowAt, low, endT: t, why: 'stuck' });   // the engine looks for half reps only when it is NOT in a rep
+        else if (tiny(low)) { /* a wobble (smaller than a real half rep): no result */ }
+        else if (strokeStuck && stuck(t)) pendingHalf = { t, low, lowAt, start: strokeStart, stuckStroke: true };   // the engine looks for half reps only when it is NOT in a rep: its cross comes once the arms are back near the rack
         else if (!strokeStuck) pendingHalf = { t, low, lowAt, start: strokeStart };   // the engine reports it itself, at the turn; if it does not, it gets its cross here
       }
     },
     /** call often (every frame or every 50-200 ms) */
     tick(now: number) {
-      if (pendingHalf && now - pendingHalf.t >= HALF_WAIT_MS) {
+      if (pendingHalf && now - pendingHalf.t >= HALF_WAIT_MS && ((now - lastVAt < 600 && lastV >= finish) || now - pendingHalf.t >= HALF_MAX_WAIT_MS)) {
         const p = pendingHalf; pendingHalf = null;
-        if (lastEngineHalfAt < p.start - 200 && !stuck(now) && !answered) { events.push({ kind: 'half', t: p.lowAt, low: p.low, endT: p.t, why: 'unreported' }); answered = true; }
+        if (p.stuckStroke) { if (!answered) { events.push({ kind: 'half', t: p.lowAt, low: p.low, endT: p.t, why: 'stuck' }); answered = true; } }
+        else if (lastEngineHalfAt < p.start - 200 && !stuck(now) && !answered) { events.push({ kind: 'half', t: p.lowAt, low: p.low, endT: p.t, why: 'unreported' }); answered = true; }
       }
       if (pendingFull && now - pendingFull.t >= NATIVE_WAIT_MS) {
         const p = pendingFull; pendingFull = null;

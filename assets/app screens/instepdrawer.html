@@ -78,7 +78,6 @@
   </div>
 
   <div class="footer">
-    <div class="closeBtn" id="closeBtn">Close</div>
     <div class="resumeBtn" id="resumeBtn">Resume</div>
   </div>
 </div>
@@ -105,7 +104,6 @@
   // "toggle" here just tells RN to animate the sheet — this page has no
   // open/closed visual state of its own to get out of sync.
   document.getElementById('handleRow').addEventListener('click', function () { post('drawerToggle'); });
-  document.getElementById('closeBtn').addEventListener('click', function () { post('drawerClose'); });
   document.getElementById('resumeBtn').addEventListener('click', function () { post('drawerClose'); });
 
   function render() {

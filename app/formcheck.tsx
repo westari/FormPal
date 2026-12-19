@@ -57,7 +57,7 @@ import { createMovementMatch } from '../lib/movementMatch';
 import { createCameraConfidence } from '../lib/cameraConfidence';
 import { createGuide, createCoach, createCalmLine, createCueHold, createStartReps, guideLine, GUIDE_LINES, handsMatter } from '../lib/guideCoach';
 import { getExerciseDef } from '../constants/exercises';
-import { crossDue, backAtStart, leftStartZone, deepHalfRep, startLevel, CROSS_MAX_WAIT_MS, CROSS_EXPECTED_RETURN_MS } from '../lib/verdictTiming';
+import { crossDue, backAtStart, leftStartZone, deepHalfRep, startLevel, finishLevel, tinyStroke, CROSS_MAX_WAIT_MS, CROSS_EXPECTED_RETURN_MS } from '../lib/verdictTiming';
 import { createSilentWatch, createPositionWatch, POSITION_GAP_WINDOW_MS } from '../lib/noSilentReps';
 import { createRepWatch, type RepWatch } from '../lib/repWatch';
 import { createSetupGuide, SETUP_TUNING, type SetupDecision } from '../lib/setupGuide';
@@ -1013,7 +1013,7 @@ export default function FormCheckScreen() {
   const guideProblemLogged = useRef(false);
   // VERDICT TIMING AND NO SILENT REPS (Ari 2026-11-25), see lib/verdictTiming.ts and lib/noSilentReps.ts
   const silentWatch = useRef(createSilentWatch()).current;
-  const pendingCrossRef = useRef<{ reason: string; at: number; reached: number; needed: number; onPath?: boolean } | null>(null);
+  const pendingCrossRef = useRef<{ reason: string; at: number; reached: number; needed: number; rest?: number; onPath?: boolean } | null>(null);
   const lastMetricRef = useRef<{ v: number; t: number } | null>(null);
   const unreliableAtRef = useRef(0);
   // (Ari 2026-11-27) out of position (walking to the phone, not clearly seen): nothing is judged until he is clearly seen again (lib/noSilentReps.ts createPositionWatch)
@@ -1028,6 +1028,8 @@ export default function FormCheckScreen() {
   // (2026-11-27) a held cross is checked the moment a metric reading arrives and when its expected return time is up, not only on the 200 ms tick
   const checkHeldCrossRef = useRef<() => void>(() => {});
   const repWatchTickRef = useRef<() => void>(() => {});
+  const lastMissedSizeRef = useRef<{ size: number; at: number } | null>(null);
+  const restRef = useRef<{ v: number; at: number }>({ v: 0, at: 0 });   // the highest reading in the start zone over the last ~3 s: where his rack is   // the engine's own size (in rep spans) of the half rep it just reported
   const phantomCrossRef = useRef<(reached: number) => void>(() => {});
   const guideProblemRef = useRef(false);   // a camera-problem Guide line is on screen right now: the number follows it down at the quick rate
   const confidenceRef = useRef<number | null>(null);   // the live camera confidence (0-100), read by the meter
@@ -1070,12 +1072,13 @@ export default function FormCheckScreen() {
     const sub = addDebugLogListener(e => {
       console.log('[DEBUG]', e.message);
       if (e.message.indexOf('[AWAKE] native') === 0) nativeBuildSeen.current = 'new';
-      { const mv = /^\[METRIC\][^\n]*? value=([-\d.]+)/.exec(e.message) || /^\[REP-TRACE\][^\n]*?angle=([-\d.]+)/.exec(e.message); if (mv) { lastMetricRef.current = { v: parseFloat(mv[1]), t: Date.now() }; checkHeldCrossRef.current();
-          if (trackingActiveRef.current && !readyPendingRef.current) { const sl = startLinesRef.current; if (sl && !repWatchRef.current && (EXERCISE_DEFINITIONS[exerciseType] as any)?.startPositionGate) { const dl = EXERCISE_DEFINITIONS[exerciseType] as any; repWatchRef.current = createRepWatch({ enter: sl.repEnterThreshold, startLevel: startLevel(sl), barely: Math.abs(sl.repEnterThreshold - (dl?.goodROMThreshold ?? sl.repEnterThreshold)) * (dl?.phantomGuardFraction ?? 0.3) }); }
+      { const mv = /^\[METRIC\][^\n]*? value=([-\d.]+)/.exec(e.message) || /^\[REP-TRACE\][^\n]*?angle=([-\d.]+)/.exec(e.message); if (mv) { lastMetricRef.current = { v: parseFloat(mv[1]), t: Date.now() }; { const sl0 = startLinesRef.current; const vv = parseFloat(mv[1]); if (sl0 && vv >= startLevel(sl0) && (vv > restRef.current.v || Date.now() - restRef.current.at > 3000)) restRef.current = { v: vv, at: Date.now() }; } checkHeldCrossRef.current();
+          if (trackingActiveRef.current && !readyPendingRef.current) { const sl = startLinesRef.current; if (sl && !repWatchRef.current && (EXERCISE_DEFINITIONS[exerciseType] as any)?.startPositionGate) { const dl = EXERCISE_DEFINITIONS[exerciseType] as any; repWatchRef.current = createRepWatch({ enter: sl.repEnterThreshold, startLevel: startLevel(sl), finishLevel: finishLevel(sl), barely: Math.abs(sl.repEnterThreshold - (dl?.goodROMThreshold ?? sl.repEnterThreshold)) * (dl?.phantomGuardFraction ?? 0.3), span: Math.abs(sl.topAngle - (dl?.goodROMThreshold ?? sl.repEnterThreshold)) }); }
             const rmin = /repMinAngle=([-\d.]+)/.exec(e.message); repWatchRef.current?.sample(Date.now(), parseFloat(mv[1]), e.message.startsWith('[REP-TRACE]') || / state=down /.test(e.message), rmin ? parseFloat(rmin[1]) : undefined); repWatchTickRef.current(); } } }
       { const ph = /^\[REP\] rejected .*?peak=([-\d.]+)\).*\(phantom\)/.exec(e.message);
         if (ph && trackingActiveRef.current) { const already = repWatchRef.current ? repWatchRef.current.nativeRejected() : false;
           if (!already) { const reached = parseFloat(ph[1]); console.log('[ONE-RESULT] the engine threw a rep away at its end (phantom: it barely passed the rep line, reached ' + reached.toFixed(1) + '): it gets its cross now'); phantomCrossRef.current(reached); } } }
+      { const sz = /^\[ATTEMPT-MISSED\] (?!from )\S+ short_\w+ reached=[-\d.]+ needed=[-\d.]+ size=([\d.]+)R/.exec(e.message); if (sz) lastMissedSizeRef.current = { size: parseFloat(sz[1]), at: Date.now() }; }
       if (/^\[REP\] rejected .{1,3} tracking unreliable/.test(e.message)) { unreliableAtRef.current = Date.now(); console.log('[CAMERA] the engine rejected a rep: tracking unreliable (the camera cannot judge it): the number drops and the Guide says why'); }
       counterRef.feedLog(e.message, Date.now());
       matchRef.feed(e.message);
@@ -1323,7 +1326,7 @@ export default function FormCheckScreen() {
     // back. So while Movement Match is low it does not go on the expected return time; it waits for that reading, or the most it may wait.)
     const mLow = (() => { const mm = matchRef.result(); return mm.haveData && mm.notTrying; })();
     if (d.due && pc.onPath && mLow && !(val !== null && !!lines && backAtStart(val, lines)) && /about back/.test(d.why)) return;   // (2026-11-28: a reading on the way up used to deliver it withheld)
-    if (d.due) { pendingCrossRef.current = null; deliverCrossRef.current(pc.reason, pc.at, d.why, val, pc.onPath && !!lines && backAtStart(val, lines)); }
+    if (d.due) { pendingCrossRef.current = null; deliverCrossRef.current(pc.reason, pc.at, d.why, val, pc.onPath && !!lines && backAtStart(val, lines), true); }
   };
   // (2026-11-28) a rep the engine threw away at its end (phantom guard) = a half press: its cross at once (the arms are back: the engine rejects it when it ends)
   phantomCrossRef.current = (reached: number) => {
@@ -1336,10 +1339,10 @@ export default function FormCheckScreen() {
     const w = repWatchRef.current; if (!w || repCounterOnly) return;
     for (const ev of w.tick(Date.now())) {
       if (ev.kind === 'half') {
-        console.log('[ONE-RESULT] ' + (ev.why === 'barely' ? 'the press only just touched the rep line (low ' + ev.low.toFixed(1) + '): the engine will throw it away, so it gets its cross now' : 'the engine is stuck in a rep (its start-position check did not see the elbows back down): the screen saw a HALF press end (low ' + ev.low.toFixed(1) + ')'));
+        console.log('[ONE-RESULT] ' + (ev.why === 'barely' ? 'the press only just touched the rep line (low ' + ev.low.toFixed(1) + '): the engine will throw it away, so it gets its cross now' : ev.why === 'unreported' ? 'the engine did not report this half press (low ' + ev.low.toFixed(1) + '): the screen gives it its cross' : 'the engine is stuck in a rep (its start-position check did not see the elbows back down): the screen saw a HALF press end (low ' + ev.low.toFixed(1) + ')'));
         if (pendingCrossRef.current) { const old = pendingCrossRef.current; pendingCrossRef.current = null; deliverCrossRef.current(old.reason, old.at, 'a newer stroke arrived', lastMetricRef.current ? lastMetricRef.current.v : null); }
         missedSinceCountRef.current += 1;
-        deliverCrossRef.current('short_bottom', ev.endT, ev.why === 'barely' ? 'the press only just touched the rep line' : 'the screen saw a half press end while the engine was stuck in a rep', lastMetricRef.current ? lastMetricRef.current.v : null, false, true);
+        deliverCrossRef.current('short_bottom', ev.endT, ev.why === 'barely' ? 'the press only just touched the rep line' : ev.why === 'unreported' ? 'the engine did not report this half press' : 'the screen saw a half press end while the engine was stuck in a rep', lastMetricRef.current ? lastMetricRef.current.v : null, false, true);
         continue;
       }
       // a FULL press: it counts, and gets its check
@@ -1452,17 +1455,19 @@ export default function FormCheckScreen() {
     const missSub = addAttemptMissedListener((ev) => {
       if (demoOpenRef.current || repCounterOnly) return;
       console.log('[ATTEMPT-MISSED] from the engine: ' + ev.reason + ' reached=' + ev.reached.toFixed(1) + ' needed=' + ev.needed.toFixed(1));
-      if (repWatchRef.current?.lateEngineHalf()) { console.log('[ONE-RESULT] engine half rep ignored: it came after that stroke already had its result (and no new stroke had started)'); return; }
       repWatchRef.current?.engineHalf(Date.now());
       // ONE REP = ONE RESULT (Ari 2026-11-27): a "half rep" that never left the start zone is the arms settling / a small bounce right after a verdict, not a rep.
       // It gets no result, it does not change tracking, and the next real rep is judged normally.
       const sl = startLinesRef.current;
+      // (2026-12-16) a stroke smaller than a real half rep (the engine tells its size in its log line, which arrives just before this event) is the arms wobbling: no result
+      { const ms = lastMissedSizeRef.current; const size = ms && Date.now() - ms.at < 600 ? ms.size : null;
+        if (ev.reason === 'short_bottom' && tinyStroke(size)) { console.log('[ONE-RESULT] engine half rep ignored: only ' + (size as number).toFixed(2) + 'R big (a real half rep is 0.55R or more): the arms wobbling, not a rep'); return; } }
       if (ev.reason === 'short_bottom' && sl && !leftStartZone(ev.reached, sl)) { console.log('[ONE-RESULT] engine half rep ignored: it never left the start position (reached ' + ev.reached.toFixed(1) + ', the start zone begins at ' + (sl.repExitThreshold + 0.6 * (sl.topAngle - sl.repExitThreshold)).toFixed(1) + '): barely moving is not a rep'); return; }
       missedSinceCountRef.current += 1;
       // hold the cross until the arms are back at the start position (the same moment a check lands); a second event flushes the first so nothing is lost
       const now0 = Date.now();
       if (pendingCrossRef.current) { const old = pendingCrossRef.current; pendingCrossRef.current = null; deliverCrossRef.current(old.reason, old.at, 'a newer stroke arrived', lastMetricRef.current ? lastMetricRef.current.v : null); }
-      pendingCrossRef.current = { reason: ev.reason, at: now0, reached: ev.reached, needed: ev.needed, onPath: ev.reason === 'short_bottom' && !!sl && deepHalfRep(ev.reached, sl) };
+      pendingCrossRef.current = { reason: ev.reason, at: now0, reached: ev.reached, needed: ev.needed, rest: Date.now() - restRef.current.at < 4000 ? restRef.current.v : undefined, onPath: ev.reason === 'short_bottom' && !!sl && deepHalfRep(ev.reached, sl) };
       setTimeout(() => checkHeldCrossRef.current(), CROSS_EXPECTED_RETURN_MS + 5);
       console.log('[TIMING] engine event at the turn of a half rep (metric ' + (lastMetricRef.current ? lastMetricRef.current.v.toFixed(1) : '?') + '): the cross waits for the arms to be back at the start position (at most ' + CROSS_MAX_WAIT_MS + ' ms)');
     });
@@ -1915,7 +1920,8 @@ export default function FormCheckScreen() {
         <RepFeedback
           area={hud.orb}
           good={feedback.good} reason={feedback.reason} seq={feedback.seq}
-          onComplete={() => setFeedback(null)}
+          // (2026-12-16) only clear THIS result: when the next rep's result arrives just as the old badge ends, the old badge's end used to clear the new one before it showed
+          onComplete={() => { const mine = feedback.seq; setFeedback((f) => (f && f.seq === mine ? null : f)); }}
           goodColor={theme.orbGood} badColor={theme.orbBad}
           spin={isFloor ? floorSpin : undefined}
         />

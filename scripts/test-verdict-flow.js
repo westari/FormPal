@@ -25,7 +25,7 @@ const press = { topAngle: 84, repExitThreshold: 58 };
 check('shoulder press: the start zone begins at 58 + 60% of the way to 84 = 73.6', Math.abs(VT.startLevel(press) - 73.6) < 0.01);
 check('at the shallow bottom (62) the arms are NOT back at the start; near the top (80) they are', !VT.backAtStart(62, press) && VT.backAtStart(80, press) && !VT.backAtStart(null, press));
 check('an exercise whose metric runs the other way works too', VT.backAtStart(20, { topAngle: 10, repExitThreshold: 40 }) && !VT.backAtStart(35, { topAngle: 10, repExitThreshold: 40 }));
-check('a held cross is due when the arms are back, or after at most 1.1 s (it can never be lost or stuck)', VT.crossDue({ reason: 'short_bottom', at: 0, reached: 58 }, 300, 60, press).due === false && VT.crossDue({ reason: 'short_bottom', at: 0 }, 300, 80, press).due === true && VT.crossDue({ reason: 'short_bottom', at: 0 }, 1100, null, press).due === true);
+check('a held cross is due when the arms are back, or after at most 1.1 s (it can never be lost or stuck)', VT.crossDue({ reason: 'short_bottom', at: 0, reached: 58 }, 300, 60, press).due === false && VT.crossDue({ reason: 'short_bottom', at: 0 }, 300, 82, press).due === true && VT.crossDue({ reason: 'short_bottom', at: 0 }, 1100, null, press).due === true);
 
 console.log('--- the silent watch ---');
 const w = NS.createSilentWatch();

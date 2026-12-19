@@ -31,16 +31,39 @@ function strokesFrom(events, lines, from, to) {
     if (f.low2 !== null && f.low2 < cur.low) cur.low = f.low2;
     if (f.v < cur.low) { cur.low = f.v; cur.lowAt = f.t; }
     // FULL = clearly past the rep line: the engine itself throws away a rep that is less than `barely` past it (its phantom guard)
-    if (f.v >= sl) { cur.end = f.t; cur.kind = cur.low < enter - barely ? 'full' : 'half'; out.push(cur); cur = null; }
+    if (f.v >= sl) { cur.end = f.t; cur.endAfter = f.t; cur.kind = cur.low < enter - barely ? 'full' : 'half'; out.push(cur); cur = null; }
   }
-  // the engine's own half-rep events where the readings missed the stroke
+  // (2026-12-16) a stroke too small to be a half rep is a WOBBLE and gets no result: the engine's own size where it reported the stroke (it sees every frame), else the
+  // size worked out from the readings (the highest reading of the last 3 s in the start zone down to the stroke's low, in rep spans)
+  const span = Math.abs(lines.topAngle - (lines.rom ?? 55)), MIN = 0.55;
+  const eng = events.filter((e) => e.t >= from && e.t <= to).map((e) => { const m = /^\[ATTEMPT-MISSED\] (?!from )\S+ short_bottom reached=([-\d.]+) needed=[-\d.]+ size=([\d.]+)R/.exec(e.line); return m ? { t: e.t, size: +m[2] } : null; }).filter(Boolean);
+  for (const s of out) {
+    if (s.kind !== 'half') continue;
+    const near = eng.filter((x) => x.t >= s.start - 600 && x.t <= s.end + 500).sort((a, b) => Math.abs(a.t - s.end) - Math.abs(b.t - s.end))[0];
+    let size;
+    if (near) size = near.size;
+    else { const hi = Math.max(sl, ...fr.filter((f) => f.t < s.start && f.t >= s.start - 3000 && f.v >= sl).map((f) => f.v)); size = (hi - s.low) / span; }
+    s.sizeR = size; if (size < MIN) s.kind = 'tiny';
+  }
+  // WHEN THE REP FINISHES: the arms back near the rack = the first reading after the stroke's low at or above (the rack - 3, at most the finish level): what "the rep
+  // ended" means for a result's timing (the start zone alone is crossed on the way up, at the top of a small stroke)
+  const finLvl = VT.finishLevel(lines);
+  for (const s of out) {
+    if (s.end === undefined) continue;
+    const hi = Math.max(sl, ...fr.filter((f) => f.t < s.start && f.t >= s.start - 3000 && f.v >= sl).map((f) => f.v));
+    const lvl = Math.max(sl, Math.min(finLvl, hi - 3));
+    const f2 = fr.find((f) => f.t >= s.lowAt && f.v >= lvl);
+    s.fin = f2 ? Math.max(f2.t, s.end) : s.end;
+  }
+  // the engine's own half-rep events where the readings missed the stroke (a wobble the readings saw does not hide a real half rep next to it)
   for (const e of events) {
     if (e.t < from || e.t > to) continue;
-    const m = /^\[ATTEMPT-MISSED\] (?!from )\S+ short_bottom reached=([-\d.]+)/.exec(e.line);
-    if (!m || +m[1] >= sl) continue;
-    if (out.some((s) => e.t >= s.start - 500 && e.t <= s.end + 500)) continue;
-    out.push({ start: e.t - 400, low: +m[1], lowAt: e.t - 150, end: e.t + 200, kind: 'half', fromEngine: true });
+    const m = /^\[ATTEMPT-MISSED\] (?!from )\S+ short_bottom reached=([-\d.]+) needed=[-\d.]+ size=([\d.]+)R/.exec(e.line);
+    if (!m || +m[1] >= sl || +m[2] < MIN) continue;
+    if (out.some((x) => x.kind !== 'tiny' && e.t >= x.start - 500 && e.t <= x.end + 500)) continue;
+    out.push({ start: e.t - 400, low: +m[1], lowAt: e.t - 150, end: e.t + 200, kind: 'half', fromEngine: true, sizeR: +m[2] });
   }
+  for (let k = out.length - 1; k >= 0; k--) { const x = out[k]; if (x.kind === 'tiny' && out.some((y) => y !== x && y.fromEngine && y.start < x.end && y.end > x.start - 100)) out.splice(k, 1); }
   // arms dropped far below the press (walking away, picking something up): not a press
   return out.sort((a, b) => a.start - b.start).filter((s) => s.low > enter - 0.8 * (lines.topAngle - enter) - 10);
 }
