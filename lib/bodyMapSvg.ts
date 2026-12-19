@@ -91,6 +91,30 @@ function muscleFill(lo: string, ink: string): string {
   return `#${c.map(v => v.toString(16).padStart(2, '0')).join('')}`;
 }
 
+// (round 14) A rank colour is a polished-metal GRADIENT, not one flat colour (Bronze was flat brown, Silver flat grey): a bright edge, the tier's colour, a dark band
+// where the metal turns away, the colour again, and a soft highlight on the far edge. One gradient per tier, laid across each muscle's own box so every muscle
+// shows the whole sweep. The ids are the same in every svg of a page, and so are their stops.
+const mix = (a: string, b: string, t: number): string => {
+  const p = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const x = p(a), y = p(b);
+  return '#' + x.map((v, i) => Math.round(v * (1 - t) + y[i] * t).toString(16).padStart(2, '0')).join('');
+};
+export const tierGradientId = (tier: string) => `mg-${tier}`;
+export function tierGradientStops(tier: keyof typeof TIER_META): { at: number; color: string }[] {
+  const m = TIER_META[tier];
+  const base = mix(m.lo, m.ink, 0.16);
+  return [
+    { at: 0, color: mix(m.hi, m.lo, 0.20) },
+    { at: 0.24, color: m.lo },
+    { at: 0.5, color: mix(m.lo, m.ink, 0.58) },
+    { at: 0.74, color: base },
+    { at: 1, color: mix(m.hi, m.lo, 0.38) },
+  ];
+}
+function tierGradientDef(tier: keyof typeof TIER_META): string {
+  return `<linearGradient id="${tierGradientId(tier)}" x1="0" y1="0" x2="1" y2="1">${tierGradientStops(tier).map((st) => `<stop offset="${st.at}" stop-color="${st.color}"/>`).join('')}</linearGradient>`;
+}
+
 // Inner markup (silhouette + muscle paths) for one side, shared by the single
 // and the side-by-side renderers below.
 export interface MapOpts {
@@ -105,6 +129,7 @@ export function bodyMapParts(tiers: MuscleTiers, side: 'front' | 'back', outline
   const table = cleanTable(side);
   // fragment id -> fill colour, for muscles ranked on THIS side
   const fillById: Record<string, string> = {};
+  const usedTiers = new Set<keyof typeof TIER_META>();
   const muscleById: Record<string, string> = {};   // fragment id -> muscle name (only for the lit ones): the page lights them one by one
   for (const m of Object.keys(MUSCLE_MAP_REGIONS) as Muscle[]) {
     const region = MUSCLE_MAP_REGIONS[m]!;
@@ -112,9 +137,11 @@ export function bodyMapParts(tiers: MuscleTiers, side: 'front' | 'back', outline
     const info = tiers[m];
     if (!info) continue;
     const meta = TIER_META[info.tier];
-    for (const id of region.ids) { fillById[id] = muscleFill(meta.lo, meta.ink); muscleById[id] = m; }
+    usedTiers.add(info.tier);
+    for (const id of region.ids) { fillById[id] = `url(#${tierGradientId(info.tier)})`; muscleById[id] = m; }
   }
   const parts: string[] = [];
+  if (usedTiers.size) parts.push(`<defs>${[...usedTiers].map(tierGradientDef).join('')}</defs>`);
   const silhouette = table.silhouette;
   if (silhouette) {
     // outlined: a clear dark outline so the figure reads on the white card (the

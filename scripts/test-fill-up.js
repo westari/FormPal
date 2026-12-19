@@ -47,7 +47,7 @@ check('the Shoulders row is +18.7% to Silver (28 good reps of the 150-rep bar: t
 check('before today the squat muscles are lit and today\'s are not; after today both are lit and the rest stay grey', ['quads', 'glutes'].every((m) => P.lit.before.includes(m)) && !P.lit.before.includes('shoulders') && ['quads', 'shoulders', 'biceps'].every((m) => P.lit.after.includes(m)) && !P.lit.after.includes('chest'));
 {
   const svg = decodeURIComponent(P.bodyMap.replace('data:image/svg+xml;utf8,', ''));
-  check('the body: untrained muscles are the grey fill (#E3E4EA), trained ones a colour, every lit fragment is marked (data-m)', svg.includes('#E3E4EA') && /fill="#(?!E3E4EA|F1F2F6)[0-9a-fA-F]{6}" data-m="quads"/.test(svg));
+  check('the body: untrained muscles are the grey fill (#E3E4EA), trained ones a colour, every lit fragment is marked (data-m)', svg.includes('#E3E4EA') && /fill="(?:#(?!E3E4EA|F1F2F6)[0-9a-fA-F]{6}|url\(#mg-[a-z]+\))" data-m="quads"/.test(svg));
 }
 
 (async () => {
@@ -101,7 +101,7 @@ check('before today the squat muscles are lit and today\'s are not; after today 
     await page.waitForTimeout(150);
     const pre = await state(page);
     check('ARMED: every row waits empty ("+0.0% to Silver"), hidden', pre.rows.every((r, i) => r.txt === `+0.0% to ${P.hits[i].nextLabel}` && parseFloat(r.op) === 0), JSON.stringify(pre.rows));
-    const litOf = (src) => { const svg = decodeURIComponent(src.replace('data:image/svg+xml;utf8,', '')); const out = new Set(); for (const m of svg.matchAll(/<path [^>]*fill="(#[0-9a-fA-F]{6})"[^>]*data-m="([A-Za-z]+)"/g)) if (m[1] !== '#E3E4EA') out.add(m[2]); return out; };
+    const litOf = (src) => { const svg = decodeURIComponent(src.replace('data:image/svg+xml;utf8,', '')); const out = new Set(); for (const m of svg.matchAll(/<path [^>]*fill="(#[0-9a-fA-F]{6}|url\(#mg-[a-z]+\))"[^>]*data-m="([A-Za-z]+)"/g)) if (m[1] !== '#E3E4EA') out.add(m[2]); return out; };
     const litPre = litOf(pre.imgSrc);
     check('ARMED: only the muscles trained BEFORE today are lit (the squat ones)', P.lit.before.every((m) => litPre.has(m)) && !litPre.has('shoulders') && !litPre.has('biceps'), [...litPre].join());
     const t0 = Date.now();

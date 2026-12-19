@@ -51,31 +51,33 @@ async function dcPage(browser, file, { before = [], after = [], vh = 844, html }
     const pens = [...document.querySelectorAll('#dc-root [data-pr-label]')].map((l) => { const p = l.parentElement.firstElementChild.querySelectorAll('svg'); const pen = p[p.length - 1]; return [l.textContent.trim(), getComputedStyle(pen).visibility, pen.getAttribute('data-f')]; });
     return { labels, height: texts.includes('HEIGHT'), age: texts.includes('AGE'), weight: texts.includes('WEIGHT'), sessionFull: s ? Math.round(s.getBoundingClientRect().width) : 0, tileW: Math.round(document.querySelector('[data-pr-label]').parentElement.getBoundingClientRect().width), pens };
   });
-  const full = { mainGoal: 'Tone up · Recomp', experience: 'Some experience', trainingLocation: 'Gym', daysPerWeek: '4 days', duration: '45 min', weight: 180 };
+  const full = { mainGoal: 'Lose fat & build muscle', experience: 'Some experience', trainingLocation: 'Gym', daysPerWeek: '4 days', duration: '45 min', weight: 180 };
   let p = await dcPage(browser, 'planisreadynow.html', { html: planHtml(full), after: [E.planReadyInject(full)] });
   let r = await info(p);
   console.log('      your info:', JSON.stringify(r.labels));
-  check('Plan ready "Your info" shows GOAL, EXPERIENCE, TRAINS AT, DAYS / WEEK and SESSION with his answers (Recomp, Some experience, Gym, 4 days, 45 min)', JSON.stringify(r.labels) === JSON.stringify([['GOAL', 'Recomp'], ['TRAINS AT', 'Gym'], ['DAYS / WEEK', '4 days'], ['EXPERIENCE', 'Some experience'], ['SESSION', '45 min']]), JSON.stringify(r.labels));
+  check('Plan ready "Your info" has FOUR tiles: GOAL, TRAINS AT, DAYS / WEEK, EXPERIENCE, with his answers (no SESSION tile)', JSON.stringify(r.labels) === JSON.stringify([['GOAL', 'Lose fat & build muscle'], ['TRAINS AT', 'Gym'], ['DAYS / WEEK', '4 days'], ['EXPERIENCE', 'Some experience']]) && !r.session, JSON.stringify(r.labels));
   check('no HEIGHT, no AGE, no WEIGHT tile any more (onboarding never asks height or age)', !r.height && !r.age && !r.weight);
-  check('SESSION is a full-width tile under the four', r.sessionFull > r.tileW * 1.8, JSON.stringify([r.sessionFull, r.tileW]));
-  check('the goal and experience pencils open the app\'s picker; the other three have no pencil', JSON.stringify(r.pens) === JSON.stringify([['GOAL', 'visible', 'mainGoal'], ['TRAINS AT', 'hidden', null], ['DAYS / WEEK', 'hidden', null], ['EXPERIENCE', 'visible', 'experience'], ['SESSION', 'hidden', null]]), JSON.stringify(r.pens));
+  check('no tile is left over: exactly 4 tiles in the grid', r.labels.length === 4);
+  check('EVERY tile has a visible pencil that opens the picker for that answer (goal, where he trains, days a week, experience)', JSON.stringify(r.pens) === JSON.stringify([['GOAL', 'visible', 'mainGoal'], ['TRAINS AT', 'visible', 'trainingLocation'], ['DAYS / WEEK', 'visible', 'daysPerWeek'], ['EXPERIENCE', 'visible', 'experience']]), JSON.stringify(r.pens));
   const tap = await p.evaluate(() => { window.__posts.length = 0; const pen = document.querySelector('[data-f="mainGoal"]'); pen.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); return window.__posts.slice(); });
   check('tapping the goal pencil asks the app for the goal picker (editinfo:mainGoal)', tap.includes('editinfo:mainGoal'), JSON.stringify(tap));
+  const taps = await p.evaluate(() => ['trainingLocation', 'daysPerWeek', 'experience'].map((f) => { window.__posts.length = 0; document.querySelector('[data-f="' + f + '"]').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); return window.__posts.filter((m) => /^editinfo/.test(m))[0]; }));
+  check('the other three pencils ask for their own pickers too (trainingLocation, daysPerWeek, experience)', JSON.stringify(taps) === JSON.stringify(['editinfo:trainingLocation', 'editinfo:daysPerWeek', 'editinfo:experience']), JSON.stringify(taps));
   // an edit updates the tile (the app re-sends the values)
   const { planInfoValues } = runTs(X.slice('function planInfoValues', 'function planInfoTilesJs'), ['planInfoValues']);
   await p.evaluate(`window.__prInfo(${JSON.stringify(planInfoValues({ ...full, mainGoal: 'Lose fat · Lose weight' }))})`);
   r = await info(p);
   check('after he changes his goal, the tile shows it at once (window.__prInfo)', r.labels[0][1] === 'Lose fat', JSON.stringify(r.labels[0]));
-  await p.evaluate(() => document.querySelector('[data-pr-session]').scrollIntoView({ block: 'center' })); await p.waitForTimeout(200);
+  await p.evaluate(() => document.querySelector('[data-pr-field="info-goal"]').scrollIntoView({ block: 'center' })); await p.waitForTimeout(200);
   await p.screenshot({ path: path.join(ROOT, '.scratch', 'r13-plan-info.png') });
   await p.close();
   p = await dcPage(browser, 'planisreadynow.html', { html: planHtml({}), after: [E.planReadyInject({})] });
   r = await info(p);
-  check('nothing answered: every tile shows "–"', r.labels.length === 5 && r.labels.every((l) => l[1] === '–'), JSON.stringify(r.labels));
+  check('nothing answered: every tile shows "–"', r.labels.length === 4 && r.labels.every((l) => l[1] === '–'), JSON.stringify(r.labels));
   await p.close();
 
   // ── Wording ──
-  check('main goal: "Recomp" ("Tone up · Recomp"), no "Lose fat & build muscle" left', /label: 'Tone up · Recomp'/.test(SRC) && !/Lose fat & build muscle/.test(SRC));
+  check('main goal answers: up arrow = Gain weight, down arrow = Lose weight, recomp icon = "Lose fat & build muscle" (no "Tone up" label left)', /label: 'Build muscle · Gain weight',[^\n]*ICON\.goalUp/.test(SRC) && /label: 'Lose fat · Lose weight',[^\n]*ICON\.goalDown/.test(SRC) && /label: 'Lose fat & build muscle', sfSymbol: 'arrow\.triangle\.2\.circlepath', customIcon: ICON\.goalRecomp/.test(SRC) && !/label: 'Tone up/.test(SRC));
   check('session length grey line: "How long do you want each workout to be? We\'ll build your plan around it."', SRC.includes(`subtitle: "How long do you want each workout to be? We'll build your plan around it."`));
   {
     const thankJs = runTs(X.slice('function thankYouInject', '// The 4 pre-paywall pages'), ['thankYouInject']).thankYouInject();
@@ -94,28 +96,44 @@ async function dcPage(browser, file, { before = [], after = [], vh = 844, html }
     await p.close();
   }
 
-  // ── Meet Cue: fits, Continue on screen, no scrolling ──
+  // ── Meet Cue (2026-12-16): normal-size title, text and Continue; the PHONE gives up the height; the demo plays once it is shown ──
   {
-    // the app's web view sits under the status bar: 844 - 47 = 797 tall on a 390 x 844 phone (smaller phones: 667 - 20)
-    for (const vh of [797, 647]) {
-      // exactly what the app sets for Meet Cue before the page loads
-      const fitJs = (/const MEET_CUE_FIT_JS = '([^']+)'/.exec(SRC) || [])[1];
-      const wired = /htmlKey === 'meetCue' \? MEET_CUE_FIT_JS/.test(SRC);
+    const fitJs = (/const MEET_CUE_FIT_JS = '([^']+)'/.exec(SRC) || [])[1];
+    const wired = /htmlKey === 'meetCue' \? MEET_CUE_FIT_JS/.test(SRC);
+    const P2 = runTs(X.slice('const ONB_PAUSE_JS', 'const ONB_SCROLL_REPORT_JS'), ['ONB_PAUSE_JS', 'onbEarlyPauseJs']);
+    const measureCue = (page) => page.evaluate(() => {
+      const leaves = [...document.querySelectorAll('#dc-root div,#dc-root span')].filter((d) => !d.children.length);
+      const t = leaves.find((d) => d.textContent.trim() === 'Meet') || leaves.find((d) => /^Meet/.test(d.textContent.trim()));
+      const c = leaves.find((d) => d.textContent.trim() === 'Continue'); const btn = c.closest('div[style*="border-radius"]');
+      const ph = [...document.querySelectorAll('#dc-root div')].find((d) => /border-radius: 44px 44px 0/.test(d.getAttribute('style') || ''));
+      const rb = btn.getBoundingClientRect(), rp = ph.getBoundingClientRect();
+      return { title: parseFloat(getComputedStyle(t).fontSize) * (parseFloat((/scale\(([^)]+)\)/.exec(document.getElementById('dc-root').style.transform) || [0, 1])[1])), btnH: Math.round(rb.height), btnW: Math.round(rb.width), cBottom: Math.round(rb.bottom), phoneW: Math.round(rp.width), phoneH: Math.round(rp.height), vh: innerHeight, scroll: document.documentElement.scrollHeight - innerHeight, scale: document.getElementById('dc-root').style.transform };
+    });
+    for (const vh of [793, 647]) {
       p = await dcPage(browser, 'meetcue.html', { vh, before: wired && fitJs ? [fitJs] : [] });
-      await p.waitForTimeout(2500);
-      const m = await p.evaluate(() => {
-        const leaves = [...document.querySelectorAll('#dc-root div')].filter((d) => !d.children.length);
-        const c = leaves.find((d) => d.textContent.trim() === 'Continue');
-        const r = c ? c.closest('div[style*="border-radius"]').getBoundingClientRect() : null;
-        const ph = leaves.length && [...document.querySelectorAll('#dc-root div')].find((d) => /border-radius: 44px 44px 0/.test(d.getAttribute('style') || ''));
-        return { cBottom: r ? Math.round(r.bottom) : null, vh: innerHeight, scroll: document.documentElement.scrollHeight - innerHeight, scale: (document.getElementById('dc-root').style.transform || ''), phoneW: ph ? Math.round(ph.getBoundingClientRect().width) : 0 };
-      });
+      const m = await measureCue(p);
       console.log('      meet cue', vh, JSON.stringify(m));
-      check(`Meet Cue (screen ${vh} tall): zoomed out (88% at most, the phone picture smaller: under 280px wide, was 298), Continue fully on screen with room below it, nothing to scroll`, wired && m.cBottom != null && m.cBottom <= m.vh - 20 && m.scroll <= 30 && /scale\(0\.[0-8]/.test(m.scale) && m.phoneW < 280, JSON.stringify(m));
-      if (vh === 797) await p.screenshot({ path: path.join(ROOT, '.scratch', 'r13-meetcue.png') });
+      check(`Meet Cue (screen ${vh} tall): NOT zoomed out (scale 1: title 30px+, Continue 56px tall and nearly full width), Continue on screen with nothing to scroll, the phone is what got smaller`, wired && /scale\(1\)/.test(m.scale) && m.title >= 28 && m.btnH >= 54 && m.btnW >= 330 && m.cBottom <= m.vh && m.scroll <= 30 && m.phoneH > 250, JSON.stringify(m));
+      if (vh === 793) await p.screenshot({ path: path.join(ROOT, '.scratch', 'r13-meetcue.png') });
       await p.close();
     }
+    // the demo (typing "My knee hurts...", Cue's reply, the plan card) plays when the page is SHOWN, not while it is loaded hidden
+    p = await dcPage(browser, 'meetcue.html', { vh: 793, before: [P2.onbEarlyPauseJs(true), fitJs], after: [P2.ONB_PAUSE_JS] });
+    const typed = () => p.evaluate(() => { const leaves = [...document.querySelectorAll('#dc-root div,#dc-root span')].filter((d) => !d.children.length).map((d) => d.textContent.trim()); return { ask: leaves.includes('Ask Cue anything'), typing: leaves.some((t) => /^My knee/.test(t) && t.length < 30 && t !== 'My knee hurts. Adjust my plan?'), me: leaves.includes('My knee hurts. Adjust my plan?'), reply: leaves.some((t) => /^Sorry about your knee/.test(t)), plan: leaves.some((t) => /Upper body|Preview workout/.test(t)) }; });
+    await p.waitForTimeout(6000);   // far longer than the whole demo takes (about 9 s from its start)
+    const hidden = await typed();
+    await p.evaluate('window.__onbPause(false)');
+    await p.waitForTimeout(1800);
+    const early = await typed();
+    await p.waitForTimeout(8500);
+    const done = await typed();
+    check('Meet Cue loaded ahead (hidden) has NOT played: still at "Ask Cue anything", nothing sent, no reply', hidden.ask && !hidden.me && !hidden.reply && !hidden.plan, JSON.stringify(hidden));
+    check('...and the moment it is shown the demo starts: the message is being typed', early.typing || early.me, JSON.stringify(early));
+    check('...and plays through: message sent, Cue replies, the workout card appears', done.me && done.reply && done.plan, JSON.stringify(done));
+    await p.screenshot({ path: path.join(ROOT, '.scratch', 'r13-meetcue-played.png') });
+    await p.close();
   }
+
   // ── Speed, page side: a page loaded AHEAD (hidden) is frozen until shown; "rendered" means fully drawn ──
   {
     const P = runTs(X.slice('const ONB_PAUSE_JS', 'const ONB_SCROLL_REPORT_JS'), ['ONB_PAUSE_JS', 'onbEarlyPauseJs']);

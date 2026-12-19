@@ -363,7 +363,8 @@ export const MUSCLE_RANKS_DOM_JS = String.raw`
     if (bodyCache[key]) return bodyCache[key];
     try {
       var svg = decodeURIComponent(d.bodyMap.slice(d.bodyMap.indexOf(',') + 1));
-      svg = svg.replace(/<path [^>]*data-m="([A-Za-z]+)"[^>]*\/>/g, function (tag, m) { return litMap[m] ? tag : tag.replace(/fill="#[0-9a-fA-F]{6}"/, 'fill="#E3E4EA"'); });
+      // (round 14) a ranked muscle is filled with its tier's metal gradient (url(#mg-<tier>)), not a plain hex: both are greyed here
+      svg = svg.replace(/<path [^>]*data-m="([A-Za-z]+)"[^>]*\/>/g, function (tag, m) { return litMap[m] ? tag : tag.replace(/fill="(?:#[0-9a-fA-F]{6}|url\(#mg-[a-z]+\))"/, 'fill="#E3E4EA"'); });
       bodyCache[key] = 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
       return bodyCache[key];
     } catch (e) { return null; }

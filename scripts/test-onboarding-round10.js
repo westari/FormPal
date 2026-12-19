@@ -49,7 +49,7 @@ const esc = (s) => JSON.stringify(s).slice(1, -1);
   let p = await load({});
   let r = await rowTexts(p);
   // (Ari 2026-11-28) "Your info" is GOAL, TRAINS AT, DAYS / WEEK, EXPERIENCE and SESSION now (no weight, height or age: see test-onboarding-r13.js)
-  check('nothing answered: every "Your info" tile shows "–" (not blank)', ['info-goal', 'info-where', 'info-days', 'info-experience', 'info-session'].every((k) => r.fields[k] === '–'), JSON.stringify(r.fields));
+  check('nothing answered: all four "Your info" tiles show "–" (not blank)', ['info-goal', 'info-where', 'info-days', 'info-experience'].every((k) => r.fields[k] === '–'), JSON.stringify(r.fields));
   const title = await p.evaluate(() => { const h = Array.from(document.querySelectorAll('#dc-root span')).find((e) => /Your goal is to/.test(e.textContent || '')); return h ? h.textContent.replace(/\s+/g, ' ').trim() : ''; });
   check('nothing answered: the title says "Your goal is to gain – lbs" (no made-up "0 lbs by Dec 4")', title === 'Your goal is to gain – lbs', title);
   check('nothing answered: none of the design\'s sample values is left on the page (184 lb, 195 lb, 5\'11", 27, Beginner)', r.samples.length === 0, JSON.stringify(r.samples));
@@ -73,7 +73,7 @@ const esc = (s) => JSON.stringify(s).slice(1, -1);
   await p.close();
   p = await load({ weight: 200, mainGoal: 'Build muscle' });
   r = await rowTexts(p);
-  check('only some answered: the answered ones show, the skipped ones show "–" (goal given; where, days, experience, session skipped)', r.fields['info-goal'] === 'Build muscle' && ['info-where', 'info-days', 'info-experience', 'info-session'].every((k) => r.fields[k] === '–') && r.fields.goal === '–', JSON.stringify(r.fields));
+  check('only some answered: the answered ones show, the skipped ones show "–" (goal given; where, days, experience skipped)', r.fields['info-goal'] === 'Build muscle' && ['info-where', 'info-days', 'info-experience'].every((k) => r.fields[k] === '–') && r.fields.goal === '–', JSON.stringify(r.fields));
   const title2 = await p.evaluate(() => { const h = Array.from(document.querySelectorAll('#dc-root span')).find((e) => /Your goal is to/.test(e.textContent || '')); return h ? h.textContent.replace(/\s+/g, ' ').trim() : ''; });
   check('no goal weight: the title is "Your goal is to gain – lbs"', title2 === 'Your goal is to gain – lbs', title2);
   await p.close();

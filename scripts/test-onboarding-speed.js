@@ -3,7 +3,7 @@
  * scripts/test-onboarding-speed.js  (Ari 2026-11-28: "almost every non-question page shows a black or white screen for 1-10 seconds before it appears")
  *
  * Runs the REAL onboarding screen (app/onboarding.tsx) through the whole flow, Welcome -> every question -> the rank run -> building your plan -> plan ready ->
- * the paywall, in the React Native simulator (scripts/lib/rn-sim.js), BEFORE (the last commit's onboarding.tsx, run from git) and AFTER (the file on disk).
+ * the paywall, in the React Native simulator (scripts/lib/rn-sim.js), BEFORE (onboarding.tsx as it was before the deck, commit c57ed59~1, run from git) and AFTER (the file on disk).
  * Every tap is a real press of the real button (or, on a design page, the page's own "advance" message). After each tap the screen is sampled every 8 ms:
  *   - "on screen": how long from the tap until the next screen is FULLY there (its question text, or its design page loaded AND drawn and visible)
  *   - "blank": the longest stretch with NOTHING on screen (no text, no drawn page): the black/white screens
@@ -33,7 +33,7 @@ S.SIM.loadMsFor = (pg) => (PAGE_MS[keyOfPage(pg)] || 350) + WEBVIEW_CREATE_MS;
 
 function loadOnboarding(variant) {
   const file = path.join(ROOT, 'app', variant === 'before' ? 'onboarding.before-sim.tsx' : 'onboarding.tsx');
-  const src = variant === 'before' ? execSync('git show HEAD:app/onboarding.tsx', { cwd: ROOT, maxBuffer: 64 * 1024 * 1024 }).toString() : fs.readFileSync(path.join(ROOT, 'app', 'onboarding.tsx'), 'utf8');
+  const src = variant === 'before' ? execSync('git show c57ed59~1:app/onboarding.tsx', { cwd: ROOT, maxBuffer: 64 * 1024 * 1024 }).toString() : fs.readFileSync(path.join(ROOT, 'app', 'onboarding.tsx'), 'utf8');
   const js = ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, jsx: ts.JsxEmit.React, esModuleInterop: true }, fileName: file }).outputText;
   const m = new Module(file, module); m.filename = file; m.paths = Module._nodeModulePaths(path.dirname(file));
   m._compile(js, file);   // compiled in memory: no file is written (the "before" file never exists on disk)

@@ -19,10 +19,10 @@ import * as Haptics from '../../lib/haptics';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { SymbolView } from 'expo-symbols';
 import OnbBackButton from './OnbBackButton';
-import { LinearGradient } from 'expo-linear-gradient';
 
 // Round 12 (Ari): no drawn background. A plain, clean dark gradient: a soft charcoal at the top easing into near-black at the bottom.
-const BG_TOP = '#26262c', BG_BOTTOM = '#0b0b0e';
+// (Ari 2026-12-16) a plain WHITE screen (it was dark): the real logo and the same buttons, light-theme colours
+const BG = '#ffffff';
 import FormPalLogo from './FormPalLogo';
 import { PJS } from '../../constants/theme';
 import { supabase } from '../../constants/supabase';
@@ -138,15 +138,14 @@ export default function SaveProgressScreen({
   };
 
   return (
-    // root carries the opaque dark background and is NEVER animated (opacity on the same view as the background would fade it out and expose the
+    // root carries the opaque white background and is NEVER animated (opacity on the same view as the background would fade it out and expose the
     // navigator's own dark colour behind it as a flash).
     <View style={[s.root, { paddingTop: topInset }]}>
-      <LinearGradient colors={[BG_TOP, '#151518', BG_BOTTOM]} locations={[0, 0.55, 1]} style={StyleSheet.absoluteFill} pointerEvents="none" />
       <Animated.View style={{ flex: 1, opacity: fade }}>
         <View style={s.headerRow}>
           {/* (Ari 2026-11-25) No back button and no progress bar from "building your plan" onward. The ONE exception is the
               e-mail form, which needs a way back to the sign-in choices. */}
-          {emailMode ? <OnbBackButton scheme="dark" onPress={() => { Haptics.selectionAsync(); setEmailMode(false); }} /> : null}
+          {emailMode ? <OnbBackButton scheme="light" onPress={() => { Haptics.selectionAsync(); setEmailMode(false); }} /> : null}
           <View style={{ flex: 1 }} />
           {/* TEMPORARY dev skip: goes past sign-in without an account. Remove before release. */}
           <Pressable onPress={() => { Haptics.selectionAsync(); onAdvance(); }} hitSlop={12} style={s.skipBtn}>
@@ -169,9 +168,9 @@ export default function SaveProgressScreen({
           <View style={[s.body, { paddingBottom: Math.max(insets.bottom, 16) + 8 }]}>
             <View>
               <Pressable style={s.white} onPress={handleApple} disabled={loading} testID="save-apple">
-                {loading ? <ActivityIndicator color="#111114" /> : (
+                {loading ? <ActivityIndicator color="#ffffff" /> : (
                   <>
-                    <SymbolView name="apple.logo" size={26} tintColor="#111114" type="monochrome" style={{ width: 26, height: 26, marginRight: 10, marginTop: -2 }} />
+                    <SymbolView name="apple.logo" size={26} tintColor="#ffffff" type="monochrome" style={{ width: 26, height: 26, marginRight: 10, marginTop: -2 }} />
                     <Text style={s.whiteTxt}>Continue with Apple</Text>
                   </>
                 )}
@@ -198,28 +197,28 @@ export default function SaveProgressScreen({
             <TextInput
               style={s.input}
               placeholder="Email"
-              placeholderTextColor="#7d7d86"
+              placeholderTextColor="#9a9aa2"
               value={email}
               onChangeText={setEmail}
               keyboardType="email-address"
               autoCapitalize="none"
               autoCorrect={false}
-              keyboardAppearance="dark"
+              keyboardAppearance="light"
             />
             <TextInput
               style={s.input}
               placeholder="Password"
-              placeholderTextColor="#7d7d86"
+              placeholderTextColor="#9a9aa2"
               value={password}
               onChangeText={setPassword}
               secureTextEntry
-              keyboardAppearance="dark"
+              keyboardAppearance="light"
             />
 
             {error ? <Text style={s.error}>{error}</Text> : null}
 
             <Pressable style={s.white} onPress={handleEmailSubmit} disabled={loading}>
-              {loading ? <ActivityIndicator color="#111114" /> : (
+              {loading ? <ActivityIndicator color="#ffffff" /> : (
                 <Text style={s.whiteTxt}>{authMode === 'signup' ? 'Create account' : 'Sign in'}</Text>
               )}
             </Pressable>
@@ -227,7 +226,7 @@ export default function SaveProgressScreen({
             <Pressable onPress={() => { setAuthMode(authMode === 'signup' ? 'signin' : 'signup'); setError(''); }} style={{ marginTop: 16, alignItems: 'center' }}>
               <Text style={s.switchTxt}>
                 {authMode === 'signup' ? 'Already have an account? ' : "Don't have an account? "}
-                <Text style={{ color: '#ffffff', fontFamily: PJS.bold }}>{authMode === 'signup' ? 'Sign in' : 'Sign up'}</Text>
+                <Text style={{ color: '#111114', fontFamily: PJS.bold }}>{authMode === 'signup' ? 'Sign in' : 'Sign up'}</Text>
               </Text>
             </Pressable>
           </View>
@@ -238,39 +237,39 @@ export default function SaveProgressScreen({
 }
 
 const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: BG_BOTTOM },
+  root: { flex: 1, backgroundColor: BG },
 
   headerRow: { paddingTop: 8, paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center' },
-  skipBtn: { paddingHorizontal: 14, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.14)' },
-  skipTxt: { fontFamily: PJS.bold, fontSize: 14, color: '#ffffff' },
-  progTrack: { height: 4, backgroundColor: 'rgba(255,255,255,0.16)', borderRadius: 2, overflow: 'hidden' },
-  progFill:  { height: 4, backgroundColor: '#ffffff', borderRadius: 2 },
+  skipBtn: { paddingHorizontal: 14, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: '#f1f1f4' },
+  skipTxt: { fontFamily: PJS.bold, fontSize: 14, color: '#111114' },
+  progTrack: { height: 4, backgroundColor: 'rgba(17,24,39,0.08)', borderRadius: 2, overflow: 'hidden' },
+  progFill:  { height: 4, backgroundColor: '#111114', borderRadius: 2 },
 
   // the real FormPal logo, a little above the buttons, over the dark floor of the gym
   logoWrap: { position: 'absolute', left: 0, right: 0, top: '47%', alignItems: 'center' },
   logoRow: { flexDirection: 'row', alignItems: 'center' },
-  wordmark: { fontFamily: PJS.extrabold, fontSize: 44, color: '#ffffff', letterSpacing: -1.2, marginLeft: 10 },
-  title: { fontFamily: PJS.extrabold, fontSize: 32, lineHeight: 38, color: '#ffffff', letterSpacing: -0.8, paddingHorizontal: 20, marginTop: 18 },
+  wordmark: { fontFamily: PJS.extrabold, fontSize: 44, color: '#111114', letterSpacing: -1.2, marginLeft: 10 },
+  title: { fontFamily: PJS.extrabold, fontSize: 32, lineHeight: 38, color: '#111114', letterSpacing: -0.8, paddingHorizontal: 20, marginTop: 18 },
 
   // everything below the logo is pushed to the bottom
   body: { flex: 1, justifyContent: 'flex-end', paddingHorizontal: 20 },
 
-  white: { width: '100%', height: 60, borderRadius: 999, backgroundColor: '#ffffff', flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
-  whiteTxt: { fontFamily: PJS.bold, fontSize: 16, color: '#111114', letterSpacing: -0.2 },
-  grey: { width: '100%', height: 60, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.14)', flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
-  greyTxt: { fontFamily: PJS.bold, fontSize: 16, color: '#ffffff', letterSpacing: -0.2 },
+  white: { width: '100%', height: 60, borderRadius: 999, backgroundColor: '#111114', flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
+  whiteTxt: { fontFamily: PJS.bold, fontSize: 16, color: '#ffffff', letterSpacing: -0.2 },
+  grey: { width: '100%', height: 60, borderRadius: 999, backgroundColor: '#f1f1f4', flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
+  greyTxt: { fontFamily: PJS.bold, fontSize: 16, color: '#111114', letterSpacing: -0.2 },
   // the small dark tag on the corner of the button you used last
   lastTag: { position: 'absolute', right: 18, top: -9, height: 20, paddingHorizontal: 9, borderRadius: 10, backgroundColor: '#1b1b1f', alignItems: 'center', justifyContent: 'center' },
   lastTxt: { fontFamily: PJS.semibold, fontSize: 11, color: '#ffffff' },
 
   footer: { flexDirection: 'row', justifyContent: 'center', gap: 26, marginTop: 26 },
-  footTxt: { fontFamily: PJS.medium, fontSize: 13.5, color: 'rgba(255,255,255,0.5)' },
+  footTxt: { fontFamily: PJS.medium, fontSize: 13.5, color: '#8a8a94' },
 
   input: {
-    width: '100%', height: 56, borderRadius: 18, borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)', backgroundColor: 'rgba(255,255,255,0.08)',
-    paddingHorizontal: 18, fontFamily: PJS.medium, fontSize: 16, color: '#ffffff', marginBottom: 12,
+    width: '100%', height: 56, borderRadius: 18, borderWidth: 1, borderColor: 'rgba(17,24,39,0.12)', backgroundColor: '#f7f7f9',
+    paddingHorizontal: 18, fontFamily: PJS.medium, fontSize: 16, color: '#111114', marginBottom: 12,
   },
 
-  error: { fontFamily: PJS.medium, fontSize: 13, color: '#ff7b84', marginTop: 14, marginBottom: 2, textAlign: 'center' },
-  switchTxt: { fontFamily: PJS.medium, fontSize: 13.5, color: 'rgba(255,255,255,0.6)' },
+  error: { fontFamily: PJS.medium, fontSize: 13, color: '#e5303c', marginTop: 14, marginBottom: 2, textAlign: 'center' },
+  switchTxt: { fontFamily: PJS.medium, fontSize: 13.5, color: '#6e6e77' },
 });

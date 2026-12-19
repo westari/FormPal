@@ -176,4 +176,4 @@ function press(root, label) {
 }
 // what each WebView on screen holds RIGHT NOW (a page swapped in place shows the new page only once it has loaded; until then it is that new page, not drawn)
 const shownWebViews = (root) => find(root, (n) => n.type === 'WebView' && visible(n)).map((n) => n.props.__box.rec).filter(Boolean);
-module.exports = { SIM, install, makeRenderer, all, visible, textOf, find, pressables, press, shownWebViews, flat, num };
+module.exports = { MOCKS, deepStub, SIM, install, makeRenderer, all, visible, textOf, find, pressables, press, shownWebViews, flat, num };

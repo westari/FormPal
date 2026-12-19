@@ -40,7 +40,7 @@ check('the REAL FormPal logo file is in the project (white viewfinder corners + 
 const fl = read('components/onboarding/FormPalLogo.tsx');
 check('the logo component shows that file and nothing drawn: no wordmark text, no drawn disc', /require\('\.\.\/\.\.\/assets\/images\/formpal-logo\.png'\)/.test(fl) && !/<Svg|<Circle|<Text/.test(fl));
 const sp = read('components/onboarding/SaveProgressScreen.tsx');
-check('the Save your progress screen: plain gradient background (round 12), the real logo, Apple logo 26 (was 18), no back button except on the e-mail form', /LinearGradient/.test(sp) && !/SpaceBackground|GymBackground/.test(sp) && /<FormPalLogo size=\{132\}/.test(sp) && /name="apple\.logo" size=\{26\}/.test(sp) && /\{emailMode \? <OnbBackButton/.test(sp) && (sp.match(/<OnbBackButton/g) || []).length === 1);
+check('the Save your progress screen: plain white background (2026-12-16), the real logo, Apple logo 26 (was 18), no back button except on the e-mail form', !/LinearGradient/.test(sp) && /backgroundColor: BG/.test(sp) && !/SpaceBackground|GymBackground/.test(sp) && /<FormPalLogo size=\{132\}/.test(sp) && /name="apple\.logo" size=\{26\}/.test(sp) && /\{emailMode \? <OnbBackButton/.test(sp) && (sp.match(/<OnbBackButton/g) || []).length === 1);
 // ── 4 ──
 const I = require('../lib/doneInfo.ts');
 check('the done screen titles: "Form check complete!" and "Weight logged!" carry the exclamation mark', I.DONE_TITLES.formCheck === 'Form check complete!' && I.DONE_TITLES.weight === 'Weight logged!');

@@ -121,6 +121,8 @@ const ICON = {
   // followPlan / formConfidence
   yes: require('../assets/icons/yes.webp'), no: require('../assets/icons/no.webp'),
   onAndOff: require('../assets/icons/onandoff.webp'),
+  // (Ari 2026-12-16) the main-goal icons: gain = up arrow, lose = down arrow, lose fat & build muscle = recomp (96 x 96 copies of his uparrow / downarrow / recomp.webp)
+  goalUp: require('../assets/icons/uparrow-96.png'), goalDown: require('../assets/icons/downarrow-96.png'), goalRecomp: require('../assets/icons/recomp-96.png'),
   // trainingLocation bubbles — transparent-bg variants for the gradient art
   // (Ari 2026-11-28: these came in 5 s late) the originals are 1024 x 1024 lossless webp (114-171 KB) shown at 28 px: decoding three of them is what was slow.
   // 96 x 96 copies (8-10 KB, 3x the 28 px they are drawn at), made from the originals.
@@ -156,6 +158,10 @@ const haptic = (style: Haptics.ImpactFeedbackStyle = Haptics.ImpactFeedbackStyle
   if (Platform.OS !== 'web') void Haptics.impactAsync(style);
 };
 
+// (Ari 2026-12-16) the recomp answer is "Lose fat & build muscle" (it was "Tone up · Recomp"): it starts with "Lose fat" like the plain lose-weight goal, so every
+// check for "lose weight" must leave it out. The old label is still understood.
+const isRecompGoal = (g: any): boolean => typeof g === 'string' && (g.startsWith('Lose fat & build') || g.startsWith('Tone up'));
+const isLoseGoal = (g: any): boolean => typeof g === 'string' && g.startsWith('Lose fat') && !isRecompGoal(g);
 const AGE_OPTIONS = Array.from({ length: 73 }, (_, i) => String(i + 13));
 const HEIGHT_OPTIONS: string[] = [];
 for (let ft = 4; ft <= 6; ft++) {
@@ -632,7 +638,9 @@ function planReadyHeaderText(goal: ReturnType<typeof computeGoalPlan>, noNumber 
   // unplanned 3rd line instead of cleanly owning line 2. Moved the break
   // to right before "starting today." so it's isolated as its own line
   // regardless of how the rest wraps above it.
-  if (goal.kind === 'recomp') return `<span style="font-size: 30px; line-height: 1.3; font-weight: 800;">Your goal is to <span style="color: #2E7DFF;">lose fat</span> and <span style="color: #2E7DFF;">gain muscle</span>,<br/>starting today.</span>`;
+  // (Ari 2026-12-16) "Your goal is to lose fat and build muscle", set cleanly: a small lead-in, the goal itself big and blue on two balanced lines, and
+  // "starting today." as a quiet line under it (it used to wrap into three uneven black lines with the blue split across them)
+  if (goal.kind === 'recomp') return `<span style="display:block;text-align:center;"><span style="display:block;font-size:22px;line-height:1.25;font-weight:700;letter-spacing:-0.4px;color:#111114;">Your goal is to</span><span style="display:block;font-size:38px;line-height:1.12;font-weight:800;letter-spacing:-1.2px;color:#2E7DFF;padding-top:4px;">lose fat and<br/>build muscle</span><span style="display:block;font-size:17px;line-height:1.3;font-weight:600;letter-spacing:-0.2px;color:#8a8a94;padding-top:10px;">starting today.</span></span>`;
   return `<span style="font-size: 38px;">Your goal is to gain <span style="color: #2E7DFF;">${goal.deltaLbs} lbs</span> by ${goal.goalDateLabel}</span>`;
 }
 
@@ -995,16 +1003,17 @@ function planReadyInject(a: Record<string, any>): string {
 `;
 }
 
-// (Ari 2026-11-28) "Your info" on the plan page shows what he ACTUALLY answered: goal, experience, where he trains, days per week and session length
-// (onboarding never asks height or age). The design has four tiles (weight, height, age, experience): they become GOAL, EXPERIENCE, TRAINS AT and DAYS / WEEK, and a
-// fifth, SESSION, is added as a full-width tile under them. A skipped answer shows "–". The goal and experience pencils open the app's picker for that answer
-// (editinfo:mainGoal / editinfo:experience); the other three have no pencil. window.__prInfo(values) refreshes the values after an edit.
-function planInfoValues(a: Record<string, any>): { goal: string; experience: string; where: string; days: string; session: string } {
+// (Ari 2026-11-28, changed 2026-12-16) "Your info" on the plan page shows what he ACTUALLY answered: goal, where he trains, days per week and experience (onboarding
+// never asks height or age; the session length tile is gone). The design's four tiles (weight, height, age, experience) become those four. A skipped answer
+// shows "-". EVERY pencil opens the app's picker for that answer (editinfo:mainGoal / trainingLocation / daysPerWeek / experience).
+// window.__prInfo(values) refreshes the values after an edit.
+function planInfoValues(a: Record<string, any>): { goal: string; experience: string; where: string; days: string } {
   const mg = typeof a.mainGoal === 'string' ? a.mainGoal : '';
-  const goal = mg.startsWith('Build muscle') ? 'Build muscle' : mg.startsWith('Lose fat') ? 'Lose fat' : mg.startsWith('Tone up') ? 'Recomp' : '';
+  const rc = mg.startsWith('Lose fat & build') || mg.startsWith('Tone up');
+  const goal = mg.startsWith('Build muscle') ? 'Build muscle' : rc ? 'Lose fat & build muscle' : mg.startsWith('Lose fat') ? 'Lose fat' : '';
   const str = (v: any) => (typeof v === 'string' && v.trim() ? v.trim() : '');
   const d = (v: string) => v || '\u2013';
-  return { goal: d(goal), experience: d(str(a.experience)), where: d(str(a.trainingLocation)), days: d(str(a.daysPerWeek)), session: d(str(a.duration)) };
+  return { goal: d(goal), experience: d(str(a.experience)), where: d(str(a.trainingLocation)), days: d(str(a.daysPerWeek)) };
 }
 function planInfoTilesJs(a: Record<string, any>): string {
   return `
@@ -1013,50 +1022,34 @@ function planInfoTilesJs(a: Record<string, any>): string {
   var ICONS = {
     goal: '<path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z"/><path d="M12 16.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Z"/><circle cx="12" cy="12" r="1" fill="#111114"/>',
     where: '<path d="M3.5 10.5 12 4l8.5 6.5"/><path d="M5.5 9v10.5h13V9"/><path d="M10 19.5v-5h4v5"/>',
-    days: '<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/>',
-    session: '<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M10 2.5h4"/>'
+    days: '<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/>'
   };
-  var MAPL = { WEIGHT: ['GOAL', 'goal'], HEIGHT: ['TRAINS AT', 'where'], AGE: ['DAYS / WEEK', 'days'], EXPERIENCE: ['EXPERIENCE', 'experience'] };
+  var MAPL = { WEIGHT: ['GOAL', 'goal', 'mainGoal'], HEIGHT: ['TRAINS AT', 'where', 'trainingLocation'], AGE: ['DAYS / WEEK', 'days', 'daysPerWeek'], EXPERIENCE: ['EXPERIENCE', 'experience', 'experience'] };
   function icon(k){ return '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#111114" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.85;display:block">' + ICONS[k] + '</svg>'; }
   function tiles(){
-    var labs = document.querySelectorAll('#dc-root div'), found = 0, last = null;
+    var labs = document.querySelectorAll('#dc-root div'), found = 0;
     for (var i = 0; i < labs.length; i++) {
       var lb = labs[i]; if (lb.children.length) continue;
       var key = lb.getAttribute('data-pr-label') || (lb.textContent || '').trim();
       var m = MAPL[key]; if (!m) continue;
       var tile = lb.parentElement, val = lb.nextElementSibling; if (!tile || !val) continue;
-      found++; last = tile;
+      found++;
       if (!lb.getAttribute('data-pr-label')) {
         lb.setAttribute('data-pr-label', key); lb.textContent = m[0];
         var top = tile.firstElementChild, img = top && top.querySelector('img'), pen = top && top.querySelector('svg');
         if (img && m[1] !== 'experience') { var sp = document.createElement('span'); sp.innerHTML = icon(m[1]); img.parentNode.replaceChild(sp.firstChild, img); }
         if (pen) {
-          pen.__wired = 1; // the page's own pencil wiring (in-place typing) skips it
-          if (m[1] === 'goal' || m[1] === 'experience') {
-            var f = m[1] === 'goal' ? 'mainGoal' : 'experience';
-            pen.addEventListener('click', function(ev){ ev.preventDefault(); ev.stopPropagation(); try { window.ReactNativeWebView.postMessage('__tap'); window.ReactNativeWebView.postMessage('editinfo:' + this.getAttribute('data-f')); } catch (e) {} }, true);
-            pen.setAttribute('data-f', f);
-          } else pen.style.setProperty('visibility', 'hidden', 'important');
+          pen.__wired = 1; // the page's own pencil wiring (typing in place) skips it
+          // EVERY pencil opens the app's picker for that answer (a clean list to choose from): goal, where he trains, days a week, experience
+          pen.setAttribute('data-f', m[2]);
+          pen.style.setProperty('padding', '12px', 'important'); pen.style.setProperty('margin', '-12px', 'important'); pen.style.setProperty('box-sizing', 'content-box', 'important');
+          pen.addEventListener('click', function(ev){ ev.preventDefault(); ev.stopPropagation(); try { window.ReactNativeWebView.postMessage('__tap'); window.ReactNativeWebView.postMessage('editinfo:' + this.getAttribute('data-f')); } catch (e) {} }, true);
         }
       }
-      val.setAttribute('data-pr-field', m[1] === 'goal' ? 'info-goal' : 'info-' + m[1]);
+      val.setAttribute('data-pr-field', 'info-' + m[1]);
       if (val.textContent !== V[m[1]]) val.textContent = V[m[1]];
     }
-    // the fifth tile, SESSION: a copy of the last tile, full width, under the four
-    if (found === 4 && last && !document.querySelector('[data-pr-session]')) {
-      var t5 = last.cloneNode(true); t5.setAttribute('data-pr-session', '1'); t5.style.setProperty('grid-column', '1 / -1', 'important');
-      var l5 = null, kids = t5.querySelectorAll('div');
-      for (var k = 0; k < kids.length; k++) if (!kids[k].children.length && kids[k].getAttribute('data-pr-label')) { l5 = kids[k]; break; }
-      if (l5) { l5.setAttribute('data-pr-label', 'SESSION'); l5.textContent = 'SESSION'; l5.nextElementSibling.setAttribute('data-pr-field', 'info-session'); }
-      var top5 = t5.firstElementChild, ic5 = top5 && (top5.querySelector('img') || top5.querySelector('svg'));
-      if (ic5) { var s5 = document.createElement('span'); s5.innerHTML = icon('session'); ic5.parentNode.replaceChild(s5.firstChild, ic5); }
-      var pens = top5 ? top5.querySelectorAll('svg') : [];
-      for (var q = 1; q < pens.length; q++) { pens[q].style.setProperty('visibility', 'hidden', 'important'); pens[q].removeAttribute('data-f'); }
-      last.parentElement.appendChild(t5);
-    }
-    var sv = document.querySelector('[data-pr-session] [data-pr-field="info-session"]');
-    if (sv && sv.textContent !== V.session) sv.textContent = V.session;
-    return found === 4 && !!sv;
+    return found === 4;
   }
   window.__prInfo = function(v){ V = v; tiles(); };
   if (!tiles()) { var n = 0, iv = setInterval(function(){ if (tiles() || ++n > 60) clearInterval(iv); }, 50); }
@@ -1600,6 +1593,20 @@ const DC_PAGE_INJECT = `
     var root=document.getElementById('dc-root'); if(!root) return;
     var vw=window.innerWidth||W, vh=window.innerHeight||H;
     var rh=Math.max(root.scrollHeight||0, H);
+    // (2026-12-16) __dcFillHeight (Meet Cue): do NOT zoom the page out. The 844 px artboard is made exactly as tall as the screen instead, so the title, the text and
+    // Continue stay full size and only the phone picture (the flexible part of the page) gives up the height
+    if(window.__dcFillHeight){
+      var art=window.__dcArtEl && window.__dcArtEl.isConnected ? window.__dcArtEl : null, kids=art ? [] : root.querySelectorAll('div');
+      for(var q=0;q<kids.length && q<12;q++){ var st=kids[q].getAttribute('style')||''; if(/width:\\s*390px/.test(st) && /height:\\s*844px/.test(st)){ art=kids[q]; break; } }
+      if(art){
+        window.__dcArtEl=art;
+        var th=Math.max(560, vh-(window.__dcFitReserve||0)); art.style.setProperty('height', th+'px', 'important'); rh=th;
+        // the phone picture (a fixed 540 x 316 box) is what shrinks: by exactly the height the screen is short of the 844 artboard (CSS zoom: its layout shrinks too)
+        var ph=null, ds=art.querySelectorAll('div');
+        for(var w=0;w<ds.length;w++){ var ps=ds[w].getAttribute('style')||''; if(/height:\\s*540px/.test(ps) && /width:\\s*316px/.test(ps)){ ph=ds[w]; break; } }
+        if(ph){ var k=Math.max(0.55, Math.min(1, (540-(844-th))/540)); if(ph.__zk!==k){ ph.__zk=k; ph.style.setProperty('zoom', String(k), 'important'); } }
+      }
+    }
     // Default: fit to WIDTH, full readable size, scroll the overflow.
     // window.__dcFitBoth (set by the per-page inject for the one-screen
     // pages) instead shrinks to fit the height too, so everything — the
@@ -1680,7 +1687,7 @@ const VIEWPORT_JS = `(function(){try{
 const FIT_BOTH_INJECT = `window.__dcFitBoth=1;`;
 // (Ari 2026-11-28) Meet Cue: its phone picture was too big and Continue was cut off. Fit to the screen, a little smaller still (at most 88%), and keep 20px free
 // at the bottom. Set before the page loads, so the very first layout is already the final size.
-const MEET_CUE_FIT_JS = 'window.__dcFitBoth=1;window.__dcFitMax=0.88;window.__dcFitReserve=20;';
+const MEET_CUE_FIT_JS = 'window.__dcFillHeight=1;window.__dcFitReserve=0;window.__dcNoTail=1;';
 
 // Pages that are DRAWN with backdrop blur / masks (see DC_PAGE_INJECT): they keep them. Set BEFORE the page loads.
 const KEEP_FX_KEYS: string[] = ['trialTimeline', 'paywall', 'giftOffer'];
@@ -1912,6 +1919,7 @@ function onbHeaderJs(progress: number | null, dark: boolean): string {
 const ONB_PAUSE_JS = `(function(){
   window.__onbPause = function(p){
     try { if (window.__onbClock) window.__onbClock(!!p); } catch (e) {}
+    try { if (!p) { window.__onbHold = false; if (window.__onbGo) window.__onbGo(); } } catch (e) {}
     try {
       var s = document.getElementById('__onb_pause');
       if (p) { if (!s) { s = document.createElement('style'); s.id = '__onb_pause'; s.textContent = '*,*::before,*::after{animation-play-state:paused!important;}'; (document.head || document.documentElement).appendChild(s); } }
@@ -1936,6 +1944,8 @@ function onbEarlyPauseJs(startPaused: boolean): string {
   try { performance.now = now; } catch (e) {}
   window.requestAnimationFrame = function(cb){ return realRaf(function(){ cb(now()); }); };
   window.__onbClock = function(p){ if (p === paused) return; if (p) pausedAt = realNow(); else lost += realNow() - pausedAt; paused = p; };
+  // a page driven by its own timers (Meet Cue's typing demo) cannot be frozen: it waits for window.__onbGo() (the design file starts itself from it when this flag is set)
+  window.__onbHold = paused;
   if (paused) {
     var put = function(){ try { if (document.getElementById('__onb_pause')) return; var s = document.createElement('style'); s.id = '__onb_pause'; s.textContent = '*,*::before,*::after{animation-play-state:paused!important;}'; (document.head || document.documentElement).appendChild(s); } catch (e) {} };
     put(); document.addEventListener('DOMContentLoaded', function(){ if (paused) put(); });
@@ -2702,13 +2712,13 @@ const STEPS: Step[] = [
   { id: 'mainGoal', section: 'Your Goal', type: 'select', question: "What's your main goal?",
     subtitle: 'This shapes your whole plan, so pick what matters most.',
     options: [
-      { label: 'Build muscle · Gain weight',    sfSymbol: 'dumbbell.fill',                customIcon: ICON.muscle },
-      { label: 'Lose fat · Lose weight',        sfSymbol: 'flame.fill',                   customIcon: ICON.scale  },
-      { label: 'Tone up · Recomp', sfSymbol: 'arrow.triangle.2.circlepath', customIcon: ICON.onAndOff },
+      { label: 'Build muscle · Gain weight',    sfSymbol: 'dumbbell.fill',                customIcon: ICON.goalUp },
+      { label: 'Lose fat · Lose weight',        sfSymbol: 'flame.fill',                   customIcon: ICON.goalDown  },
+      { label: 'Lose fat & build muscle', sfSymbol: 'arrow.triangle.2.circlepath', customIcon: ICON.goalRecomp },
     ]},
   { id: 'goalWeight', section: 'Your Goal', type: 'ruler', question: "What's your goal weight?",
     subtitle: "We'll build a realistic plan to get you there.",
-    showIf: a => typeof a.mainGoal !== 'string' || !a.mainGoal.startsWith('Tone up'),
+    showIf: a => !isRecompGoal(a.mainGoal),
   },
   // Real design artboard (goalpace.html) — self-contained draggable 3-pace
   // picker (relaxed/balanced/aggressive, 0.25-1.5x), its own animated gait
@@ -2720,13 +2730,13 @@ const STEPS: Step[] = [
   // live prop-override channel to feed it the real number. Recomp-skipped
   // — explicit ask, pace/target framing doesn't apply there.
   { id: 'goalPace', section: 'Your Goal', type: 'webview', question: 'Goal pace', htmlKey: 'goalPace', webviewInject: goalPaceInject,
-    showIf: a => typeof a.mainGoal !== 'string' || !a.mainGoal.startsWith('Tone up'),
+    showIf: a => !isRecompGoal(a.mainGoal),
   },
   // No webviewInject — its sentence is now pre-load token-replaced into
   // the raw HTML (realisticTargetHtml, see the render switch) instead of
   // searched for in the live DOM.
   { id: 'giveRealisticTarget', section: 'Your Goal', type: 'webview', question: 'Realistic target', htmlKey: 'giveRealisticTarget',
-    showIf: a => typeof a.mainGoal !== 'string' || !a.mainGoal.startsWith('Tone up'),
+    showIf: a => !isRecompGoal(a.mainGoal),
   },
 
   { id: 'trainDuration', section: 'Your Training', type: 'select', question: 'How long have you been training for?',
@@ -3765,7 +3775,7 @@ type AppState =
   // only ever running once — no separate flag needed).
   | 'welcomeToFormPal' | 'howFormPalWorks' | 'allowCamera' | 'readyToTrain';
 
-type EditField = 'age' | 'height' | 'weight' | 'experience' | 'mainGoal';
+type EditField = 'age' | 'height' | 'weight' | 'experience' | 'mainGoal' | 'trainingLocation' | 'daysPerWeek';
 
 export default function OnboardingScreen() {
   const insets = useSafeAreaInsets();
@@ -3913,7 +3923,7 @@ export default function OnboardingScreen() {
     const delta = Math.round(Math.abs(goalWeight - weight));
     const mainGoalStr = typeof answers.mainGoal === 'string' ? answers.mainGoal : '';
     const verb = delta === 0
-      ? (mainGoalStr.startsWith('Lose fat') ? 'Losing' : 'Gaining')
+      ? (isLoseGoal(mainGoalStr) ? 'Losing' : 'Gaining')
       : (goalWeight >= weight ? 'Gaining' : 'Losing');
     const sentence = `${verb} ${delta} lbs is a realistic target!`;
     return rawRealisticTargetHtml.replace('__REALISTIC_TARGET_TEXT__', sentence);
@@ -4366,7 +4376,7 @@ export default function OnboardingScreen() {
                   value={rulerVal}
                   onChange={(v) => setAnswers({ ...answers, [st.id]: v })}
                   min={st.id === 'goalWeight' && typeof answers.mainGoal === 'string' && answers.mainGoal.startsWith('Build muscle') ? answers.weight : undefined}
-                  max={st.id === 'goalWeight' && typeof answers.mainGoal === 'string' && answers.mainGoal.startsWith('Lose fat') ? answers.weight : undefined}
+                  max={st.id === 'goalWeight' && typeof answers.mainGoal === 'string' && isLoseGoal(answers.mainGoal) ? answers.weight : undefined}
                 />
               </View>
               {st.id === 'goalWeight' && typeof answers.weight === 'number' && (
@@ -4827,13 +4837,19 @@ export default function OnboardingScreen() {
 // experience field gets its four options. Save/Cancel dismiss it. ────────────
 
 const EXPERIENCE_OPTS = ['Beginner', 'Some experience', 'Intermediate', 'Advanced'];
-const MAIN_GOAL_OPTS = ['Build muscle · Gain weight', 'Lose fat · Lose weight', 'Tone up · Recomp'];
+const MAIN_GOAL_OPTS = ['Build muscle · Gain weight', 'Lose fat · Lose weight', 'Lose fat & build muscle'];
+const LOCATION_OPTS = ['Home', 'Gym', 'Mix of both'];
+const DAYS_OPTS = ['1 day', '2 days', '3 days', '4 days', '5 days', '6 days'];
+// the fields that are a pick from a short list (the plan page's "Your info" pencils): the others are typed
+const PICK_OPTS: Partial<Record<EditField, string[]>> = { experience: EXPERIENCE_OPTS, mainGoal: MAIN_GOAL_OPTS, trainingLocation: LOCATION_OPTS, daysPerWeek: DAYS_OPTS };
 const FIELD_META: Record<EditField, { title: string; kbd: 'number-pad' | 'default'; ph: string; unit?: string }> = {
   age:        { title: 'age',        kbd: 'number-pad', ph: '27' },
   height:     { title: 'height',     kbd: 'default',    ph: `5'10"` },
   weight:     { title: 'weight',     kbd: 'number-pad', ph: '168', unit: 'lb' },
   experience: { title: 'experience', kbd: 'default',    ph: '' },
   mainGoal:   { title: 'goal',       kbd: 'default',    ph: '' },
+  trainingLocation: { title: 'where you train', kbd: 'default', ph: '' },
+  daysPerWeek:      { title: 'days per week',   kbd: 'default', ph: '' },
 };
 
 function EditFieldOverlay({ field, answers, topInset, onSave, onClose }: {
@@ -4847,7 +4863,9 @@ function EditFieldOverlay({ field, answers, topInset, onSave, onClose }: {
   const initial =
     field === 'weight' ? (typeof answers.weight === 'number' ? String(Math.round(answers.weight)) : '') :
     field === 'experience' ? (typeof answers.experience === 'string' ? answers.experience : 'Intermediate') :
-    field === 'mainGoal' ? (typeof answers.mainGoal === 'string' ? answers.mainGoal : 'Build muscle · Gain weight') :
+    field === 'mainGoal' ? (typeof answers.mainGoal === 'string' ? (isRecompGoal(answers.mainGoal) ? 'Lose fat & build muscle' : answers.mainGoal) : 'Build muscle · Gain weight') :
+    field === 'trainingLocation' ? (typeof answers.trainingLocation === 'string' ? answers.trainingLocation : 'Gym') :
+    field === 'daysPerWeek' ? (typeof answers.daysPerWeek === 'string' ? answers.daysPerWeek : '3 days') :
     (answers[field] != null ? String(answers[field]) : '');
   const [val, setVal] = useState<string>(initial);
   const anim = useRef(new Animated.Value(0)).current;
@@ -4857,7 +4875,7 @@ function EditFieldOverlay({ field, answers, topInset, onSave, onClose }: {
 
   const save = () => {
     haptic(Haptics.ImpactFeedbackStyle.Medium);
-    if (field === 'experience' || field === 'mainGoal') { onSave({ [field]: val }); return; }
+    if (PICK_OPTS[field]) { onSave({ [field]: val }); return; }
     if (field === 'weight') {
       const n = parseFloat(val);
       onSave(Number.isNaN(n) ? {} : { weight: n });
@@ -4893,9 +4911,9 @@ function EditFieldOverlay({ field, answers, topInset, onSave, onClose }: {
           </LiquidGlassButton>
         </View>
 
-        {field === 'experience' || field === 'mainGoal' ? (
+        {PICK_OPTS[field] ? (
           <View style={{ gap: 8 }}>
-            {(field === 'experience' ? EXPERIENCE_OPTS : MAIN_GOAL_OPTS).map(o => {
+            {(PICK_OPTS[field] as string[]).map(o => {
               const sel = val === o;
               return (
                 <TouchableOpacity key={o} onPress={() => { haptic(); setVal(o); }} activeOpacity={0.7}

@@ -326,8 +326,9 @@ function CueGlass({ text, ready }: { text: string; ready?: boolean }) {
 // artifacts that only showed up on-device, never in the math on paper.
 // Native per-side border width + per-corner border radius is a real,
 // directly-supported RN style feature — nothing to get subtly wrong here.
-function CornerFrame({ color }: { color: string }) {
-  const SIZE = 42, BW = 3, R = 20;   // Ari's design 2026-11-16: 42 pt arms, 3 pt thick, 20 pt corner radius
+function CornerFrame({ color, calm }: { color: string; calm?: boolean }) {
+  // Ari's design 2026-11-16: 42 pt arms, 3 pt thick, 20 pt corner radius. (2026-12-16) once the set is running they are the quiet kind: shorter, thinner, fainter
+  const SIZE = calm ? 34 : 42, BW = calm ? 2 : 3, R = 20;
   return (
     <>
       <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, width: SIZE, height: SIZE, borderColor: color, borderTopWidth: BW, borderLeftWidth: BW, borderTopLeftRadius: R }} />
@@ -345,8 +346,8 @@ function CornerFrame({ color }: { color: string }) {
 // request). Sized generously (legs / full standing body fit inside).
 // Purely visual — doesn't hit-test joints (that's native).
 function PositioningGuide({
-  ready, children, layout,
-}: { box?: 'standing' | 'floor'; ready: boolean; children?: React.ReactNode; clearHud?: boolean; layout: HudLayout }) {
+  ready, children, layout, calm,
+}: { box?: 'standing' | 'floor'; ready: boolean; children?: React.ReactNode; clearHud?: boolean; layout: HudLayout; calm?: boolean }) {
   // The brackets are the same frame in the workout and in the solo form check (Ari 2026-11-16): measured from the safe areas, 31 pt from each
   // side, the bottom clear of the rep count and the demo drawer (lib/cameraHudLayout.ts).
   const rect = { top: layout.frame.top, bottom: layout.frame.bottom, side: layout.frame.left };
@@ -377,9 +378,42 @@ function PositioningGuide({
         {/* Always white — no ready/green accent any more, per explicit
             request (the brief green flash was still reading as "it keeps
             turning green"). */}
-        <CornerFrame color="#ffffff" />
+        <CornerFrame color={calm ? 'rgba(255,255,255,0.55)' : '#ffffff'} calm={calm} />
         {children}
       </Animated.View>
+    </View>
+  );
+}
+
+// ─── Top bar (2026-12-16, calmer): back on the left; on the right the three buttons (sound, flash, flip camera). While the set RUNS they are not needed every
+// second, so they fold into ONE round "more" button that opens a small glass stack of the same three (one tap away, closes by itself). Before the set (setting up)
+// all three stay out where they were: that is when the framing and the light are being sorted. No feature is gone.
+function TopBar({ topPad, tracking, title, onBack, audioEnabled, onMute, flashActive, onFlash, onFlip }: {
+  topPad: number; tracking: boolean; title: string; onBack: () => void; audioEnabled: boolean; onMute: () => void; flashActive: boolean; onFlash: () => void; onFlip: () => void;
+}) {
+  const [menu, setMenu] = useState(false);
+  useEffect(() => { if (!tracking) setMenu(false); }, [tracking]);
+  useEffect(() => { if (!menu) return; const t = setTimeout(() => setMenu(false), 5000); return () => clearTimeout(t); }, [menu]);
+  const btn = (name: any, onPress: () => void, tint: string = C.text, key?: string) => (
+    <LiquidGlassButton key={key} onPress={() => { hapticSelect(); onPress(); }} radius={HUD_BTN / 2} colorScheme="dark" fallbackColor="rgba(40,41,48,0.55)" style={s.topBtn}>
+      <SymbolView name={name} size={16} tintColor={tint} type="monochrome" style={{ width: 16, height: 16 }} />
+    </LiquidGlassButton>
+  );
+  const sound = btn(audioEnabled ? 'speaker.wave.2.fill' : 'speaker.slash.fill', () => { onMute(); }, C.text, 'sound');
+  const flash = btn(flashActive ? 'bolt.fill' : 'bolt.slash.fill', () => { onFlash(); }, flashActive ? '#FFD60A' : C.text, 'flash');
+  const flip = btn('arrow.triangle.2.circlepath.camera.fill', () => { onFlip(); }, C.text, 'flip');
+  return (
+    <View style={[s.topBar, { paddingTop: topPad }]}>
+      {btn('chevron.left', onBack)}
+      <Text style={s.title} numberOfLines={1}>{title}</Text>
+      {tracking ? (
+        <View style={{ alignItems: 'flex-end' }} testID="topbar-more">
+          {btn(menu ? 'xmark' : 'ellipsis', () => setMenu((v) => !v), C.text, 'more')}
+          {menu && <View style={{ marginTop: HUD_BTN_GAP, gap: HUD_BTN_GAP }} testID="topbar-menu">{sound}{flash}{flip}</View>}
+        </View>
+      ) : (
+        <View style={{ flexDirection: 'row', gap: HUD_BTN_GAP }} testID="topbar-three">{sound}{flash}{flip}</View>
+      )}
     </View>
   );
 }
@@ -478,11 +512,11 @@ function WorkoutHud({
           );
         })}
       </View>
-      {/* Timer: a small glass pill with a stopwatch icon, centred under the bar */}
+      {/* Timer: a small, quiet glass pill with a stopwatch icon, centred under the bar (2026-12-16: smaller) */}
       <View style={{ position: 'absolute', top: layout.timer.top, left: layout.timer.left, width: layout.timer.width, height: layout.timer.height }}>
         <HudGlass radius={layout.timer.height / 2} style={{ width: layout.timer.width, height: layout.timer.height }}>
           <View style={wh.timerRow}>
-            <SymbolView name="timer" size={15} weight="medium" tintColor="#FFFFFF" type="monochrome" style={{ width: 17, height: 17 }} />
+            <SymbolView name="timer" size={13} weight="medium" tintColor="rgba(255,255,255,0.8)" type="monochrome" style={{ width: 14, height: 14 }} />
             <Text style={wh.timerTxt}>{m}:{String(sec).padStart(2, '0')}</Text>
           </View>
         </HudGlass>
@@ -566,7 +600,9 @@ const ri = StyleSheet.create({
 // createMeterSmoother in lib/liveTracking.ts — in its own state, so its ticks
 // never re-render the whole camera screen. Always mounted (renders nothing when
 // !show) so the "is it high yet" report that gates "Ready. Go!" keeps working.
-function TrackingMeter({ target, show, layout, guideText, spin, onHighChange, counter, counterActive, flags, confidence, guideProblem }: {
+function TrackingMeter({ target, show, layout, guideText, spin, onHighChange, counter, counterActive, flags, confidence, guideProblem, initialDisplay }: {
+  /** (only for a still picture of the screen in a test) the number it starts at */
+  initialDisplay?: number;
   /** true while the Guide shows a camera-problem line: the number follows it down quickly (and recovers slowly once the line is gone) */
   guideProblem: { current: boolean };
   target: number; show: boolean; layout: HudLayout; guideText: string | null; spin?: Animated.AnimatedInterpolation<string>;
@@ -575,7 +611,7 @@ function TrackingMeter({ target, show, layout, guideText, spin, onHighChange, co
   /** the live CAMERA CONFIDENCE (lib/cameraConfidence.ts), or null before tracking has produced one */
   confidence: { current: number | null };
 }) {
-  const [display, setDisplay] = useState(0);
+  const [display, setDisplay] = useState(initialDisplay ?? 0);
   const [infoOpen, setInfoOpen] = useState(false);
   const smoother = useRef(createMeterSmoother()).current;
   const targetRef = useRef(target);
@@ -632,7 +668,7 @@ function TrackingMeter({ target, show, layout, guideText, spin, onHighChange, co
             )}
             <View style={s.pillRow}>
               <Pressable onPress={() => setInfoOpen((v) => !v)} hitSlop={16} accessibilityRole="button" accessibilityLabel="What camera confidence means">
-                <SymbolView name={infoOpen ? 'info.circle.fill' : 'info.circle'} size={15} tintColor="rgba(255,255,255,0.78)" type="monochrome" style={{ width: 15, height: 15 }} />
+                <SymbolView name={infoOpen ? 'info.circle.fill' : 'info.circle'} size={13} tintColor="rgba(255,255,255,0.6)" type="monochrome" style={{ width: 13, height: 13 }} />
               </Pressable>
               <Text style={s.pillPct}>{display}%</Text>
               <View style={s.pillTrack}>
@@ -1893,6 +1929,7 @@ export default function FormCheckScreen() {
         <PositioningGuide
           ready={setupAllVisible || phase === 'setup-done' || phase === 'tracking'}
           layout={hud}
+          calm={phase === 'tracking'}
         >
           {/* (the Guide line while setting up is in the centre pill now: TrackingMeter below) */}
         </PositioningGuide>
@@ -1937,54 +1974,15 @@ export default function FormCheckScreen() {
           @callstack/liquid-glass linked; falls back to a plain translucent
           dark surface (still lighter/more honest than GlassButton's flat
           fill) everywhere else — see LiquidGlass.tsx's own header comment. */}
-      <View style={[s.topBar, { paddingTop: hud.buttons.top }]}>
-        <LiquidGlassButton
-          onPress={() => { hapticSelect(); void handleBack(); }}
-          radius={HUD_BTN / 2}
-          colorScheme="dark"
-          fallbackColor="rgba(40,41,48,0.55)"
-          style={s.topBtn}
-        >
-          <SymbolView name="chevron.left" size={16} tintColor={C.text} type="monochrome" style={{ width: 16, height: 16 }} />
-        </LiquidGlassButton>
-        <Text style={s.title} numberOfLines={1}>
-          {phase === 'tracking' || phase === 'setup' || phase === 'setup-done' || phase === 'starting'
-            ? ''
-            : (EXERCISE_DEFINITIONS[exerciseType]?.displayName ?? exerciseType)}
-        </Text>
-        <View style={{ flexDirection: 'row', gap: HUD_BTN_GAP }}>
-          <LiquidGlassButton
-            onPress={() => { hapticSelect(); handleToggleMute(); }}
-            radius={HUD_BTN / 2}
-            colorScheme="dark"
-            fallbackColor="rgba(40,41,48,0.55)"
-            style={s.topBtn}
-          >
-            <SymbolView
-              name={audioEnabled ? 'speaker.wave.2.fill' : 'speaker.slash.fill'}
-              size={16} tintColor={C.text} type="monochrome" style={{ width: 16, height: 16 }}
-            />
-          </LiquidGlassButton>
-          <LiquidGlassButton
-            onPress={() => { hapticSelect(); handleFlash(); }}
-            radius={HUD_BTN / 2}
-            colorScheme="dark"
-            fallbackColor="rgba(40,41,48,0.55)"
-            style={s.topBtn}
-          >
-            <SymbolView name={flashActive ? 'bolt.fill' : 'bolt.slash.fill'} size={16} tintColor={flashActive ? '#FFD60A' : C.text} type="monochrome" style={{ width: 16, height: 16 }} />
-          </LiquidGlassButton>
-          <LiquidGlassButton
-            onPress={() => { hapticSelect(); handleFlip(); }}
-            radius={HUD_BTN / 2}
-            colorScheme="dark"
-            fallbackColor="rgba(40,41,48,0.55)"
-            style={s.topBtn}
-          >
-            <SymbolView name="arrow.triangle.2.circlepath.camera.fill" size={16} tintColor={C.text} type="monochrome" style={{ width: 16, height: 16 }} />
-          </LiquidGlassButton>
-        </View>
-      </View>
+      <TopBar
+        topPad={hud.buttons.top}
+        tracking={phase === 'tracking'}
+        title={phase === 'tracking' || phase === 'setup' || phase === 'setup-done' || phase === 'starting' ? '' : (EXERCISE_DEFINITIONS[exerciseType]?.displayName ?? exerciseType)}
+        onBack={() => { void handleBack(); }}
+        audioEnabled={audioEnabled} onMute={handleToggleMute}
+        flashActive={flashActive} onFlash={handleFlash}
+        onFlip={handleFlip}
+      />
 
       {/* Tracking meter — explicit ask: a big, live 0-100 number showing
           how confident the camera is that it can see/track the user,
@@ -2289,14 +2287,14 @@ const s = StyleSheet.create({
   finishTxt:  { fontSize: 16, lineHeight: 20, fontWeight: '600', color: '#FFFFFF' },
   topBtn:     { width: HUD_BTN, height: HUD_BTN, alignItems: 'center', justifyContent: 'center' },
   // the centre pill (Ari's design): Guide line on top, info icon + % + bar under it. SF Pro (the system font).
-  pillInner:  { alignItems: 'center', paddingHorizontal: 18, paddingVertical: 12, gap: 8 },
+  pillInner:  { alignItems: 'center', paddingHorizontal: 18, paddingVertical: 11, gap: 6 },
   pillGuideRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, alignSelf: 'stretch' },
   pillStars:  { width: 22, height: 22 },
   pillGuide:  { flexShrink: 1, fontSize: 17, lineHeight: 22, fontWeight: '400', color: '#FFFFFF', textAlign: 'center', letterSpacing: -0.2 },
   pillRow:    { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
-  pillPct:    { fontSize: 15, lineHeight: 18, fontWeight: '500', color: 'rgba(255,255,255,0.85)', fontVariant: ['tabular-nums'], minWidth: 40 },
-  pillTrack:  { width: 114, height: 7, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.22)', overflow: 'hidden' },
-  pillFill:   { height: 7, borderRadius: 4 },
+  pillPct:    { fontSize: 13, lineHeight: 16, fontWeight: '500', color: 'rgba(255,255,255,0.7)', fontVariant: ['tabular-nums'], minWidth: 36 },
+  pillTrack:  { width: 96, height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.18)', overflow: 'hidden' },
+  pillFill:   { height: 4, borderRadius: 2 },
   pillInfo:   { fontSize: 14, lineHeight: 19, color: 'rgba(255,255,255,0.92)', paddingHorizontal: 18, paddingVertical: 12, textAlign: 'center' },
   title:      { flex: 1, textAlign: 'center', marginHorizontal: 10, fontFamily: F.bold, fontSize: 15, color: C.text, letterSpacing: 0.2 },
   cameraLockWrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
@@ -2431,17 +2429,17 @@ const wh = StyleSheet.create({
   pillRow: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
   barWrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
   barInner: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 4 },
-  setGlow:  { shadowColor: '#FFFFFF', shadowOpacity: 0.45, shadowRadius: 6, shadowOffset: { width: 0, height: 0 } },   // done / current sets: white with a soft WHITE glow (no green, Ari 2026-11-22)
-  setFill:  { position: 'absolute', top: 3, left: 3, right: 3, bottom: 3, borderRadius: 6 },
+  setGlow:  { shadowColor: '#FFFFFF', shadowOpacity: 0.3, shadowRadius: 4, shadowOffset: { width: 0, height: 0 } },   // done / current sets: white with a soft WHITE glow (no green, Ari 2026-11-22)
+  setFill:  { position: 'absolute', top: 2, left: 2, right: 2, bottom: 2, borderRadius: 3 },
   setFillOn:  { backgroundColor: '#FFFFFF' },                      // pure white: done and current sets
-  setFillOff: { backgroundColor: 'rgba(255,255,255,0.30)' },       // the same white, dimmed: upcoming sets
+  setFillOff: { backgroundColor: 'rgba(255,255,255,0.22)' },       // the same white, dimmed: upcoming sets
   seg:      { flex: 1, height: 18, borderRadius: 9 },
   timerRow: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
-  timerTxt: { fontSize: 16, lineHeight: 20, fontWeight: '500', color: '#FFFFFF', fontVariant: ['tabular-nums'] },
+  timerTxt: { fontSize: 13.5, lineHeight: 17, fontWeight: '500', color: 'rgba(255,255,255,0.85)', fontVariant: ['tabular-nums'] },
   // the rep count at the bottom centre (Ari's design): the number large and bold, "/ 10" smaller and grey
   countWrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center', justifyContent: 'center' },
   countRow:  { flexDirection: 'row', alignItems: 'baseline', gap: 12 },
-  countNum:  { fontSize: 92, lineHeight: 92, fontWeight: '700', color: '#FFFFFF', letterSpacing: -2, fontVariant: ['tabular-nums'] },
+  countNum:  { fontSize: 92, lineHeight: 92, fontWeight: '700', color: '#FFFFFF', letterSpacing: -2, fontVariant: ['tabular-nums'], ...({ textShadow: '0 2px 18px rgba(0,0,0,0.45)' } as any) },
   countTotal:{ fontSize: 26, lineHeight: 30, fontWeight: '500', color: 'rgba(255,255,255,0.55)' },
   countTag:  { position: 'absolute', top: -14, fontSize: 11, fontWeight: '700', color: 'rgba(255,255,255,0.62)', letterSpacing: 1.4 },
 
@@ -2587,3 +2585,6 @@ const r = StyleSheet.create({
     fontFamily: 'Menlo', fontSize: 9, color: C.muted, lineHeight: 14,
   },
 });
+
+// For scripts/test-camera-calm.js: the pieces of the camera screen's heads-up display, so a test can draw them (the screen itself needs the camera).
+export const __hudParts = { TopBar, WorkoutHud, TrackingMeter, PositioningGuide, RepCount, HudGlass };

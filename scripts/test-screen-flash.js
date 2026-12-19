@@ -36,7 +36,7 @@ const check = (name, ok, detail) => { console.log(`${ok ? 'PASS' : 'FAIL'}  ${na
 
   // 3. the screen wires it correctly
   const fc = fs.readFileSync(path.join(__dirname, '..', 'app', 'formcheck.tsx'), 'utf8');
-  check('the flash button is ALWAYS on screen (it was hidden unless the front camera was detected); on the back camera a tap flips to the front camera and turns the light on', fc.includes('handleFlash(); }}') && fc.includes("if (camPosition === 'front') { setFlashOn(v => !v); return; }") && fc.includes('setFlashOn(true);') && fc.includes('void flipCamera().then(r => { setCamPosition('));
+  check('the flash button is ALWAYS on screen (it was hidden unless the front camera was detected); on the back camera a tap flips to the front camera and turns the light on', fc.includes('onFlash={handleFlash}') && fc.includes("flashActive ? 'bolt.fill' : 'bolt.slash.fill'") && fc.includes("if (camPosition === 'front') { setFlashOn(v => !v); return; }") && fc.includes('setFlashOn(true);') && fc.includes('void flipCamera().then(r => { setCamPosition('));
   check('the ring light shows only while flashOn AND the front camera is on, under every control', /const flashActive = flashOn && camPosition === 'front'/.test(fc) && fc.includes('{flashActive && <RingLight />}') && !/borderLeftWidth: FLASH_FRAME/.test(fc));
   {
     const rl = fs.readFileSync(path.join(__dirname, '..', 'components', 'RingLight.tsx'), 'utf8'), sf = fs.readFileSync(path.join(__dirname, '..', 'lib', 'screenFlash.ts'), 'utf8');

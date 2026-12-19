@@ -32,7 +32,10 @@ const CARET = 18;   // the little pointer on the top edge
 export const CAL_OPEN_MS = 250;
 export const CAL_CLOSE_MS = 180;
 export const CAL_START_SCALE = 0.12; // it grows out of the arrow's point: it starts this small, AT the pointer
-export const CAL_PARK = -3000; // where it waits when it is closed (above the screen)
+// (round 14) Where it waits when it is closed: NOT far above the screen (a view parked off-screen is dropped by iOS, so the native glass had to be built again
+// on the first frame of every open: the phone log shows the app starts the animation 40-90 ms after the tap, so the rest of the half second was the phone drawing
+// that first glass frame). It waits ON screen at the arrow, scaled to a dot a thousandth of its size (nothing to see, nothing to touch), so the glass stays alive.
+export const CAL_PARK_SCALE = 0.001;
 
 export interface CalendarAnchor { top: number; cx: number }
 export interface CalendarHandle { toggle: (anchor?: CalendarAnchor | null, tapAt?: number) => void; prime: (anchor: CalendarAnchor) => void; close: () => void; isOpen: () => boolean }
@@ -89,8 +92,7 @@ const CalendarSheet = forwardRef<CalendarHandle, { timestamps: number[]; onOpenC
   const cardW = width - SIDE * 2;
   const caretX = Math.max(26, Math.min(cardW - 26, anchor.cx - SIDE)); // the pointer sits right under the arrow
   // Parked far above the screen while closed; the instant it starts opening it is in place (a tiny progress already puts it on screen), then it settles.
-  const ty = prog.interpolate({ inputRange: [0, 0.0001, 1], outputRange: [CAL_PARK, 0, 0], extrapolate: 'clamp' });
-  const sc = prog.interpolate({ inputRange: [0, 1], outputRange: [CAL_START_SCALE, 1] });
+  const sc = prog.interpolate({ inputRange: [0, 0.0001, 1], outputRange: [CAL_PARK_SCALE, CAL_START_SCALE, 1], extrapolate: 'clamp' });
   const fadeIn = prog.interpolate({ inputRange: [0, 0.35, 1], outputRange: [0, 0.55, 1], extrapolate: 'clamp' });
 
   // (round 13) the month (header, weekdays, ~42 day cells) is built only when the month or the trained days change, NOT when the calendar opens or
@@ -137,8 +139,9 @@ const CalendarSheet = forwardRef<CalendarHandle, { timestamps: number[]; onOpenC
       <Pressable style={s.outside} onPress={() => { play(0); setState(false); }} accessibilityLabel="Close calendar" testID="calendar-outside" pointerEvents={open ? 'auto' : 'none'} />
       <Animated.View
         testID="calendar-drop"
-        style={[s.pop, { top, left: SIDE, width: cardW, transform: [{ translateY: ty }, { scale: sc }], transformOrigin: `${caretX}px 0px` } as any]}
+        style={[s.pop, { top, left: SIDE, width: cardW, transform: [{ scale: sc }], transformOrigin: `${caretX}px 0px` } as any]}
       >
+        <View shouldRasterizeIOS pointerEvents="none" style={s.popShadow} testID="calendar-shadow" />
         {/* the pointer: a small rounded diamond of the same glass, its top half standing out above the panel, centred under the arrow */}
         <View style={[s.caret, { left: caretX - CARET / 2 }]} testID="calendar-caret" pointerEvents="none">
           <LiquidGlass radius={4} variant={CAL_GLASS.variant} colorScheme={CAL_GLASS.colorScheme} fallbackColor={CAL_GLASS.fallbackColor} style={StyleSheet.absoluteFill} />
@@ -157,7 +160,10 @@ export default React.memo(CalendarSheet);
 const s = StyleSheet.create({
   outside: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: 'transparent' },
   // no opacity, no overflow, no clip here (see the note at the top). The rounded corners and the soft shadow are only the SHAPE OF THE SHADOW.
-  pop: { position: 'absolute', borderRadius: RADIUS, boxShadow: '0 18px 34px -12px rgba(40,50,90,0.36), 0 4px 10px rgba(40,50,90,0.12)' } as any,
+  pop: { position: 'absolute', borderRadius: RADIUS },
+  // (round 14) the soft shadow is its OWN still layer under the glass, drawn once and kept as a picture (shouldRasterizeIOS), so it only has to be scaled while the card
+  // grows. On the moving card itself, a 34 px blurred shadow was redrawn on every frame of the grow (the heavy first frames).
+  popShadow: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, borderRadius: RADIUS, boxShadow: '0 18px 34px -12px rgba(40,50,90,0.36), 0 4px 10px rgba(40,50,90,0.12)' } as any,
   caret: { position: 'absolute', top: -CARET / 2 + 2, width: CARET, height: CARET, borderRadius: 4, overflow: 'hidden', transform: [{ rotate: '45deg' }] },
   inner: { paddingHorizontal: 14, paddingTop: 16, paddingBottom: 10 },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 6, marginBottom: 8 },

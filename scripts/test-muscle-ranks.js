@@ -234,7 +234,8 @@ check('rows carry the real Flaticon art', A.hits.every(h => h.icon && h.icon.sta
   for (const [id, d] of Object.entries({ ...paths.MUSCLE_MAP_FRONT_PATHS, ...paths.MUSCLE_MAP_BACK_PATHS })) if (id !== 'silhouette' && cleanPath(d)) idByD[cleanPath(d)] = id;
   const svg = decodeURIComponent(A.bodyMap.replace('data:image/svg+xml;utf8,', ''));
   const colored = new Set();
-  for (const m of svg.matchAll(/<path d="([^"]+)" fill="(#[0-9a-fA-F]{6})"/g)) {
+  // (round 14) a ranked muscle is filled with its tier's metal gradient (url(#mg-<tier>)), a neutral one with a plain hex
+  for (const m of svg.matchAll(/<path d="([^"]+)" fill="(#[0-9a-fA-F]{6}|url\(#mg-[a-z]+\))"/g)) {
     if (!['#E3E4EA', '#F1F2F6'].includes(m[2]) && idByD[m[1]]) colored.add(idByD[m[1]]);
   }
   const base = [...colored].map(id => id.replace(/-\d+$/, ''));

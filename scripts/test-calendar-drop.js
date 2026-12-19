@@ -60,7 +60,7 @@ Module._load = function (r) {
     // the layout place (a transform does not change it): where it hangs when it is open
     const title = [...card.querySelectorAll('div')].find((d) => d.children.length === 0 && /^[A-Z][a-z]+ 20\d\d$/.test(d.textContent.trim()));
     const days = [...card.querySelectorAll('div')].filter((d) => /^\d{1,2}$/.test((d.textContent || '').trim()) && d.children.length === 0).length;
-    const ts = cs.transform; const m6 = /matrix\(([^)]+)\)/.exec(ts); const ty = m6 ? parseFloat(m6[1].split(',')[5]) : null;
+    const ts = cs.transform; const m6 = /matrix\(([^)]+)\)/.exec(ts); const ty = m6 ? parseFloat(m6[1].split(',')[0]) : null; // (round 14: the scale it waits at)
     const tc = getComputedStyle(title);
     return { top: card.offsetTop, left: card.offsetLeft, w: card.offsetWidth, h: card.offsetHeight, caretCx: caret.offsetLeft + caret.offsetWidth / 2, caretTop: caret.offsetTop, ty, titleFam: tc.fontFamily, titleW: tc.fontWeight, titleSize: tc.fontSize, days, origin: cs.transformOrigin, outsidePe: getComputedStyle(document.querySelector('[data-testid="calendar-outside"]')).pointerEvents };
   });
@@ -70,7 +70,7 @@ Module._load = function (r) {
   check('1: the month title is in the app\'s normal font (no custom family: iOS shows SF Pro) at the weight of the other titles (600)', /^(-apple-system|system-ui|BlinkMacSystemFont|Helvetica|Arial|"?Segoe|sans-serif)/i.test(m.titleFam) || !/Jakarta|Bricolage|Plus/i.test(m.titleFam), m.titleFam);
   check('1: the title weight is 600, 20px', m.titleW === '600' && m.titleSize === '20px', JSON.stringify([m.titleW, m.titleSize]));
   check('1: the month, the "days trained" line and all days are there', m.days >= 28);
-  check('1: closed: it is parked far above the screen (a transform, not opacity) and touches go straight through', m.ty <= -2000 && m.outsidePe === 'none', JSON.stringify([m.ty, m.outsidePe]));
+  check('round 14: closed: it waits ON screen at the arrow as a dot a thousandth of its size (so the native glass stays alive and the first frame of an open is cheap), and touches go straight through', m.ty > 0 && m.ty <= 0.002 && m.outsidePe === 'none', JSON.stringify([m.ty, m.outsidePe]));
   check('1: transform origin at the pointer, so it grows out of the arrow', /px 0px$/.test(m.origin), m.origin);
   // the same calendar as it looks when open: take the park off
   await page.evaluate(() => { const c = document.querySelector('[data-testid="calendar-drop"]'); c.style.transform = 'none'; });
@@ -81,7 +81,7 @@ Module._load = function (r) {
   // source
   check('1: LIGHT real glass (the native view through LiquidGlass, light scheme, no dark tint) with a soft shadow; no blur or imitation', /colorScheme: 'light'/.test(csrc) && /boxShadow: '0 18px 34px/.test(csrc) && !/BlurView|backdropFilter|GlassSurface|LinearGradient|StandardGlass/.test(csrc) && !/<Modal/.test(csrc));
   const popStyle = /style=\{\[s\.pop, .*\]\}/.exec(csrc)[0], popCss = /pop: \{.*\}/.exec(csrc)[0];
-  check('1: NO opacity anywhere above the glass (a faded parent turns native glass flat): the popover moves, it never fades', !/opacity/.test(popStyle) && !/opacity|overflow/.test(popCss) && /translateY: ty/.test(popStyle));
+  check('1: NO opacity anywhere above the glass (a faded parent turns native glass flat): the popover moves, it never fades', !/opacity/.test(popStyle) && !/opacity|overflow/.test(popCss) && /scale: sc/.test(popStyle) && !/translateY/.test(popStyle));
   const idx = read('app/(tabs)/index.tsx');
   check('2: INSTANT: Home holds it by a ref and calls toggle(): Home does not re-render to open it', /const calRef = useRef<CalendarHandle>\(null\)/.test(idx) && !/setCalOpen|const \[calOpen/.test(idx) && /calRef\.current\?\.toggle\(/.test(idx));
   const tg = csrc.slice(csrc.indexOf('toggle: (a, tapAt) => {'), csrc.indexOf('prime: (a) =>'));
@@ -89,7 +89,8 @@ Module._load = function (r) {
   check('round 13: the place is known before the first tap: the page reports the arrow at load (calendarAnchor) and Home hands it over (prime), so the first open is already in place', /type: 'calendarAnchor'/.test(read('lib/tabHeader.ts')) && /msg\.type === 'calendarAnchor'.*calRef\.current\?\.prime\(/.test(idx));
   check('round 13: the month grid is built only when the month changes (useMemo), not on open/close', /const month = useMemo\(\(\) => \(/.test(csrc) && /\[ym, weeks, monthCount, play, setState\]\)/.test(csrc) && /\{month\}/.test(csrc));
   check('round 13: the dev log for the phone: [CAL] open: tap->message, message->animation start, start->next frame, total', /\[CAL\] open: tap->message/.test(csrc) && /tapAt\)/.test(idx));
-  check('round 12: it GROWS out of the arrow point: scale from 0.12 at the pointer (transform origin) to 1 with the month fading in, 250ms open / 180ms close, one native-driver animation, the value handed to the native side at mount, no layout measuring, no status bar change', /CAL_OPEN_MS = 250/.test(csrc) && /CAL_CLOSE_MS = 180/.test(csrc) && /CAL_START_SCALE = 0\.12/.test(csrc) && /outputRange: \[CAL_START_SCALE, 1\]/.test(csrc) && /<Animated\.View style=\{\{ opacity: fadeIn \}\}/.test(csrc) && /toValue: 0, duration: 0, useNativeDriver: true/.test(csrc) && !/onLayout/.test(csrc) && !/StatusBar/.test(csrc));
+  check('round 12: it GROWS out of the arrow point: scale from 0.12 at the pointer (transform origin) to 1 with the month fading in, 250ms open / 180ms close, one native-driver animation, the value handed to the native side at mount, no layout measuring, no status bar change', /CAL_OPEN_MS = 250/.test(csrc) && /CAL_CLOSE_MS = 180/.test(csrc) && /CAL_START_SCALE = 0\.12/.test(csrc) && /outputRange: \[CAL_PARK_SCALE, CAL_START_SCALE, 1\]/.test(csrc) && /<Animated\.View style=\{\{ opacity: fadeIn \}\}/.test(csrc) && /toValue: 0, duration: 0, useNativeDriver: true/.test(csrc) && !/onLayout/.test(csrc) && !/StatusBar/.test(csrc));
+  check('round 14: the soft shadow is a separate STILL layer under the glass, rasterised once (not a blurred shadow redrawn on every frame of the grow on the moving card)', /<View shouldRasterizeIOS pointerEvents="none" style=\{s\.popShadow\}/.test(csrc) && !/boxShadow/.test(/  pop: \{.*\},/.exec(csrc)[0]) && /popShadow: \{[^}]*boxShadow: '0 18px 34px/.test(csrc));
   check('round 12: the fade is on the month INSIDE the glass, never on a parent of the glass', csrc.indexOf('<Animated.View style={{ opacity: fadeIn }}') > csrc.indexOf('<LiquidGlass radius={RADIUS}'));
   check('2: the arrow on the page still flips (the chevron is told when it opens and closes) and leaving Home closes it', /window\.__fpChevron && window\.__fpChevron\(\$\{open\}\)/.test(idx) && /calRef\.current\?\.close\(\)/.test(idx));
   await browser.close();

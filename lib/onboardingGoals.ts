@@ -72,7 +72,9 @@ export function computeGoalPlan(answers: Record<string, any>): GoalPlan {
   // exact-matching the old short string broke the moment the onboarding
   // copy changed. Prefix match is resilient to that.
   const goalStr = typeof answers.mainGoal === 'string' ? answers.mainGoal : '';
-  if (goalStr.startsWith('Lose fat')) {
+  // (2026-12-16) the recomp answer "Lose fat & build muscle" starts with "Lose fat" too: it is recomp, not the plain lose-weight goal
+  const isRecomp = goalStr.startsWith('Lose fat & build') || goalStr.startsWith('Tone up');
+  if (goalStr.startsWith('Lose fat') && !isRecomp) {
     // BUG FOUND (twice now): first `|| 10`, then `Math.max(1, ...)` —
     // weight/goalWeight above are ALREADY guaranteed real numbers (both
     // have their own safe-default fallback), so neither guard could ever
@@ -93,7 +95,7 @@ export function computeGoalPlan(answers: Record<string, any>): GoalPlan {
     };
   }
 
-  if (goalStr.startsWith('Tone up')) {
+  if (isRecomp) {
     // Fixed 12-week window (not scaled by pace — a faster pace changes how
     // much happens in that window, not the window itself) — 0.7 lbs/month
     // each direction — halved for Advanced, scaled by chosen pace.
