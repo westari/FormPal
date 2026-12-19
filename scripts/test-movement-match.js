@@ -94,7 +94,8 @@ const CASES = (sig) => ({
   'grabbing the phone':        [{ kind: 'rest', sec: 3 }, { kind: 'reach', sec: 5 }, { kind: 'rest', sec: 3 }, { kind: 'reach', sec: 5 }, { kind: 'rest', sec: 3 }],
   'walking around':            [{ kind: 'walk', sec: 24 }],
   'camera moved (no signal)':  [{ kind: 'rest', sec: 3 }, { kind: 'blind', sec: 8 }, { kind: 'rest', sec: 3 }],
-  'half reps (not counted)':   [{ kind: 'rest', sec: 2 }, { kind: 'reps', sec: 28, period: 3.5, depthR: 0.5, topReach: 0.9, engine: true }, { kind: 'rest', sec: 3 }],
+  // (2026-12-16) depthR 0.8: a real half press is 0.59R or bigger in every log; a stroke of 0.5R is a wobble and gets no cross (lib/verdictTiming.ts MIN_REAL_STROKE_R)
+  'half reps (not counted)':   [{ kind: 'rest', sec: 2 }, { kind: 'reps', sec: 28, period: 3.5, depthR: 0.8, topReach: 0.9, engine: true }, { kind: 'rest', sec: 3 }],
   'full reps (counted)':       [{ kind: 'rest', sec: 2 }, { kind: 'reps', sec: 28, period: 3.5, engine: true }, { kind: 'rest', sec: 3 }],
   'hands out of frame at top': [{ kind: 'rest', sec: 2 }, { kind: 'reps', sec: 30, period: 4, cutTop: true }, { kind: 'rest', sec: 3 }],
   'too close (person lost)':   [{ kind: 'rest', sec: 2 }, { kind: 'reps', sec: 6, period: 3.5, engine: true }, { kind: 'lost', sec: 4 }, { kind: 'reps', sec: 6, period: 3.5, depthR: 0.5 }, { kind: 'lost', sec: 4 }, { kind: 'reps', sec: 8, period: 3.5, depthR: 0.5 }, { kind: 'lost', sec: 6 }, { kind: 'rest', sec: 2 }],

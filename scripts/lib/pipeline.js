@@ -34,6 +34,7 @@ function withClock(fn) {
  * opts: { exerciseId, personMissingFromTrack: true, tickMs: 200, endMs, facing, trackingCue(t)->string|null,
  *         engineFromLog: true = the engine's half-rep events are the REAL [ATTEMPT-MISSED] lines of the log (a log from the new native build) instead of the mirror,
  *         round11: true = the round-11 flow (BEFORE the 2026-11-27 fixes: no start-zone filter, a stroke answered only after it was reported, judging out of position),
+ *         round14: true = the flow BEFORE the 2026-12-16 fixes (no stroke-size filter, a held cross is due as soon as a reading is in the start zone)
  *         round13: true = the flow BEFORE the 2026-11-28 fixes (no stuck-rep watch, no cross for a rep the engine threw away, "Full movement" for full-depth strokes,
  *                  a half rep after a rest withheld when a reading on the way up came in) }
  * Returns { rows: [{ t, match, conf, guide, ... }], verdicts: [{ t, show, reason }], old: { conf: [{t, v}], x: [...], cue: [...] } }
@@ -72,12 +73,13 @@ function run(events, opts = {}) {
     const silent = NS.createSilentWatch();
     const r12 = opts.round11 !== true;
     const r14 = r12 && opts.round13 !== true;
+    const r15 = r14 && opts.round14 !== true && opts.round13 !== true;   // (2026-12-16) stroke-size filter, finish level for a cross
     // the stuck-rep watch is for the exercises whose engine waits for a start-position gate (the shoulder presses): only they can get stuck in a rep
     const GATED = !!((require('../../constants/exerciseDefinitions.ts').EXERCISE_DEFINITIONS[exerciseId] || {}).startPositionGate);
     let watch = null, softReps = 0;
     const pos = NS.createPositionWatch();
     const ignored = [], positionLog = [];
-    let pendingCross = null, lastMetric = null, lines = null, unreliableAt = -1e12;
+    let pendingCross = null, lastMetric = null, lines = null, unreliableAt = -1e12, lastRest = null;
     const deliverCross = (reason, at, why, val, src, strokeOnPath, newStroke) => {
       const now = getClock();
       silent.noteAnswered(now);
@@ -91,10 +93,15 @@ function run(events, opts = {}) {
       verdicts.push({ t: now - 1e12, show: v.show, reason: v.reason, src: src || 'missed', score: mm.result().score, eventAt: at - 1e12, heldMs: now - at, why, metric: val, onPath: !!strokeOnPath });
     };
     const flushCross = (why) => { if (pendingCross) { const p = pendingCross; pendingCross = null; deliverCross(p.reason, p.at, why, lastMetric ? lastMetric.v : null); } };
+    // the cross timing as it was before 2026-12-16: due as soon as a reading is in the start zone (73.6 for a press)
+    const crossDueStart = (p, now, value, d) => { if (VT.backAtStart(value, d)) return { due: true, why: 'the arms are back at the start position' }; return VT.crossDue(p, now, value === null ? null : (VT.backAtFinish(value, d) ? value : -1e9), d); };
     const startLines = () => lines;   // { topAngle, repExitThreshold } from the [METRIC] lines (the same numbers app/formcheck.tsx reads from the definition)
     const handleMissed = (m) => {
       const now = getClock();
-      if (watch && !m.now && watch.lateEngineHalf()) { ignored.push({ t: now - 1e12, src: 'engine-late', reached: m.reached }); return; }
+      // (2026-12-16) no "late engine event" rule any more: with the arm number only 2.5 times a second the screen cannot know that a new stroke has not started, and
+      // it dropped a real half rep right after another one (12-16 log, 07:49.4). The stroke-size rule below handles the wobbles instead.
+      // (2026-12-16) a stroke smaller than a real half rep (the engine tells its size, in rep spans) is the arms wobbling: no result
+      if (r15 && m.reason === 'short_bottom' && !m.now && VT.tinyStroke(m.size)) { ignored.push({ t: now - 1e12, src: 'engine-small', reached: m.reached, size: m.size }); if (watch) watch.engineHalf(now); return; }
       if (watch) watch.engineHalf(now);
       // (2026-11-27) a half rep that never left the start zone is barely moving: no result, nothing changes (app/formcheck.tsx missed listener)
       if (r12 && !opts.noStartZone && m.reason === 'short_bottom' && startLines() && !VT.leftStartZone(m.reached, startLines())) { ignored.push({ t: now - 1e12, src: 'engine', reached: m.reached }); return; }
@@ -102,7 +109,7 @@ function run(events, opts = {}) {
       flushCross('a newer stroke arrived');
       if (opts.immediateCross) { deliverCross(m.reason, now, 'immediate (the old behaviour)', lastMetric ? lastMetric.v : null); return; }
       if (m.now) { deliverCross(m.reason, now, 'the engine threw the rep away at its end (phantom: it barely passed the rep line)', lastMetric ? lastMetric.v : null, 'phantom', false); return; }
-      pendingCross = { reason: m.reason, at: now, size: m.size, reached: m.reached, onPath: m.reason === 'short_bottom' && !!startLines() && VT.deepHalfRep(m.reached, startLines()) };
+      pendingCross = { reason: m.reason, at: now, size: m.size, reached: m.reached, rest: (lastRest && now - lastRest.t < 4000) ? lastRest.v : undefined, onPath: m.reason === 'short_bottom' && !!startLines() && VT.deepHalfRep(m.reached, startLines()) };
     };
     const mirror = MIRROR.createMissedAttemptMirror({ onMissed: (m) => { if (!opts.engineFromLog) handleMissed(m); } });
     const attempts = [];
@@ -134,7 +141,7 @@ function run(events, opts = {}) {
         const val = lastMetric && now - lastMetric.t < 700 && (opts.round11 === true || lastMetric.t >= pendingCross.at - 30) ? lastMetric.v : null;
         // opts.timing === 'r12': the round-12 timing (BEFORE this round: no expected return time, a held cross only checked on the 200 ms tick)
         const oldHold = (opts.round11 || opts.timing === 'r12') && !(val !== null && VT.backAtStart(val, lines || { topAngle: 84, repExitThreshold: 58 })) && now - pendingCross.at < VT.CROSS_MAX_WAIT_MS;
-        const d = oldHold ? { due: false } : lines ? VT.crossDue(pendingCross, now, val, lines) : { due: true, why: 'no start line' };
+        const d = oldHold ? { due: false } : lines ? (r15 ? VT.crossDue(pendingCross, now, val, lines) : crossDueStart(pendingCross, now, val, lines)) : { due: true, why: 'no start line' };
         const mLow = m.haveData && m.notTrying;
         if (d.due && pendingCross.onPath && mLow && (r14 ? !(val !== null && VT.backAtStart(val, lines)) : val === null) && /about back/.test(d.why || '')) { /* wait for a reading (the same rule as app/formcheck.tsx) */ }
         else if (d.due) { const p = pendingCross; pendingCross = null; deliverCross(p.reason, p.at, d.why, val, undefined, p.onPath && !!lines && VT.backAtStart(val, lines)); }
@@ -205,13 +212,13 @@ function run(events, opts = {}) {
         setClock(1e12 + events[i].t);
         counter.feedLog(line, getClock()); counterO.feedLog(line, getClock());
         mm.feed(line); rd.feed(line); rdO.feed(line);
-        { const mv = /^\[METRIC\][^\n]*? value=([-\d.]+)/.exec(line) || /^\[REP-TRACE\][^\n]*?angle=([-\d.]+)/.exec(line); if (mv) { lastMetric = { v: parseFloat(mv[1]), t: getClock() };
-            if (r14 && lines && GATED) { if (!watch) watch = RW.createRepWatch({ enter: lines.repEnterThreshold, startLevel: VT.startLevel(lines), barely: Math.abs(lines.repEnterThreshold - 55) * 0.18 }); const rmin = /repMinAngle=([-\d.]+)/.exec(line); watch.sample(getClock(), lastMetric.v, line.startsWith('[REP-TRACE]') || / state=down /.test(line), rmin ? parseFloat(rmin[1]) : undefined); } if (!opts.round11 && pendingCross && lines && opts.timing !== 'r12') { const val = lastMetric.v; if (VT.backAtStart(val, lines) && lastMetric.t >= pendingCross.at - 30) { const p = pendingCross; pendingCross = null; deliverCross(p.reason, p.at, 'the arms are back at the start position', val, undefined, p.onPath && VT.backAtStart(val, lines)); } } }
+        { const mv = /^\[METRIC\][^\n]*? value=([-\d.]+)/.exec(line) || /^\[REP-TRACE\][^\n]*?angle=([-\d.]+)/.exec(line); if (mv) { lastMetric = { v: parseFloat(mv[1]), t: getClock() }; if (lines && lastMetric.v >= VT.startLevel(lines) && (!lastRest || lastMetric.v > lastRest.v || getClock() - lastRest.t > 3000)) lastRest = { v: lastMetric.v, t: getClock() };
+            if (r14 && lines && GATED) { if (!watch) watch = RW.createRepWatch({ enter: lines.repEnterThreshold, startLevel: VT.startLevel(lines), finishLevel: r15 ? VT.finishLevel(lines) : undefined, barely: Math.abs(lines.repEnterThreshold - 55) * 0.18, span: Math.abs(lines.topAngle - 55) }); const rmin = /repMinAngle=([-\d.]+)/.exec(line); watch.sample(getClock(), lastMetric.v, line.startsWith('[REP-TRACE]') || / state=down /.test(line), rmin ? parseFloat(rmin[1]) : undefined); } if (!opts.round11 && pendingCross && lines && opts.timing !== 'r12') { const val = lastMetric.v; if ((r15 ? VT.crossDue(pendingCross, getClock(), val, lines).due && VT.backAtStart(val, lines) : VT.backAtStart(val, lines)) && lastMetric.t >= pendingCross.at - 30) { const p = pendingCross; pendingCross = null; deliverCross(p.reason, p.at, 'the arms are back at the start position', val, undefined, p.onPath && VT.backAtStart(val, lines)); } } }
           const ml = /^\[METRIC\].*? enter=([-\d.]+) exit=([-\d.]+) .*? top=([-\d.]+)/.exec(line); if (ml) lines = { repEnterThreshold: parseFloat(ml[1]), repExitThreshold: parseFloat(ml[2]), topAngle: parseFloat(ml[3]) };
           if (/^\[REP\] rejected .{1,3} tracking unreliable/.test(line)) unreliableAt = getClock();
           const ph = r14 && /^\[REP\] rejected .*?peak=([-\d.]+)\).*\(phantom\)/.exec(line);
           if (ph) { const already = watch ? watch.nativeRejected() : false; if (!already) { flushCross('a newer stroke arrived'); handleMissed({ reason: 'short_bottom', reached: parseFloat(ph[1]), needed: lines ? lines.repEnterThreshold : 50, now: true }); } } }
-        { const em = opts.engineFromLog && /^\[ATTEMPT-MISSED\] (?!from )\S+ (short_\w+) reached=([-\d.]+) needed=([-\d.]+)/.exec(line); if (em) handleMissed({ reason: em[1], reached: parseFloat(em[2]), needed: parseFloat(em[3]) }); }
+        { const em = opts.engineFromLog && /^\[ATTEMPT-MISSED\] (?!from )\S+ (short_\w+) reached=([-\d.]+) needed=([-\d.]+)/.exec(line); if (em) handleMissed({ reason: em[1], reached: parseFloat(em[2]), needed: parseFloat(em[3]), size: (/size=([\d.]+)R/.exec(line) || [])[1] ? parseFloat(/size=([\d.]+)R/.exec(line)[1]) : undefined }); }
         if (/^\[TRACK\] person lost/.test(line)) st.lost = true;
         if (/^\[TRACK\] person back/.test(line)) st.lost = false;
         if (line.startsWith('[METRIC]')) st.lost = false;

@@ -439,3 +439,61 @@ New: `test-rep-results.js` (every log, BEFORE / AFTER, the rules, the table), `s
 
 ## Test on your phone
 Do one shoulder press set the way you did today (elbows level at the bottom), with a few half presses and a pause in the middle, then send the log. Every press should get its check right away, every half press "Go higher", and nothing while you stand still.
+
+
+---
+# Round 15 (2026-12-16): three results for two half presses, results too early, results hidden by the badge before, demo Close button, starting rank stuck at Bronze I
+Merged origin/overnight-build first (clean). The log is the shoulder press set of 2026-12-16 (02:07:35-02:08:14 in the phone's time zone), saved as `scripts/fixtures/shoulder-press-2026-12-16.log.txt`. This time the start-position change worked: every counted press says `gate ... (need>=0.000)` and there was no stuck stretch (the stuck-rep watch never had to count a press).
+
+## 1. The camera: what the log shows for each problem
+**Problem 1: 2 half presses, 3 results.** At 07:47.5-49.4 the engine reported four strokes: 74.2 (size 0.52R), 67.9 (0.69R), 73.3 (0.43R) and 69.2 (0.59R). Two are real half presses (67.9 and 69.2). The 73.3 one is the arms drifting between them (0.43R, 8 frames: slow), but it went down to 73.3 and the "barely moving" rule only looked at whether it went under the start zone line (73.6), so it passed by 0.3 degrees and got its own cross. Fix: the engine says how big each stroke was (the `size=...R` in its log line). Over every real log, real half presses are 0.59R and bigger and wobbles are 0.52R and smaller (11-27: real 0.72-1.29, wobbles 0.39-0.52; 11-27b real 0.67-1.08; 12-16: real 0.59-1.01, wobbles 0.43-0.52), so a stroke under 0.55R now gets nothing. Same rule for the screen's own half-press detection. Before 3 results in that stretch, after 2.
+
+**Problem 2: a result too early, at the top of the rep.** The cross for a half press was shown the first moment a reading was back in the "start zone" (73.6, 60% of the way up). A shallow half press (down to 69-73) turns right at the edge of that zone, so at 07:49.4 the cross came 11 ms after the engine's event while the arms were at 78.0 and still going up (the next reading 0.4 s later was 86). Same at 07:48.2 (76.7). Fix: a cross now waits until the arms are back NEAR YOUR RACK: 3 under the highest reading of the last 3 s, at most 80 (85% of the way). If you rest lower (this log: 75-77 for 8 s) it uses your own rack. If a reading shows the arms still on the way up (a slow, controlled return) it keeps waiting for the next one; only if no reading comes at all does it show after 0.6 s. The "when does the rep end" yardstick in the tests is now "arms back near the rack" too. Before: 2 crosses fired with the arms still on the way up. After: 0. The other crosses land 0 to 0.2 s after the arms are back near the rack. Cost: with the arm number arriving only 2.5 times a second outside a rep, a cross can come up to 0.4 s later than before when the arms were back early (the engine's own check is unchanged). To fix that fully, native would have to report the arm number more often during a stroke (see section 5).
+
+**Problem 3: a result is showing, the next rep starts, and it gets nothing.** I could not find a log line that shows it (every engine event in this log got a `[COACH]` line or a documented ignore), so I looked for a cause in the code and found a real race: the result badge (`RepFeedback`) calls `onComplete` when ITS animation ends, and the screen answered `setFeedback(null)`. If the next rep's result had just been set (reps come every 1.2-2 s, a badge lives about 1.5-2 s), the old badge's end cleared the NEW result before it was drawn. The log would still say the verdict was shown. Now the badge clears only its own result (`test-feedback-race.js` replays the exact sequence: before it clears the new one, after it does not). Second cause fixed: a cross for the next rep could be hidden by the "one verdict per 0.35 s" rule when it came within 0.35 s of the previous result; every engine half-rep cross is now known to be a new stroke, so that rule no longer applies to it. A third thing I removed: my "late engine event" rule from last round, which dropped a REAL half press right after another one (in this log, the one at 07:49.4 under the new timing).
+
+**Problem 4: one full rep missed.** Every press that went all the way down got its check in this log: 6 full presses (07:37.8, 39.4, 43.7, 45.0, 54.5, 08:06.2), 6 checks. The only thing that looks like a missed press is at 07:36.1, right after "Ready. Go!" (07:35.4): you were holding the arms overhead when Go came (the arm number 41.7), the engine rejected that as a start position (`SETTLE rejected - candidate=41.739 required>=57.900`), then you lowered and pressed; its rep check said `peakGate=0.088` (the elbows never went above the shoulders in that stroke), so it was your arms coming down from overhead, not a press, and the engine rightly did not count it. If you remember a different press that did not count, tell me roughly when (seconds after Go) and I will look at that spot. I cannot fix "arms overhead at Go" from the screen; the engine's start-position check would have to accept it (native).
+
+### This log, every stroke, before and after
+"+0.20 s" = how long after the arms were back near the rack the result came. BEFORE = the code on your phone.
+
+| # | When | What he did | Should get | BEFORE (on his phone) | AFTER |
+|---|---|---|---|---|---|
+| 1 | 02:07:37.8 | full press (down to 29.8) | one check | CHECK (+0.20 s) | CHECK (+0.20 s) |
+| 2 | 02:07:39.4 | full press (down to 41.8) | one check | CHECK (+0.21 s) | CHECK (+0.21 s) |
+| 3 | 02:07:40.6 | half press (down to 68.3) | one cross "Go higher" | X "Go higher" (+0.00 s) | X "Go higher" (+0.00 s) |
+| 4 | 02:07:42.2 | half press (down to 62.3) | one cross "Go higher" | X "Go higher" (+0.00 s) | X "Go higher" (+0.00 s) |
+| 5 | 02:07:43.7 | full press (down to 41.2) | one check | CHECK (+0.22 s) | CHECK (+0.22 s) |
+| 6 | 02:07:45.0 | full press (down to 42.2) | one check | CHECK (+0.20 s) | CHECK (+0.20 s) |
+| 7 | 02:07:45.8 | wobble (down to 71.2) | nothing | nothing | nothing |
+| 8 | 02:07:47.8 | half press (down to 67.9) | one cross "Go higher" | X "Go higher" + X "Go higher" (-0.80 s, +0.00 s) | X "Go higher" (+0.00 s) |
+| 9 | 02:07:49.0 | half press (down to 69.2) | one cross "Go higher" | X "Go higher" (-0.20 s) | X "Go higher" (+0.19 s) |
+| 10 | 02:07:54.5 | full press (down to 45.9) | one check | CHECK (+0.20 s) | CHECK (+0.20 s) |
+| 11 | 02:07:56.6 | half press (down to 70.6) | one cross "Go higher" | X "Go higher" (+0.00 s) | X "Go higher" (+0.00 s) |
+| 12 | 02:08:06.2 | full press (down to 42.1) | one check | CHECK (+0.20 s) | CHECK (+0.20 s) |
+| 13 | 02:08:07.0 | wobble (down to 71.2) | nothing | nothing | nothing |
+
+
+## 2. Workout screen demo video: only "Resume"
+The demo drawer (`assets/app screens/instepdrawer.html`) had "Close" and "Resume" doing the same thing. "Close" is gone and "Resume" fills the whole row. Smallest change to the design file (one button and its handler removed). `test-demo-resume.js` loads the real file and taps it (`.scratch/demo-drawer-resume.png`).
+
+## 3. Starting rank stuck at Bronze I
+13 push-ups, 3 pull-ups and 30 squats is 4 strength points: Bronze III by `computeRank`, as you said. You got Bronze I because the numbers never reached the app (`strengthPoints` 0 forces Bronze I). The old capture script read the numbers back off the screen (it looked for the card whose label colour is rgb(17,17,20), then the 38 px text). I drove the real strength page in a browser like a person (wheel on the value wheel, tap the arrow): the old script posted nothing at all, not one number.
+Now the page reports its own numbers: the page's logic class (DCLogic) calls `componentDidMount` / `componentDidUpdate` on every change, and the new script wraps those and reads `this.state.vals` directly (exact numbers, no reading of colours or sizes). It posts when the numbers settle (150 ms after the last change, and at once before any tap, so "Get my rank" can never beat it) as `savals:{...}`, the same message as before. A move marked "Not sure" counts as 0.
+`test-strength-capture.js`: BEFORE (old script) posts nothing, rank Bronze I. AFTER: 13 / 3 / 30 captured exactly, rank Bronze III; a stronger set (30 push-ups, 10 pull-ups, 40 squats, 180 lb x 5 deadlift) captured exactly and ranks higher; nothing entered still gives Bronze I; "Not sure" counts as 0. It also uses the app's real `computeRank`, cut out of `app/onboarding.tsx`.
+
+## 4. Tests
+New: `test-feedback-race.js`, `test-demo-resume.js`, `test-strength-capture.js` (+ `scripts/lib/strength-drive.js`). Extended: `test-rep-results.js` (the 12-16 log is now a strict log: right result for every stroke, nothing too early, 2 results for the 2 half presses, plus the table), `scripts/lib/rep-truth.js` / `rep-replay.js` (wobbles expect no result; "early" measured at the moment of each cross from the arm number; the rep's finish = arms back near the rack). Updated for the new timing: `test-rep-timing.js`, `test-verdict-flow.js`, `test-one-result.js`, `test-half-reps-newbuild.js`, `test-movement-match.js`.
+
+## 5. What only native code can fix
+- A cross waits for the arms to be near the rack, but outside a rep the app only gets the arm number every 0.4 s. If the engine logged the arm number every 0.1 s while a stroke is in progress (it already does inside a rep), crosses could land within 0.1 s of the arms being back. That is a native change (needs a build).
+- "Arms overhead at Go": the engine's start-position check rejects it (see problem 4).
+- Still pending from earlier: the `[ATTEMPT-DROPPED]` log line.
+
+## Test on your phone
+One shoulder press set with a few half presses close together (like 07:47-49) and a few quick full presses after a result. Check: one cross per half press, none for a small wobble, results when the arms are back, every press answered. Then onboarding: enter 13 / 3 / 30 and look at the rank: Bronze III.
+
+## Tests: 123 of 126 pass. The 3 that fail are not from this round
+- `test-tab-headers.js`: expects the Home title to be a date in "Thursday, November 12" style, the clock now gives "Wed, Dec 16" (a date test that goes stale with the calendar; Window A's).
+- `test-workout-preview.js`: reads a screenshot from an old temp folder that no longer exists (hard-coded path; Window A's).
+- `test-onboarding-speed.js`: its "BEFORE" is `git show HEAD:app/onboarding.tsx`, and HEAD already contains the fix it measures, so "BEFORE reproduces" can only be true on an uncommitted tree (Window A's; the AFTER checks pass).

@@ -306,55 +306,49 @@ const STRENGTH_ICONS_JS = `
 })();
 `;
 
-// strengthassesment.html keeps its entered numbers in its own component
-// instance (this.state.vals), which the outer bootstrap script never
-// exposes on `window` — so nothing the user enters (or leaves at 0) ever
-// reached RN at all. THAT was the real bug behind "I skipped everything but
-// still got Silver": the rank was never computed from these answers in the
-// first place. Since we can't reach the instance directly, read it back off
-// the rendered DOM instead — only the ACTIVE exercise's wheel is mounted at
-// a time (renderVals() only builds `wheels` for `defs[at]`), so poll for
-// whichever card label is the "on" one (color #111114, vs #9a9aa2 off) and
-// read its wheel's big tabular-nums value(s), accumulating into a running
-// map keyed by exercise. Posts 'savals:<json>' any time that map changes —
-// by the time Continue is tapped, RN already has the latest numbers for all
-// 4 moves, not just whichever was on-screen last.
+// strengthassesment.html keeps its entered numbers in its own component instance (this.state.vals).
+// (2026-12-16: "13 push-ups, 3 pull-ups and 30 squats gave Bronze I" = nothing was captured, strengthPoints() was 0.) The numbers used to be READ BACK OFF THE
+// SCREEN: find the card label whose colour is rgb(17,17,20), find the 38px tabular-nums text, parse it. That depends on colours, font sizes and the page's exact
+// markup, and in the 2026-12-16 test it never posted a single number (the real page in a browser, driven like a person: the old script posts nothing).
+// Now the page reports its OWN state: the design's component class extends DCLogic (a global of the page's runtime), and every update of it goes through
+// DCLogic.prototype.componentDidUpdate / componentDidMount, so wrapping those hands us `this.state.vals` (the real numbers: { pushup:{reps}, pullup:{reps},
+// squat:{reps}, deadlift:{weight, reps} }) after EVERY change, with no DOM reading at all. A move marked "Not sure" counts as 0, like a skipped one. Posts
+// 'savals:<json>' whenever the numbers change; the same shape the app always got (answers.strength).
 const STRENGTH_CAPTURE_JS = `
 (function(){
-  var LABELS = { 'Push-ups': 'pushup', 'Pull-ups': 'pullup', 'Squats': 'squat', 'Deadlift': 'deadlift' };
-  var vals = { pushup: { reps: 0 }, pullup: { reps: 0 }, squat: { reps: 0 }, deadlift: { weight: 0, reps: 0 } };
-  var last = '';
+  if (window.__saCapture) return; window.__saCapture = 1;
+  var last = '', pending = null, timer = 0;
   function post(m){ try{ window.ReactNativeWebView.postMessage(m); }catch(e){} }
-  function num(t){ var n = parseInt(String(t).replace(/[^0-9]/g,''), 10); return isNaN(n) ? 0 : n; }
-  function poll(){
-    try {
-      var divs = document.querySelectorAll('#dc-root div');
-      var activeKey = null;
-      for (var i=0;i<divs.length;i++){
-        var el = divs[i];
-        if (el.children.length) continue;
-        var t = (el.textContent||'').trim();
-        var key = LABELS[t];
-        if (!key) continue;
-        var cs = getComputedStyle(el);
-        if (cs.color === 'rgb(17, 17, 20)') { activeKey = key; break; }
-      }
-      if (!activeKey) return;
-      var valueEls = document.querySelectorAll('#dc-root div[style*="38px"][style*="tabular-nums"]');
-      if (!valueEls.length) return;
-      if (activeKey === 'deadlift' && valueEls.length >= 2) {
-        vals.deadlift.weight = num(valueEls[0].textContent);
-        vals.deadlift.reps = num(valueEls[1].textContent);
-      } else {
-        vals[activeKey].reps = num(valueEls[0].textContent);
-      }
-      var enc = JSON.stringify(vals);
-      if (enc !== last) { last = enc; post('savals:' + enc); }
-    } catch(e){}
+  function n(x){ x = +x; return isFinite(x) && x > 0 ? Math.round(x) : 0; }
+  function send(st){
+    if (!st || !st.vals) return;
+    var v = st.vals, u = st.unsure || {};
+    function k(key){ return u[key] ? null : (v[key] || {}); }
+    var pu = k('pushup'), pl = k('pullup'), sq = k('squat'), dl = k('deadlift');
+    var out = { pushup: { reps: n(pu && pu.reps) }, pullup: { reps: n(pl && pl.reps) }, squat: { reps: n(sq && sq.reps) }, deadlift: { weight: n(dl && dl.weight), reps: n(dl && dl.reps) } };
+    pending = JSON.stringify(out);
+    // one message when the numbers settle (a wheel turn changes them every tick and each message re-draws the whole onboarding screen), and at once before any tap
+    clearTimeout(timer); timer = setTimeout(flush, 150);
   }
-  setInterval(poll, 260);
-  document.addEventListener('pointerup', function(){ setTimeout(poll, 30); }, true);
-  document.addEventListener('click', function(){ setTimeout(poll, 30); }, true);
+  function flush(){ clearTimeout(timer); if (pending !== null && pending !== last) { last = pending; post('savals:' + pending); } }
+  function hook(){
+    var L = window.DCLogic;
+    if (!L || !L.prototype) return false;
+    if (L.prototype.__saHooked) return true;
+    L.prototype.__saHooked = 1;
+    ['componentDidMount', 'componentDidUpdate'].forEach(function(name){
+      var orig = L.prototype[name];
+      L.prototype[name] = function(){
+        var r = orig ? orig.apply(this, arguments) : undefined;
+        try { send(this.state); } catch(e){}
+        return r;
+      };
+    });
+    return true;
+  }
+  ['pointerdown', 'click', 'touchstart'].forEach(function(ev){ document.addEventListener(ev, flush, true); });   // before any tap (the Get my rank button) is handled
+  // the page's runtime may not have defined DCLogic yet: try again for a few seconds
+  if (!hook()) { var tries = 0; var t = setInterval(function(){ if (hook() || ++tries > 150) clearInterval(t); }, 100); }
   true;
 })();
 `;
