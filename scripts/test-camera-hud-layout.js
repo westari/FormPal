@@ -34,7 +34,7 @@ for (const p of PHONES) {
     check(tag + ': the buttons sit under the top safe area', l.buttons.top >= p.top);
     if (!solo) {
       const rowMidBar = l.bar.top + l.bar.height / 2, rowMidTimer = l.timer.top + l.timer.height / 2;
-      check(tag + ': (2026-12-19) the buttons are above ONE row: the set bars and the timer pill share it (centred on the same line, the timer at the right end, the bars end before it with a gap), and the brackets start under the row', apart(btnBottom, Math.min(l.bar.top, l.timer.top)) && Math.abs(rowMidBar - rowMidTimer) <= 1 && l.timer.left >= l.bar.left + l.bar.width + 8 && l.timer.left + l.timer.width <= p.w - 31 + 1 && apart(Math.max(l.bar.top + l.bar.height, l.timer.top + l.timer.height), l.frame.top), JSON.stringify({ btnBottom, bar: l.bar, timer: l.timer, frame: l.frame.top }));
+      check(tag + ': (round 16) the set bars have their OWN row across the width, the timer pill is UNDER them (centred), and the brackets start under the timer', apart(btnBottom, l.bar.top) && l.bar.left === 31 && l.bar.width === p.w - 62 && l.timer.top >= l.bar.top + l.bar.height + 6 && Math.abs(l.timer.left + l.timer.width / 2 - p.w / 2) <= 1 && apart(l.timer.top + l.timer.height, l.frame.top), JSON.stringify({ btnBottom, bar: l.bar, timer: l.timer, frame: l.frame.top }));
     } else {
       check(tag + ': the brackets start under the buttons (no set bar or timer in a solo form check)', apart(btnBottom, l.frame.top));
     }

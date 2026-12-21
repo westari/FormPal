@@ -105,8 +105,6 @@ const SPARKLE_DUO = require('../assets/icons/sparkle-duo.png');
 // The exact instepdrawer.html artboard — see its render call's own comment
 // for why this is the real file and not a native rebuild of it.
 const IN_STEP_DRAWER_HTML = require('../assets/app screens/instepdrawer.html');
-const CONF_SHOW_BELOW = 70;   // the camera confidence row shows only under this number
-const CONF_HIDE_FROM = 76;    // ...and goes away again from this one
 const DRAWER_HEIGHT = 580;
 // (2026-12-19) NO strip at the bottom any more: the demo drawer waits fully below the screen (nothing peeks up) and a small "Demo" pill opens it. The drawer's own top
 // 56 pt is still the handle you drag / tap to close it (DRAWER_HANDLE_H).
@@ -622,10 +620,8 @@ function TrackingMeter({ target, show, layout, guideText, spin, onHighChange, co
 }) {
   const [display, setDisplay] = useState(initialDisplay ?? 0);
   const [infoOpen, setInfoOpen] = useState(false);
-  // (2026-12-19) the confidence row (info icon, %, bar) is shown only when the number is LOW: it appears under CONF_SHOW_BELOW and goes away again from CONF_HIDE_FROM
-  // (two numbers, so it does not flicker around 70). When it is fine there is nothing to read: only the Guide line, or no pill at all.
-  const [lowRow, setLowRow] = useState((initialDisplay ?? 0) < CONF_SHOW_BELOW);
-  useEffect(() => { setLowRow((v) => (v ? display < CONF_HIDE_FROM : display < CONF_SHOW_BELOW)); }, [display]);
+  // (round 16) the camera confidence row (info icon, %, bar) and the Guide line are ALWAYS on screen, in the workout and in the form check (round 15 hid the row when
+  // the number was high: Ari wants it always there)
   const smoother = useRef(createMeterSmoother()).current;
   const targetRef = useRef(target);
   targetRef.current = target;
@@ -664,8 +660,7 @@ function TrackingMeter({ target, show, layout, guideText, spin, onHighChange, co
     return () => clearTimeout(id);
   }, [infoOpen]);
   if (!show) return null;
-  const rowOn = lowRow;
-  if (!guideText && !rowOn) return null;   // nothing to say: no pill on screen
+  const rowOn = true;
   const level = display >= 75 ? C.good : display <= 35 ? C.warn : '#FFFFFF';
   return (
     <View pointerEvents="box-none" style={{ position: 'absolute', top: layout.pill.top, left: layout.pill.left, width: layout.pill.width }}>
@@ -2321,7 +2316,7 @@ function logLineStyle(type: ReturnType<typeof logLineType>) {
 // ─── Styles ───────────────────────────────────────────────────────────────────
 const s = StyleSheet.create({
   root:       { flex: 1, backgroundColor: '#000' },
-  topBar:     { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingBottom: 8 },
+  topBar:     { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', paddingHorizontal: 16, paddingBottom: 8 },
   finishTxt:  { fontSize: 16, lineHeight: 20, fontWeight: '600', color: '#FFFFFF' },
   topBtn:     { width: HUD_BTN, height: HUD_BTN, alignItems: 'center', justifyContent: 'center' },
   // the centre pill (Ari's design): Guide line on top, info icon + % + bar under it. SF Pro (the system font).
@@ -2334,7 +2329,7 @@ const s = StyleSheet.create({
   pillTrack:  { width: 96, height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.18)', overflow: 'hidden' },
   pillFill:   { height: 4, borderRadius: 2 },
   pillInfo:   { fontSize: 14, lineHeight: 19, color: 'rgba(255,255,255,0.92)', paddingHorizontal: 18, paddingVertical: 12, textAlign: 'center' },
-  title:      { flex: 1, textAlign: 'center', marginHorizontal: 10, fontFamily: F.bold, fontSize: 15, color: C.text, letterSpacing: 0.2 },
+  title:      { flex: 1, textAlign: 'center', lineHeight: HUD_BTN, marginHorizontal: 10, fontFamily: F.bold, fontSize: 15, color: C.text, letterSpacing: 0.2 },
   cameraLockWrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
   meterPill:  { alignSelf: 'center' },
   meterInner: { alignItems: 'center', paddingHorizontal: 22, paddingVertical: 10 },

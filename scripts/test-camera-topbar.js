@@ -41,6 +41,11 @@ const labels = (C) => S.pressables(C).filter(S.visible).map((n) => S.textOf(n));
   check('every one still does its own job: sound -> mute, flash -> flash, flip -> flip, back -> back', JSON.stringify(calls) === JSON.stringify(['mute', 'flash', 'flip', 'back']), JSON.stringify(calls));
   S.press(r.container, '[xmark]'); await sleep(30);
   check('the X closes the menu again', labels(r.container).length === 2);
+  // (round 16) opening the menu makes the right-hand column taller: the back button must stay in the top-left corner, not slide down to the middle of that column
+  { const r3 = mount(true); await sleep(30); S.press(r3.container, '[ellipsis]'); await sleep(30);
+    const rootNode = S.all(r3.container).find((n) => n.props && n.props.style && S.flat(n.props.style).flexDirection === 'row' && S.flat(n.props.style).justifyContent === 'space-between');
+    check('menu open: the top row aligns its children to the TOP (back button stays top-left; it used to be centred against the taller menu column)', !!rootNode && S.flat(rootNode.props.style).alignItems === 'flex-start', rootNode && JSON.stringify(S.flat(rootNode.props.style)));
+    r3.render(null); }
   S.press(r.container, '[ellipsis]'); await sleep(30);
   const before = labels(r.container).length;
   r.render(React.createElement(__hudParts.TopBar, { topPad: 65, tracking: false, title: '', onBack() {}, audioEnabled: true, onMute() {}, flashActive: false, onFlash() {}, onFlip() {} })); await sleep(40);

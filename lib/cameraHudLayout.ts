@@ -16,10 +16,10 @@ export const HUD_BTN_TOP = 6;               // below the top safe area
 export const HUD_BAR_TOP_OFFSET = 65;       // set bar top, below the top safe area
 export const HUD_BAR_HEIGHT = 10;          // each set is its own thin glass pill (Ari 2026-11-16 evening; 2026-12-16 calmer: 10 pt, was 18)
 export const HUD_BAR_GAP = 8;              // the gap between the set pills
-export const HUD_TIMER_GAP = 10;            // (2026-12-19) the timer pill is on the SAME ROW as the set bars, at the right end: this much between the last bar and it
+export const HUD_TIMER_TOP_OFFSET = 86;     // (round 16) the timer pill is UNDER the set bars again, centred (it was beside them in round 15): top, below the top safe area
 export const HUD_TIMER_HEIGHT = 26;
-export const HUD_TIMER_WIDTH = 70;
-export const HUD_FRAME_TOP_WORKOUT = 100;   // brackets top, below the top safe area (workout: bar + timer above; 2026-12-16: they are smaller, so the frame starts higher)
+export const HUD_TIMER_WIDTH = 78;
+export const HUD_FRAME_TOP_WORKOUT = 134;   // brackets top, below the top safe area (workout: bar + timer above; 2026-12-16: they are smaller, so the frame starts higher)
 export const HUD_FRAME_TOP_SOLO = 62;       // solo: no bar or timer, the brackets start right under the buttons
 export const HUD_PILL_WIDTH = 240;         // (Ari 2026-11-27: back to 240, he does not like the wide pill; every Guide line is 3 words or fewer instead, so it fits on one line) FIXED width, placed from the screen's own middle, so it is centred exactly (content-sized glass drifted off centre on the phone)
 export const HUD_PILL_TOP_IN_FRAME = 12;   // the pill sits near the top of the brackets, out of the way of the body
@@ -59,9 +59,9 @@ export function hudLayout(o: { width: number; height: number; insetTop: number; 
   const orbHeight = Math.max(0, frameTop + frameHeight - orbTop);
   return {
     buttons: { top: T + HUD_BTN_TOP },
-    // (2026-12-19) ONE row: the set bars take the width, the timer pill sits at the right end of the same row (centred on the bars' height)
-    bar: { top: T + HUD_BAR_TOP_OFFSET, left: HUD_SIDE, width: W - 2 * HUD_SIDE - HUD_TIMER_WIDTH - HUD_TIMER_GAP, height: HUD_BAR_HEIGHT },
-    timer: { top: T + HUD_BAR_TOP_OFFSET + Math.round((HUD_BAR_HEIGHT - HUD_TIMER_HEIGHT) / 2), left: W - HUD_SIDE - HUD_TIMER_WIDTH, width: HUD_TIMER_WIDTH, height: HUD_TIMER_HEIGHT },
+    // (round 16) the set bars have their own row across the width; the timer pill is under them, centred
+    bar: { top: T + HUD_BAR_TOP_OFFSET, left: HUD_SIDE, width: W - 2 * HUD_SIDE, height: HUD_BAR_HEIGHT },
+    timer: { top: T + HUD_TIMER_TOP_OFFSET, left: Math.round((W - HUD_TIMER_WIDTH) / 2), width: HUD_TIMER_WIDTH, height: HUD_TIMER_HEIGHT },
     frame: { top: frameTop, bottom: frameBottomFromScreen, left: HUD_SIDE, right: HUD_SIDE, height: frameHeight },
     pill: { top: pillTop, left: Math.round((W - pillWidth) / 2), width: pillWidth, maxHeight: HUD_PILL_MAX_HEIGHT },
     count: { top: H - countBottom - HUD_COUNT_HEIGHT, left: 0, width: W, height: HUD_COUNT_HEIGHT },
