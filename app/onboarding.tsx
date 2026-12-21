@@ -3,7 +3,7 @@ import { CAMERA_TIPS_KEY, cameraTipsRoute } from '../lib/cameraTips';
 import {
   View, Text, StyleSheet, TouchableOpacity, Platform, ScrollView,
   Animated, PanResponder, Image, TextInput, Pressable, Easing, KeyboardAvoidingView, Alert, Dimensions,
-  unstable_batchedUpdates,
+  unstable_batchedUpdates, Linking,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Asset } from 'expo-asset';
@@ -16,7 +16,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { WebView } from 'react-native-webview';
 import Svg, { Path as SvgPath, Text as SvgText, Circle as SvgCircle } from 'react-native-svg';
-import { useRouter } from 'expo-router';
+import { useRouter, router as appRouter } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import AppBackground from '../components/AppBackground';
 import { LiquidGlassButton } from '../components/LiquidGlass';
@@ -36,6 +36,7 @@ import { computeGoalPlan } from '../lib/onboardingGoals';
 import { hasGiftOfferBeenShown, markGiftOfferShown } from '../lib/giftOffer';
 import { loadPlan } from '../lib/planStorage';
 import { CUE_ORB_JS, CUE_ORB_CSS } from '../lib/cueOrb';
+import { paywallExtrasJs } from '../lib/paywallExtras';
 import { setTrialReminderPick, askTrialReminderPermission, scheduleTrialReminder } from '../lib/trialReminder';
 import type { Plan as PlanT } from '../types/plan';
 // BUG FOUND (device crash, confirmed via the real error overlay — "Cannot
@@ -2159,7 +2160,7 @@ function OnboardingWebScreen({ htmlKey, onAdvance, onBack, onEditInfo, onEditVal
   ];
   const dcExtra =
     htmlKey === 'generatePlan' ? GENERATE_PLAN_INJECT :
-    htmlKey === 'paywall' || htmlKey === 'giftOffer' ? ((fitBothKeys.includes(htmlKey) ? FIT_BOTH_INJECT : '') + '\n' + PAYWALL_TIDY_JS) :
+    htmlKey === 'paywall' || htmlKey === 'giftOffer' ? ((fitBothKeys.includes(htmlKey) ? FIT_BOTH_INJECT : '') + '\n' + PAYWALL_TIDY_JS + (htmlKey === 'paywall' ? '\n' + paywallExtrasJs() : '')) :
     htmlKey === 'trialTimeline' ? (FIT_BOTH_INJECT + '\n' + TRIAL_TIDY_JS) :
     fitBothKeys.includes(htmlKey) ? FIT_BOTH_INJECT :
     undefined;
@@ -2190,6 +2191,8 @@ function OnboardingWebScreen({ htmlKey, onAdvance, onBack, onEditInfo, onEditVal
             if (m === 'onbback') { Haptics.selectionAsync(); onBack(); return; }
             if (m === '__tap' || m === '__tick') { Haptics.selectionAsync(); return; }
             if (m === 'rendered') { reveal(); return; }
+            if (m === 'cameralist') { Haptics.selectionAsync(); appRouter.push('/camera-exercises' as any); return; }
+            if (m.indexOf('openurl:') === 0) { Haptics.selectionAsync(); void Linking.openURL(m.slice(8)).catch(() => {}); return; }
             if (m.indexOf('pwscroll:') === 0) { console.log('[PAYWALL] auto-scroll: ' + m.slice(9)); return; }
             if (m.indexOf('remindpick:') === 0) { setTrialReminderPick(Number(m.slice(11))); return; }
             if (m.indexOf('editinfo') === 0) { onEditInfo?.(m.split(':')[1] || 'weight'); return; }

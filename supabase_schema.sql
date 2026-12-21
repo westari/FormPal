@@ -90,6 +90,17 @@ alter table public.gift_offer_shown enable row level security;
 create policy "own gift_offer_shown select" on public.gift_offer_shown for select using (auth.uid() = user_id);
 create policy "own gift_offer_shown insert" on public.gift_offer_shown for insert with check (auth.uid() = user_id);
 
+-- ─── Exercise requests ("Ask us to add it"): what exercise, when, from which account ───
+create table if not exists public.exercise_requests (
+  id         bigint generated always as identity primary key,
+  user_id    uuid not null references auth.users(id) on delete cascade,
+  exercise   text not null,
+  created_at timestamptz not null default now()
+);
+alter table public.exercise_requests enable row level security;
+create policy "own exercise_requests select" on public.exercise_requests for select using (auth.uid() = user_id);
+create policy "own exercise_requests insert" on public.exercise_requests for insert with check (auth.uid() = user_id);
+
 -- ─── Storage: private bucket for progress photos ─────────────────────────────
 -- Run this part too (Storage policies are SQL, same editor). Objects are
 -- stored at path "<user_id>/<timestamp>.jpg" — the policies below check that

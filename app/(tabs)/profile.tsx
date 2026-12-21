@@ -40,6 +40,7 @@ import { useCustomizationStore } from '../../store/customizationStore';
 import { useAudioSettingsStore } from '../../store/audioSettingsStore';
 import { supabase } from '../../constants/supabase';
 import Constants from 'expo-constants';
+import { versionLine } from '../../lib/buildVersion';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { PlanProfile } from '../../types/plan';
 
@@ -105,7 +106,7 @@ export default function ProfileScreen() {
       details,
       audio: { enabled: audio.audioEnabled, voiceFrequency: audio.voiceFrequency },
       insets: { top: insets.top, bottom: insets.bottom, tabCover: tabBarCover(insets.bottom) },
-      appVersion: `FormPal ${Constants.expoConfig?.version ?? ''}${Constants.expoConfig?.ios?.buildNumber ? ` (${Constants.expoConfig.ios.buildNumber})` : ''}`.trim(),
+      appVersion: versionLine(),
     });
     lag.mark('dataReady');
     push();

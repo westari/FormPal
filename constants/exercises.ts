@@ -15,6 +15,7 @@
  * _exerciseIdsRegisteredWithNativeBridge check near EXERCISE_CATALOG below.
  */
 
+import { hasCameraCoaching } from './cameraExercises';
 import { creditsFor } from './muscleWeights';
 import type { ExerciseType } from '../modules/athlt-camera/src/index';
 
@@ -1125,6 +1126,9 @@ for (const def of EXERCISE_CATALOG as unknown as { id: string; muscles: unknown[
   const credits = creditsFor(def.id);
   if (credits) def.muscles = credits;
 }
+
+// (round 16) The camera badge comes from ONE list (constants/cameraExercises.ts). An exercise taken off that list stays in the catalog (it can still be logged) but is not form-checkable.
+for (const def of EXERCISE_CATALOG as unknown as { id: string; isFormCheckable: boolean }[]) def.isFormCheckable = hasCameraCoaching(def.id);
 
 // Compile-time proof every catalog exercise is also registered with the
 // native camera bridge's ExerciseType union (modules/athlt-camera/src/
