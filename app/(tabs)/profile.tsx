@@ -183,7 +183,7 @@ export default function ProfileScreen() {
       }
       case 'openUrl': {
         const url = String((msg as any).url || '');
-        if (url === PRIVACY_URL || url === TERMS_URL) void Linking.openURL(url).catch(() => {});
+        if (url === PRIVACY_URL || url === TERMS_URL) void Promise.resolve(Linking.openURL(url)).catch(() => {});
         break;
       }
       case 'shareReferral': {

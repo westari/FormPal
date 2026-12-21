@@ -247,8 +247,8 @@ export default function SaveProgressScreen({
         )}
         {!emailMode ? (
           <View style={[s.footer, { paddingBottom: Math.max(insets.bottom, 16) + 8 }]}>
-            <Pressable onPress={() => { void Linking.openURL(PRIVACY_URL).catch(() => {}); }} hitSlop={10} testID="save-privacy"><Text style={s.footTxt}>Privacy Policy</Text></Pressable>
-            <Pressable onPress={() => { void Linking.openURL(TERMS_URL).catch(() => {}); }} hitSlop={10} testID="save-terms"><Text style={s.footTxt}>Terms of Use</Text></Pressable>
+            <Pressable onPress={() => { void Promise.resolve(Linking.openURL(PRIVACY_URL)).catch(() => {}); }} hitSlop={10} testID="save-privacy"><Text style={s.footTxt}>Privacy Policy</Text></Pressable>
+            <Pressable onPress={() => { void Promise.resolve(Linking.openURL(TERMS_URL)).catch(() => {}); }} hitSlop={10} testID="save-terms"><Text style={s.footTxt}>Terms of Use</Text></Pressable>
           </View>
         ) : null}
       </Animated.View>

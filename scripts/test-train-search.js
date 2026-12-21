@@ -40,10 +40,10 @@ const data = { ...buildTrainData(plan, [], INS, new Date(2026, 10, 18, 9)), inse
   }
   await p.waitForTimeout(900);
   // scroll to the Practice Exercises search at the bottom
-  await p.evaluate(() => { const i = document.querySelector('input[placeholder="Search 120+ exercises"]'); const sc = i.closest('[data-scroll]'); sc.scrollTop = sc.scrollHeight; });
+  await p.evaluate(() => { const i = document.querySelector('input[placeholder^="Search "][placeholder$=" exercises"]'); const sc = i.closest('[data-scroll]'); sc.scrollTop = sc.scrollHeight; });
   await p.waitForTimeout(400);
   const snap = () => p.evaluate(() => {
-    const i = document.querySelector('input[placeholder="Search 120+ exercises"]'), sc = i.closest('[data-scroll]'), root = document.querySelector('[data-tr-canvas]');
+    const i = document.querySelector('input[placeholder^="Search "][placeholder$=" exercises"]'), sc = i.closest('[data-scroll]'), root = document.querySelector('[data-tr-canvas]');
     const r = i.getBoundingClientRect();
     return { scrollTop: Math.round(sc.scrollTop), canvasTf: root.style.transform, canvasH: root.style.height, bodyH: document.body.style.height, active: document.activeElement && document.activeElement.tagName, ro: i.hasAttribute('readonly'), x: r.x + r.width / 2, y: r.y + r.height / 2, winScroll: window.scrollY, visible: r.top > 0 && r.bottom < innerHeight };
   });
@@ -59,11 +59,11 @@ const data = { ...buildTrainData(plan, [], INS, new Date(2026, 10, 18, 9)), inse
   const sm = msgs.find((m) => m.type === 'search');
   check('round 11: the tap sends the box real place (left, top, width, height) so the app bar can start exactly on top of it', sm && sm.rect && Math.abs(sm.rect.top - (before.y - sm.rect.height / 2)) < 2 && sm.rect.width > 300 && sm.rect.height > 40, JSON.stringify(sm));
   await p.evaluate(() => window.__trSearchHide(true)); await p.waitForTimeout(100);
-  const hid = await p.evaluate(() => { const i = document.querySelector('input[placeholder="Search 120+ exercises"]'); const r = i.parentElement.getBoundingClientRect(); return { vis: getComputedStyle(i.parentElement).visibility, top: Math.round(r.top) }; });
+  const hid = await p.evaluate(() => { const i = document.querySelector('input[placeholder^="Search "][placeholder$=" exercises"]'); const r = i.parentElement.getBoundingClientRect(); return { vis: getComputedStyle(i.parentElement).visibility, top: Math.round(r.top) }; });
   const mid = await snap();
   check('round 11: while the app bar is on top, the page own box is only hidden (visibility): it does not move, nothing around it changes and the scroll position is the same', hid.vis === 'hidden' && mid.scrollTop === before.scrollTop && mid.canvasTf === before.canvasTf && mid.canvasH === before.canvasH && Math.abs(hid.top - Math.round(sm.rect.top)) <= 1, JSON.stringify([hid, mid.scrollTop, before.scrollTop]));
   await p.evaluate(() => window.__trSearchHide(false)); await p.waitForTimeout(100);
-  check('round 11: it is shown again when the search closes', await p.evaluate(() => getComputedStyle(document.querySelector('input[placeholder="Search 120+ exercises"]').parentElement).visibility) === 'visible');
+  check('round 11: it is shown again when the search closes', await p.evaluate(() => getComputedStyle(document.querySelector('input[placeholder^="Search "][placeholder$=" exercises"]').parentElement).visibility) === 'visible');
   await browser.close();
 
   // ── the native side (source order; the phone log line proves it live: "[TRAIN] search opened: the bar is on the page own box and rises with the keyboard") ──

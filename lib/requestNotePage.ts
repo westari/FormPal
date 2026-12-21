@@ -12,6 +12,8 @@ export const requestNoteJs = (postExpr: string) => String.raw`
   var NOTE = ${JSON.stringify(NO_COACHING_NOTE)}, BTN = ${JSON.stringify(REQUEST_BUTTON)}, THANKS = ${JSON.stringify(REQUEST_THANKS)}, OLD = 'No exercises match that.';
   var sent = {};
   function query(){ var i = document.querySelector('input[placeholder*="earch"]'); return i ? String(i.value || '').trim() : ''; }
+  // one click handler on the WINDOW (not on the button): the page can rebuild its DOM (a copy of the button has no listener of its own), the window stays
+  window.addEventListener('click', function(ev){ var t = ev.target; if (!t || !t.closest || !t.closest('[data-req-btn]')) return; ev.preventDefault(); ev.stopPropagation(); var qq = query(); sent[qq.toLowerCase()] = 1; var tries = 0; (function go(){ var f; try { f = (${postExpr}); } catch (x) {} if (typeof f === 'function') { try { f({ type: 'requestExercise', name: qq }); } catch (x) {} } else if (tries++ < 40) setTimeout(go, 50); })(); pass(); }, true);
   function pass(){
     var els = document.querySelectorAll('div');
     for (var k = 0; k < els.length; k++) {
@@ -25,7 +27,6 @@ export const requestNoteJs = (postExpr: string) => String.raw`
         b = document.createElement('div'); b.setAttribute('data-req-btn', '1'); b.setAttribute('role', 'button');
         b.style.cssText = 'margin:12px auto 4px;height:40px;padding:0 18px;border-radius:999px;display:table;line-height:40px;text-align:center;cursor:pointer;background:#111114;color:#ffffff;font-size:14px;font-weight:700;';
         b.textContent = BTN;
-        b.addEventListener('click', function(ev){ ev.preventDefault(); ev.stopPropagation(); var qq = query(); sent[qq.toLowerCase()] = 1; try { (${postExpr})({ type: 'requestExercise', name: qq }); } catch (x) {} pass(); }, true);
         e.parentNode.insertBefore(b, e.nextSibling);
       }
     }

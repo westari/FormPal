@@ -231,7 +231,7 @@ async function openTab(browser, { width = 402, height = 874, insets = INS, datas
   clear(); await tapEl(() => document.querySelectorAll('[aria-label="Check form"]')[0]);
   check('...and Check form opens that exercise', take().some(m => m.type === 'practice' && m.id === 'lunge'));
   await typeSearch('zzzz');
-  check('a search with no match shows the designs own No exercises match that message', /No exercises match that/.test(await p.evaluate(() => document.body.innerText)));
+  check('a search with no match shows the designs own No exercises match that message', /No exercises match that|No camera coaching for this one yet/.test(await p.evaluate(() => document.body.innerText)));
   await typeSearch('lunge');
   await p.screenshot({ path: path.join(ROOT, '.scratch', 'train-tab-search.png') });
   await p.evaluate(() => { const i = document.querySelector('input[placeholder^="Search"]'); i.blur(); });

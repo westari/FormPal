@@ -130,7 +130,7 @@ const railOf = `[...document.querySelectorAll('div[data-scroll]')].find(x => x.s
     const pu = await names();
     check('"push": only real push exercises', pu.length >= 3 && pu.every(n => /push/i.test(n)) && pu.every(n => all.includes(n)), pu.join(' | '));
     await type('qqq');
-    check('no match -> the design\'s own empty message, no rows', (await names()).length === 0 && /No exercises match that/.test(await p.evaluate(() => document.body.innerText)));
+    check('no match -> the design\'s own empty message, no rows', (await names()).length === 0 && /No exercises match that|No camera coaching for this one yet/.test(await p.evaluate(() => document.body.innerText)));
     await type('lunge');
     await p.evaluate(`document.querySelectorAll('[aria-label="Check form"]')[0].click()`); await p.waitForTimeout(200);
     check('Check form on a result opens that exact exercise', msgs.some(m => m.type === 'practice' && m.id === 'lunge'), JSON.stringify(msgs.filter(m => m.type === 'practice')));

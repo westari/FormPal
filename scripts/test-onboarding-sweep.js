@@ -21,7 +21,7 @@ let failed = 0;
 const check = (name, ok, detail) => { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail && !ok ? '  -> ' + String(detail).slice(0, 600) : ''}`); if (!ok) failed++; };
 const slice = (from, to) => { const a = SRC.indexOf(from); if (a < 0) throw new Error('not found: ' + from); const b = SRC.indexOf(to, a + from.length); if (b < 0) throw new Error('not found: ' + to); return SRC.slice(a, b); };
 const build = (code, names, scope = {}) => {
-  const js = ts.transpileModule(code, { compilerOptions: { module: ts.ModuleKind.None, target: ts.ScriptTarget.ES2019 } }).outputText.replace(/^"use strict";?/m, '');
+  const js = ts.transpileModule(code.replace(/^export /gm, ''), { compilerOptions: { module: ts.ModuleKind.None, target: ts.ScriptTarget.ES2019 } }).outputText.replace(/^"use strict";?/m, '');
   const keys = Object.keys(scope);
   return new Function(...keys, js + '\nreturn {' + names.join(',') + '};')(...keys.map((k) => scope[k]));
 };

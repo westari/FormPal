@@ -4284,6 +4284,8 @@ export default function OnboardingScreen() {
           >
             <Text style={h.ctaTxt}>Get Started</Text>
           </TouchableOpacity>
+          {/* (round 16) this link never signed anyone in (it just started the flow again), so it is not shown in store builds; returning users sign in on the Save your progress screen */}
+          {__DEV__ ? (
           <TouchableOpacity
             style={h.signinWrap}
             hitSlop={8}
@@ -4293,6 +4295,7 @@ export default function OnboardingScreen() {
           >
             <Text style={h.signin}>Already have an account? <Text style={h.signinBold}>Sign In</Text></Text>
           </TouchableOpacity>
+          ) : null}
         </View>
 
         {/* DEV — skip straight to the rank run. Absolute so it doesn't take

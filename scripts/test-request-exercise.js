@@ -21,7 +21,7 @@ let failed = 0; const check = (n, ok, d) => { console.log(`${ok ? 'PASS' : 'FAIL
     await page.fill(`input[placeholder="${ph}"]`, 'zzqx'); await page.waitForTimeout(400);
     let txt = await page.evaluate(() => document.getElementById('dc-root').innerText);
     check(`${kind}: search finds nothing -> "${R.NO_COACHING_NOTE}" and a button "${R.REQUEST_BUTTON}"`, txt.includes(R.NO_COACHING_NOTE) && txt.includes(R.REQUEST_BUTTON) && !/No exercises match that/.test(txt), txt.slice(0, 200).replace(/\n/g, ' | '));
-    await page.evaluate(() => document.querySelector('[data-req-btn]').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))); await page.waitForTimeout(300);
+    await page.evaluate(() => document.querySelector('[data-req-btn]').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))); for (let i = 0; i < 20 && !msgs.some((m) => m.type === "requestExercise"); i++) await page.waitForTimeout(100); await page.waitForTimeout(200);
     txt = await page.evaluate(() => document.getElementById('dc-root').innerText);
     const posted = msgs.filter((m) => m.type === 'requestExercise');
     check(`${kind}: the tap posts the request with the typed name and the note turns into "${R.REQUEST_THANKS}" (button gone)`, posted.length === 1 && posted[0].name === 'zzqx' && txt.includes(R.REQUEST_THANKS) && !txt.includes(R.REQUEST_BUTTON), JSON.stringify(posted));

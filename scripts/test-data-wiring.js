@@ -124,7 +124,7 @@ const EXP = {
   check('Profile: where you train', 'the training location saved at onboarding', 'page', val('Where you train') === 'Outdoors', val('Where you train'));
   check('Profile: weekly goal', 'weekdays picked on the Profile page; until then the plan days per week', 'page', val('Weekly goal') === '5 workouts a week', val('Weekly goal'));
   check('Profile: audio coaching', 'the audio settings store', 'page', val('Audio coaching') === 'Corrections + counts', val('Audio coaching'));
-  check('Profile: app version', 'the installed app (Expo config version and build number)', 'page', L.includes('FormPal 1.0.0 (7)') && !L.includes('FormPal 1.0 (12)'), L[L.length - 1]);
+  check('Profile: app version', 'the installed app (Expo config version and build number)', 'page', L.includes('FormPal 2.3.4 (56)') && !L.includes('FormPal 1.0 (12)'), L[L.length - 1]);
   check('Profile: referral banner', 'no reward system exists, so no "$10" / "free month" promise', 'page', L.includes('Refer a friend') && !L.some((x) => /\$10|free month/i.test(x)), L.filter((x) => /Refer|\$10/.test(x)).join(' | '));
   // badges page
   await pf.p.evaluate(() => document.querySelector('#dc-root [aria-label="Badges"]').click()); await pf.p.waitForTimeout(800);
