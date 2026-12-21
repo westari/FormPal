@@ -6,6 +6,7 @@
  * Manually logged exercises are saved to the session log (no camera, no form judged); every one of them counts toward
  * muscle ranks because the catalog is the same one lib/sessionLog.computeMuscleTiers reads.
  */
+import { requestExercise } from '../lib/exerciseRequests';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'expo-router';
 import type { WebView } from 'react-native-webview';
@@ -62,6 +63,7 @@ export default function LogSessionScreen() {
   const onMessage = useCallback((m: DesignMessage) => {
     if (m.type === 'back') router.back();
     else if (m.type === 'save') void save(m);
+    else if ((m as any).type === 'requestExercise') void requestExercise((m as any).name);
   }, [router, save]);
 
   return (

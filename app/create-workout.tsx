@@ -5,6 +5,7 @@
  * (lib/designScreens.ts): the app's own exercise catalog behind the search and the Cue box. Save puts the new workout
  * into the real plan as the next session (inserted at plan.currentWorkoutIndex).
  */
+import { requestExercise } from '../lib/exerciseRequests';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { Alert } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -55,6 +56,7 @@ export default function CreateWorkoutScreen() {
   const onMessage = useCallback((m: DesignMessage) => {
     if (m.type === 'back') router.back();
     else if (m.type === 'save') void save(m);
+    else if ((m as any).type === 'requestExercise') void requestExercise((m as any).name);
   }, [router, save]);
 
   return (

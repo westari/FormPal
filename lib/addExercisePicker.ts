@@ -9,6 +9,7 @@
  *                                        its renderVals) and window.__athltData.lib / .libSets / (.insets.tabCover | .tabCover)
  */
 import { EXERCISE_SEARCH_PAGE_JS } from './exerciseSearch';
+import { requestNoteJs } from './requestNotePage';
 
 export const ADD_PICKER_JS = `
 (function () {
@@ -101,4 +102,4 @@ export const ADD_PICKER_JS = `
   };
 
 })();
-`;
+` + requestNoteJs('function (m) { try { window.ReactNativeWebView.postMessage(JSON.stringify(m)); } catch (e) {} }');

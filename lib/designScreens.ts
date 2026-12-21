@@ -22,6 +22,7 @@ import { dcLogicPatchJs, athltSetDataJs } from './dcLogicPatch';
 import { NO_ZOOM_JS } from './noZoom';
 import { HAPTIC_CLICK_JS } from './hapticClick';
 import { EXERCISE_SEARCH_PAGE_JS } from './exerciseSearch';
+import { requestNoteJs } from './requestNotePage';
 import { CUE_ORB_JS } from './cueOrb';
 import { WORKOUT_TEMPLATES, TEMPLATE_NOTE, templateWorkout } from './workoutTemplates';
 
@@ -725,8 +726,8 @@ true;`;
 // ─── before-content-loaded bundles ──────────────────────────────────────────────
 // CUE_ORB_JS: the ONE shared Cue orb (lib/cueOrb.ts) instead of the design file's own textured one
 const COMMON = DC_VIEWPORT_JS + NO_ZOOM_JS + CONSOLE_FORWARD_JS + DC_SETTLE_JS + HAPTIC_CLICK_JS + CUE_ORB_JS;
-export const createWorkoutBeforeJs = () => COMMON + dcLogicPatchJs(CREATE_WORKOUT_LOGIC_EXT) + DS_BASE_JS + CREATE_WORKOUT_DOM_JS;
-export const logSessionBeforeJs   = () => COMMON + dcLogicPatchJs(LOG_SESSION_LOGIC_EXT) + DS_BASE_JS + LOG_SESSION_DOM_JS;
+export const createWorkoutBeforeJs = () => COMMON + dcLogicPatchJs(CREATE_WORKOUT_LOGIC_EXT) + DS_BASE_JS + CREATE_WORKOUT_DOM_JS + requestNoteJs('window.__dsPost');
+export const logSessionBeforeJs   = () => COMMON + dcLogicPatchJs(LOG_SESSION_LOGIC_EXT) + DS_BASE_JS + LOG_SESSION_DOM_JS + requestNoteJs('window.__dsPost');
 export const myWorkoutsBeforeJs   = () => COMMON + dcLogicPatchJs(MY_WORKOUTS_LOGIC_EXT) + DS_BASE_JS + MY_WORKOUTS_DOM_JS;
 export const learnMovesBeforeJs   = () => COMMON + dcLogicPatchJs(LEARN_MOVES_LOGIC_EXT) + DS_BASE_JS + LEARN_MOVES_DOM_JS;
 export { athltSetDataJs };

@@ -26,6 +26,7 @@
  * page actually contains, so a phone log proves which design file is running.
  */
 
+import { requestExercise } from '../../lib/exerciseRequests';
 import { markTabReady, markTabLoading } from '../../lib/tabReady';
 import React, { useCallback, useRef, useState, useEffect } from 'react';
 import { View, Text, StyleSheet, Animated, Easing, Keyboard, TextInput, Pressable, Platform, useWindowDimensions } from 'react-native';
@@ -45,6 +46,8 @@ import { EDIT_BRIDGE_JS } from '../../lib/editSheetBridge';
 import { saveWorkoutEdit } from '../../lib/planEditSave';
 import { HOME_CUE_REAL_JS } from './index';
 import { loadPlan } from '../../lib/planStorage';
+import { cameraExerciseCount } from '../../constants/cameraExercises';
+import { NoCoachingRow } from '../../components/NoCoachingRow';
 import { getAllSessions } from '../../lib/sessionLog';
 import { askCue } from '../../lib/cueApi';
 import { buildTrainData, rankExercises, type TrainData } from '../../lib/trainData';
@@ -65,6 +68,8 @@ const tlog = (...a: unknown[]) => { if (__DEV__) console.log('[TRAIN]', ...a); }
 // Written against the NEW file (.scratch/unpacked-designs/traintab.html): `DAYS`, `CAL`, `MOVES` and `LIB` are the
 // class fields its renderVals() reads, `days[i].href / restHref` are the day cards' button targets. The design
 // keeps TODAY in slot 5 (and its own scroll code centres slot 5), so lib/trainData.ts builds a rolling week.
+const SEARCH_PLACEHOLDER = `Search ${cameraExerciseCount()} exercises`;
+
 export const TRAIN_LOGIC_EXT = `function (Orig) {
   return class extends Orig {
     // Tapping a day: the browser's own smooth scroll (runs on the compositor), instead of the design's script that
@@ -528,8 +533,9 @@ export const TRAIN_WEB_INJECT = `
   // itself out: the jump and the flicker). A tap on it asks the app for its own search, like a normal iOS search: the app draws a bar exactly where this box is,
   // slides it up with the keyboard, and lists the results above it. The page does not move, scroll or change at all; this box is only hidden while the app's bar is
   // on top of it (__trSearchHide) so it never shows twice.
-  var SEARCH_PH = 'Search 120+ exercises';
-  function searchInput() { return document.querySelector('input[placeholder="' + SEARCH_PH + '"]'); }
+  // (round 16) the design says "Search 120+ exercises": the box now says the REAL number
+  var SEARCH_PH = 'Search 120+ exercises', SEARCH_NEW = ${JSON.stringify(SEARCH_PLACEHOLDER)};
+  function searchInput() { var i = document.querySelector('input[placeholder="' + SEARCH_PH + '"]') || document.querySelector('input[placeholder="' + SEARCH_NEW + '"]'); if (i && i.getAttribute('placeholder') !== SEARCH_NEW) i.setAttribute('placeholder', SEARCH_NEW); return i; }
   function lockSearch() {
     var i = searchInput();
     if (!i) return;
@@ -548,7 +554,7 @@ export const TRAIN_WEB_INJECT = `
   document.addEventListener('focusin', function (e) {
     var t = e.target;
     if (!t || t.tagName !== 'INPUT') return;
-    if (t.getAttribute('placeholder') === SEARCH_PH) { try { t.blur(); } catch (err) {} return; }
+    if (t.getAttribute('placeholder') === SEARCH_PH || t.getAttribute('placeholder') === SEARCH_NEW) { try { t.blur(); } catch (err) {} return; }
     // (the Cue chat box) a tapped box is brought above the keyboard (after the page has resized for it)
     [320, 700].forEach(function (ms) { setTimeout(function () { try { if (document.activeElement === t) t.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (err) {} }, ms); });
   }, true);
@@ -736,6 +742,7 @@ export default function TrainScreen() {
       case 'needData': tlog('page asked for data;', dataJsRef.current ? 'sending' : 'not loaded yet'); if (imgsJsRef.current) webRef.current?.injectJavaScript(imgsJsRef.current); if (dataJsRef.current) webRef.current?.injectJavaScript(dataJsRef.current); return;
       case 'logicReady': return;
       case 'search': openSearch(m as any); return;
+      case 'requestExercise': void requestExercise((m as any).name); return;
       case 'pageConsole': if (m.level === 'error' || m.level === 'warn') tlog('page ' + m.level + ':', m.msg); return;
       case 'homeCueSend': if (m.text) void handleCueSend(m.text); return;
       case 'saveEdit':
@@ -808,7 +815,7 @@ export default function TrainScreen() {
                 ))}
               </View>
             ) : search.text.trim() ? (
-              <View style={[s.resCard, { paddingVertical: 16 }]}><Text style={s.resEmpty}>No exercises match that.</Text></View>
+              <View style={[s.resCard, { paddingVertical: 16 }]}><NoCoachingRow query={search.text} /></View>
             ) : null}
             <View style={s.searchBar}>
               <SymbolView name={'magnifyingglass' as any} size={17} weight="semibold" tintColor="#8e8e96" type="monochrome" style={s.searchIcon} />
@@ -816,7 +823,7 @@ export default function TrainScreen() {
                 style={s.searchInput}
                 value={search.text}
                 onChangeText={(t) => setSearch((c) => (c ? { ...c, text: t } : c))}
-                placeholder="Search 120+ exercises"
+                placeholder={SEARCH_PLACEHOLDER}
                 placeholderTextColor="#a2a2aa"
                 autoFocus
                 autoCorrect={false}
