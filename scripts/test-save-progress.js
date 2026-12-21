@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * scripts/test-save-progress.js  (2026-12-19: "Save Your Progress: make a completely new screen: clean, white, the real FormPal logo, and big clear Apple and Email buttons")
+ * scripts/test-save-progress.js (round 16, started over: NO logo; title; Continue with Apple / Google / Email centred on a white screen)
+ * (older note, 2026-12-19: "Save Your Progress: make a completely new screen: clean, white, the real FormPal logo, and big clear Apple and Email buttons")
  * The NEW screen (components/onboarding/SaveProgressScreen.tsx), rendered with react-native-web in Chromium at 390 x 844 (the sign-in code is replaced by stubs; the screen's own
  * layout and drawing are the real ones): plain white, the real FormPal logo in its DARK version on a soft tile (the white logo would be invisible on white), the title and a friendly
  * line, a big black Apple button and a big outlined Email button, footer links, a "Last used" tag. Also measures that the logo is really VISIBLE (dark pixels on white).
@@ -31,6 +32,8 @@ const FAKE = {
   'expo-symbols': { SymbolView: ({ name, style }) => h(RNW.View, { style, 'data-symbol': name }) },
   'expo-apple-authentication': { signInAsync: noop, AppleAuthenticationScope: {} },
   '../../constants/supabase': { supabase: { auth: {} } },
+  '../../lib/googleSignIn': { signInWithGoogle: () => globalThis.__google() },
+  'expo-web-browser': {}, 'expo-linking': {},
   '../../lib/formpalSync': { saveOnboardingAnswersToCloud: noop, loadAllUserDataFromCloud: noop },
   '../../lib/planStorage': { savePlan: noop, saveProfile: noop },
   '../../lib/sessionLog': { SESSION_LOG_KEY: 'k' },
@@ -57,28 +60,24 @@ Module._load = function (r) { if (FAKE[r]) return FAKE[r]; return prev.apply(thi
   fs.writeFileSync(file, `<!doctype html><html><head><meta charset="utf8"><meta name="viewport" content="width=390"><style>html,body,#root{margin:0;height:100%;} body{overflow:hidden;font-family:-apple-system,Helvetica,Arial}</style>${css}</head><body><div id="root" style="display:flex;height:100%">${html}</div></body></html>`);
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
   await page.goto(pathToFileURL(file).href); await page.waitForTimeout(300);
-  await page.evaluate(() => { document.querySelectorAll('div').forEach((d) => { if (d.style.opacity === '0') d.style.opacity = '1'; }); }); // (the screen fades in on a phone; show the end state)
+  await page.evaluate(() => { document.querySelectorAll('div').forEach((d) => { if (d.style.opacity === '0') d.style.opacity = '1'; }); });
   await page.waitForTimeout(250);
   await page.screenshot({ path: path.join(ROOT, '.scratch', 'save-progress.png') });
-  const m = await page.evaluate(async () => {
-    const find = (t) => [...document.querySelectorAll('div')].find((d) => d.children.length === 0 && d.textContent.trim() === t);
+  const m = await page.evaluate(() => {
     const rect = (e) => { if (!e) return null; const r = e.getBoundingClientRect(); return { l: Math.round(r.left), t: Math.round(r.top), r: Math.round(r.right), b: Math.round(r.bottom), w: Math.round(r.width), h: Math.round(r.height) }; };
-    const btn = (t) => { const e = find(t); let p = e; for (let i = 0; i < 4 && p; i++, p = p.parentElement) { const cs = getComputedStyle(p); if (parseFloat(cs.borderTopLeftRadius) > 20 && p.getBoundingClientRect().height >= 50) return { r: rect(p), bg: cs.backgroundColor, bw: cs.borderTopWidth, bc: cs.borderTopColor, color: getComputedStyle(e).color, fs: parseFloat(getComputedStyle(e).fontSize) }; } return null; };
     const fa = (t) => [...document.querySelectorAll('*')].find((d) => d.children.length === 0 && d.textContent.trim() === t);
-    const lg = document.querySelector('[data-testid="formpal-logo"]');
-    // is the logo really visible? draw it on white and count the dark pixels
-    let dark = 0; try { const c = document.createElement('canvas'); c.width = 64; c.height = 64; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 64, 64); await lg.decode(); x.drawImage(lg, 0, 0, 64, 64); const d = x.getImageData(0, 0, 64, 64).data; for (let i = 0; i < d.length; i += 4) if (d[i] < 90) dark++; } catch (e) { dark = -1; }
-    const root = [...document.querySelectorAll('div')].map((d) => getComputedStyle(d).backgroundColor).filter((c) => c === 'rgb(255, 255, 255)').length > 0;
-    return { txt: document.body.innerText.replace(/\s+/g, ' '), apple: btn('Continue with Apple'), email: btn('Continue with Email'), logo: lg ? { ...rect(lg), nat: lg.naturalWidth, dark } : null, title: rect(fa('Save your progress')), titleFs: fa('Save your progress') && parseFloat(getComputedStyle(fa('Save your progress')).fontSize), priv: rect(find('Privacy policy')), terms: rect(find('Terms of service')), white: root, svgs: document.querySelectorAll('svg').length, google: /Google/.test(document.body.innerText), boxes: /I agree|Send me tips/.test(document.body.innerText), bgImg: [...document.querySelectorAll('div')].some((d) => /gradient/.test(getComputedStyle(d).backgroundImage)) };
+    const btn = (t) => { let p = fa(t); for (let i = 0; i < 5 && p; i++, p = p.parentElement) { const cs = getComputedStyle(p); if (parseFloat(cs.borderTopLeftRadius) > 20 && p.getBoundingClientRect().height >= 50) return { r: rect(p), bg: cs.backgroundColor, bw: cs.borderTopWidth, svgs: p.querySelectorAll('svg').length, paths: p.querySelectorAll('svg path').length }; } return null; };
+    return { txt: document.body.innerText.replace(/\s+/g, ' '), imgs: document.querySelectorAll('img').length, logo: !!document.querySelector('[data-testid="formpal-logo"]'), title: rect(fa('Save your progress')), titleFs: parseFloat(getComputedStyle(fa('Save your progress')).fontSize),
+      apple: btn('Continue with Apple'), google: btn('Continue with Google'), email: btn('Continue with Email'), priv: rect(fa('Privacy Policy')), terms: rect(fa('Terms of Use')),
+      white: [...document.querySelectorAll('div')].some((d) => getComputedStyle(d).backgroundColor === 'rgb(255, 255, 255)'), skip: /Skip/.test(document.body.innerText) };
   });
-  console.log('      ', JSON.stringify({ apple: m.apple && m.apple.r, email: m.email && m.email.r, logo: m.logo, title: m.title }));
-  check('plain WHITE screen: no gradient, no drawn picture (no svg shapes), no Google button, no check boxes', m.white && !m.bgImg && m.svgs === 0 && !m.google && !m.boxes, JSON.stringify([m.white, m.bgImg, m.svgs]));
-  check('the REAL FormPal logo is on it, big (112 px), centred, in its DARK version, and really VISIBLE (a good number of dark pixels on white)', !!m.logo && m.logo.nat === 512 && m.logo.w === 112 && Math.abs((m.logo.l + m.logo.r) / 2 - 195) <= 1 && m.logo.dark > 300, JSON.stringify(m.logo));
-  check('the title "Save your progress" is big (32) and centred under the logo, with the friendly line under it', m.titleFs === 32 && Math.abs((m.title.l + m.title.r) / 2 - 195) <= 1 && m.title.t > m.logo.b && /Create a free account so your plan, workouts and ranks are always safe/.test(m.txt), JSON.stringify(m.title));
-  check('"Continue with Apple" is a BIG black pill (64 high, nearly full width, white 17 text), Apple above Email', !!m.apple && m.apple.bg === 'rgb(17, 17, 20)' && m.apple.r.h === 64 && m.apple.r.w >= 340 && m.apple.color === 'rgb(255, 255, 255)' && m.apple.fs === 17 && !!m.email && m.apple.r.b < m.email.r.t, JSON.stringify(m.apple));
-  check('"Continue with Email" (capital E) is a BIG white pill with a clear outline (64 high, a grey border of 1.5 pt, dark 17 text)', !!m.email && m.email.bg === 'rgb(255, 255, 255)' && m.email.r.h === 64 && parseFloat(m.email.bw) >= 1 && m.email.color === 'rgb(17, 17, 20)' && m.email.fs === 17, JSON.stringify(m.email));
-  check('the buttons are at the bottom with the footer links under them', m.email.r.b < m.priv.t && m.priv.t > 844 * 0.8 && m.terms.l > m.priv.r && m.terms.t === m.priv.t, JSON.stringify([m.email.r.b, m.priv, m.terms]));
-  check('NO back button on the choices and no progress bar (from building the plan on there is no going back)', !/BACKBTN/.test(m.txt));
+  console.log('      ', JSON.stringify({ title: m.title, a: m.apple && m.apple.r, g: m.google && m.google.r, e: m.email && m.email.r }));
+  check('plain WHITE screen with NO logo (no image, no logo element)', m.white && !m.logo && m.imgs === 0, JSON.stringify([m.white, m.logo, m.imgs]));
+  check('the title "Save your progress" is big (34), centred, and there is no other text on the choices but the buttons and the two footer links', m.titleFs === 34 && Math.abs((m.title.l + m.title.r) / 2 - 195) <= 1 && /^Save your progress Continue with Apple Continue with Google Continue with Email Privacy Policy Terms of Use$/.test(m.txt), m.txt);
+  check('three BIG pills in order Apple (black), Google (white, outlined, the 4 colour G), Email (white, outlined): 64 high, nearly full width', !!m.apple && !!m.google && !!m.email && m.apple.bg === 'rgb(17, 17, 20)' && m.google.bg === 'rgb(255, 255, 255)' && m.email.bg === 'rgb(255, 255, 255)' && [m.apple, m.google, m.email].every((b) => b.r.h === 64 && b.r.w >= 340) && m.apple.r.b < m.google.r.t && m.google.r.b < m.email.r.t && m.google.paths === 4, JSON.stringify([m.apple, m.google, m.email]));
+  check('the title and the three buttons are CENTRED on the screen (the group sits around the middle, not at the bottom)', (() => { const mid = (m.title.t + m.email.r.b) / 2; return Math.abs(mid - 422) <= 70; })(), String((m.title.t + m.email.r.b) / 2));
+  check('Privacy Policy and Terms of Use sit at the bottom as links', m.priv.t > 844 * 0.85 && m.terms.l > m.priv.r && m.terms.t === m.priv.t);
+  check('NO back button on the choices and no Skip in a store build', !/BACKBTN/.test(m.txt) && !m.skip);
   // the e-mail form
   AppRegistry.registerComponent('App2', () => () => h(Screen, { topInset: 47, progress: 0.9, answers: {}, onAdvance: noop, onBack: noop, startInEmail: true }));
   { const r2 = AppRegistry.getApplication('App2'); fs.writeFileSync(file, `<!doctype html><html><head><meta charset="utf8"><meta name="viewport" content="width=390"><style>html,body,#root{margin:0;height:100%;} body{overflow:hidden;font-family:-apple-system,Helvetica,Arial}</style>${renderToString(r2.getStyleElement())}</head><body><div id="root" style="display:flex;height:100%">${renderToString(r2.element)}</div></body></html>`); }
@@ -86,13 +85,21 @@ Module._load = function (r) { if (FAKE[r]) return FAKE[r]; return prev.apply(thi
   await page.evaluate(() => { document.querySelectorAll('div').forEach((d) => { if (d.style.opacity === '0') d.style.opacity = '1'; }); });
   await page.waitForTimeout(250);
   await page.screenshot({ path: path.join(ROOT, '.scratch', 'save-progress-email.png') });
-  const f = await page.evaluate(() => ({ txt: document.body.innerText.replace(/\s+/g, ' '), inputs: document.querySelectorAll('input').length, logoW: Math.round(document.querySelector('[data-testid="formpal-logo"]').getBoundingClientRect().width) }));
-  check('the e-mail form: two fields (Email, Password), the same white screen with a smaller logo, "Create account" and a way back', f.inputs === 2 && /Create your account/.test(f.txt) && /Create account/.test(f.txt) && /BACKBTN-light/.test(f.txt) && f.logoW === 76, JSON.stringify(f));
+  const f = await page.evaluate(() => ({ txt: document.body.innerText.replace(/\s+/g, ' '), inputs: document.querySelectorAll('input').length, logo: !!document.querySelector('[data-testid="formpal-logo"]') }));
+  check('the e-mail form: two fields (Email, Password), "Create account", a way back, still no logo', f.inputs === 2 && /Create your account/.test(f.txt) && /Create account/.test(f.txt) && /BACKBTN-light/.test(f.txt) && !f.logo, JSON.stringify(f));
   await browser.close();
   const src = read('components/onboarding/SaveProgressScreen.tsx');
-  check('"Last used": the method used is remembered on the phone after a successful sign-in and shown as a small tag on that button', /LAST_SIGNIN_KEY = 'formpal_last_signin'/.test(src) && (src.match(/rememberLast\('(apple|email)'\)/g) || []).length === 2 && /lastUsed === 'apple'/.test(src) && /lastUsed === 'email'/.test(src));
-  check('sign-in itself is unchanged: Apple -> Supabase signInWithIdToken, email -> signUp / signInWithPassword, then handleAuthed (push or pull the cloud data) and onAdvance', /signInWithIdToken\(\{\s*provider: 'apple'/.test(src) && /supabase\.auth\.signUp\(\{ email, password \}\)/.test(src) && /signInWithPassword\(\{ email, password \}\)/.test(src) && /await handleAuthed\(\)/.test(src) && !/GymBackground|SpaceBackground|LinearGradient/.test(src));
+  check('Google is real: the button calls signInWithGoogle (Supabase OAuth), then the same handleAuthed as Apple and email; "Last used" knows google', /onPress=\{handleGoogle\}/.test(src) && /await signInWithGoogle\(\)/.test(src) && /rememberLast\('google'\)/.test(src) && /lastUsed === 'google'/.test(src));
+  check('sign-in itself is unchanged: Apple -> signInWithIdToken, email -> signUp / signInWithPassword, then handleAuthed and onAdvance', /signInWithIdToken\(\{\s*provider: 'apple'/.test(src) && /supabase\.auth\.signUp\(\{ email, password \}\)/.test(src) && /signInWithPassword\(\{ email, password \}\)/.test(src) && /await handleAuthed\(\)/.test(src));
+  check('the footer links open the real Privacy Policy and Terms pages (one constant), not plain text', /Linking\.openURL\(PRIVACY_URL\)/.test(src) && /Linking\.openURL\(TERMS_URL\)/.test(src));
   const onb = read('app/onboarding.tsx');
-  check('it is the screen the app really shows: onboarding.tsx renders <SaveProgressScreen> for the saveProgress step (same file, no copy)', /import SaveProgressScreen from '\.\.\/components\/onboarding\/SaveProgressScreen'/.test(onb) && /if \(appState === 'saveProgress'\) \{[\s\S]{0,120}<SaveProgressScreen/.test(onb));
+  check('it is the screen the app really shows: onboarding.tsx renders <SaveProgressScreen> for the saveProgress step', /import SaveProgressScreen from '\.\.\/components\/onboarding\/SaveProgressScreen'/.test(onb) && /if \(appState === 'saveProgress'\) \{[\s\S]{0,120}<SaveProgressScreen/.test(onb));
+  // the Google return address
+  Module._load = prev;
+  const G = require('../lib/googleSignIn.ts');
+  const a = G.parseAuthCallback('formpal://auth-callback#access_token=AT&refresh_token=RT&expires_in=3600&token_type=bearer');
+  const b2 = G.parseAuthCallback('formpal://auth-callback?code=abc123');
+  const c = G.parseAuthCallback('formpal://auth-callback?error=access_denied&error_description=User+cancelled');
+  check('Google return address: tokens in the #fragment, a ?code, or an error are all read correctly', a.accessToken === 'AT' && a.refreshToken === 'RT' && b2.code === 'abc123' && c.error === 'User cancelled', JSON.stringify([a, b2, c]));
   console.log(failed ? `${failed} FAILED` : 'ALL PASSED'); process.exit(failed ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });

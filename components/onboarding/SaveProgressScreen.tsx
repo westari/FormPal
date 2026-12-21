@@ -1,19 +1,16 @@
 /**
- * components/onboarding/SaveProgressScreen.tsx
+ * components/onboarding/SaveProgressScreen.tsx  (round 16, started over)
+ * "Save your progress": plain white, NO logo. The title, then three big pill buttons centred on the screen: Continue with Apple, Continue with Google, Continue with Email.
+ * The e-mail button opens the same screen with the e-mail fields. Privacy Policy and Terms of Use at the bottom open the real pages. The button you used last carries a small
+ * "Last used" tag. No back button except on the e-mail form. The dev-only Skip shows only in a development build.
  *
- * "Save your progress" (rebuilt round 10; round 12: a plain dark gradient, no drawn background): the screen behind is a simple charcoal-to-black gradient; previously a drawn gym ( low
- * light, a dumbbell rack, barbells, kettlebells), the REAL FormPal logo (assets/images/formpal-logo.png) a little below the middle, then big pill buttons at the
- * bottom: "Continue with Apple" (white), "Continue with Email" (dark grey), and the two footer links. The button you used last time carries a small "Last used" tag.
- * No back button except on the e-mail form (it needs a way back to the choices).
- * There is no Google button: Google sign-in is not built, and a button that does nothing is worse than none (the earlier instruction was "No Google for now").
- *
- * Real auth (unchanged): Apple via expo-apple-authentication + Supabase signInWithIdToken, email via Supabase signUp/signInWithPassword. On success it pushes
- * the onboarding answers + local plan to Supabase, OR (a returning user with cloud data) pulls that down instead. See handleAuthed below.
- * The back button and the progress bar are kept (white on the dark screen); the temporary Skip is kept too.
+ * Real auth: Apple via expo-apple-authentication + Supabase signInWithIdToken, Google via Supabase OAuth (lib/googleSignIn.ts), email via Supabase signUp / signInWithPassword.
+ * On success it pushes the onboarding answers + local plan to Supabase, OR (a returning user with cloud data) pulls that down instead. See handleAuthed below.
  */
 
 import React, { useEffect, useRef, useState } from 'react';
-import { View, Text, StyleSheet, Pressable, Animated, TextInput, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, Pressable, Animated, TextInput, ActivityIndicator, Linking } from 'react-native';
+import Svg, { Path as SvgPath } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from '../../lib/haptics';
 import * as AppleAuthentication from 'expo-apple-authentication';
@@ -23,7 +20,8 @@ import OnbBackButton from './OnbBackButton';
 // Round 12 (Ari): no drawn background. A plain, clean dark gradient: a soft charcoal at the top easing into near-black at the bottom.
 // (Ari 2026-12-16) a plain WHITE screen (it was dark): the real logo and the same buttons, light-theme colours
 const BG = '#ffffff';
-import FormPalLogo from './FormPalLogo';
+import { signInWithGoogle } from '../../lib/googleSignIn';
+import { PRIVACY_URL, TERMS_URL } from '../../constants/legal';
 import { PJS } from '../../constants/theme';
 import { supabase } from '../../constants/supabase';
 import { saveOnboardingAnswersToCloud, loadAllUserDataFromCloud } from '../../lib/formpalSync';
@@ -32,7 +30,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { SESSION_LOG_KEY } from '../../lib/sessionLog';
 
 export const LAST_SIGNIN_KEY = 'formpal_last_signin';
-type Method = 'apple' | 'email';
+type Method = 'apple' | 'google' | 'email';
 const rememberLast = (m: Method) => { AsyncStorage.setItem(LAST_SIGNIN_KEY, m).catch(() => {}); };
 
 export default function SaveProgressScreen({
@@ -65,7 +63,7 @@ export default function SaveProgressScreen({
     Animated.timing(fade, { toValue: 1, duration: 220, useNativeDriver: true }).start();
   }, [fade]);
   useEffect(() => {
-    AsyncStorage.getItem(LAST_SIGNIN_KEY).then((v) => { if (v === 'apple' || v === 'email') setLastUsed(v); }).catch(() => {});
+    AsyncStorage.getItem(LAST_SIGNIN_KEY).then((v) => { if (v === 'apple' || v === 'google' || v === 'email') setLastUsed(v); }).catch(() => {});
   }, []);
 
   // Called once Supabase actually has a signed-in session, whichever method
@@ -117,6 +115,17 @@ export default function SaveProgressScreen({
     }
   };
 
+  const handleGoogle = async () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    setError('');
+    setLoading(true);
+    const r = await signInWithGoogle();
+    setLoading(false);
+    if (!r.ok) { if (!r.cancelled) setError(r.message); return; }
+    rememberLast('google');
+    await handleAuthed();
+  };
+
   const handleEmailSubmit = async () => {
     if (!email || !password) { setError('Email and password are required.'); return; }
     if (password.length < 6) { setError('Password must be at least 6 characters.'); return; }
@@ -152,49 +161,53 @@ export default function SaveProgressScreen({
           {/* (Ari 2026-11-25) No back button and no progress bar from "building your plan" onward. The ONE exception is the e-mail form, which needs a way back. */}
           {emailMode ? <OnbBackButton scheme="light" onPress={() => { Haptics.selectionAsync(); setEmailMode(false); }} /> : null}
           <View style={{ flex: 1 }} />
-          {/* TEMPORARY dev skip: goes past sign-in without an account. Remove before release. */}
-          <Pressable onPress={() => { Haptics.selectionAsync(); onAdvance(); }} hitSlop={12} style={s.skipBtn}>
-            <Text style={s.skipTxt}>Skip</Text>
-          </Pressable>
-        </View>
-
-        <View style={s.hero}>
-          <View style={s.logoTile} testID="save-logo-tile"><FormPalLogo size={emailMode ? 76 : 112} tone="dark" /></View>
-          <Text style={s.title} accessibilityRole="header" testID="save-title">{emailMode ? (authMode === 'signup' ? 'Create your account' : 'Welcome back') : 'Save your progress'}</Text>
-          <Text style={s.sub} testID="save-sub">{emailMode ? 'Use your e-mail and a password.' : 'Create a free account so your plan, workouts and ranks are always safe, on any phone.'}</Text>
+          {/* development builds only: goes past sign-in without an account (never in the App Store build) */}
+          {__DEV__ ? (
+            <Pressable onPress={() => { Haptics.selectionAsync(); onAdvance(); }} hitSlop={12} style={s.skipBtn}>
+              <Text style={s.skipTxt}>Skip</Text>
+            </Pressable>
+          ) : null}
         </View>
 
         {!emailMode ? (
-          <View style={[s.body, { paddingBottom: Math.max(insets.bottom, 16) + 10 }]}>
-            <View>
+          <View style={[s.center, { paddingBottom: Math.max(insets.bottom, 16) + 70 }]}>
+            <Text style={s.title} accessibilityRole="header" testID="save-title">Save your progress</Text>
+
+            <View style={{ width: '100%', marginTop: 34 }}>
               <Pressable style={s.apple} onPress={handleApple} disabled={loading} testID="save-apple">
-                {loading ? <ActivityIndicator color="#ffffff" /> : (
-                  <>
-                    <SymbolView name="apple.logo" size={24} tintColor="#ffffff" type="monochrome" style={{ width: 24, height: 24, marginRight: 10, marginTop: -2 }} />
-                    <Text style={s.appleTxt}>Continue with Apple</Text>
-                  </>
-                )}
+                <SymbolView name="apple.logo" size={24} tintColor="#ffffff" type="monochrome" style={{ width: 24, height: 24, marginRight: 10, marginTop: -2 }} />
+                <Text style={s.appleTxt}>Continue with Apple</Text>
               </Pressable>
               {lastUsed === 'apple' ? <View style={s.lastTag} pointerEvents="none"><Text style={s.lastTxt}>Last used</Text></View> : null}
             </View>
 
-            <View style={{ marginTop: 14 }}>
-              <Pressable style={s.email} onPress={() => { Haptics.selectionAsync(); setError(''); setEmailMode(true); }} testID="save-email">
+            <View style={{ width: '100%', marginTop: 14 }}>
+              <Pressable style={s.outline} onPress={handleGoogle} disabled={loading} testID="save-google">
+                <Svg width={22} height={22} viewBox="0 0 24 24" style={{ marginRight: 10 }}>
+                  <SvgPath fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+                  <SvgPath fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+                  <SvgPath fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
+                  <SvgPath fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
+                </Svg>
+                <Text style={s.outlineTxt}>Continue with Google</Text>
+              </Pressable>
+              {lastUsed === 'google' ? <View style={s.lastTag} pointerEvents="none"><Text style={s.lastTxt}>Last used</Text></View> : null}
+            </View>
+
+            <View style={{ width: '100%', marginTop: 14 }}>
+              <Pressable style={s.outline} onPress={() => { Haptics.selectionAsync(); setError(''); setEmailMode(true); }} disabled={loading} testID="save-email">
                 <SymbolView name="envelope" size={22} weight="medium" tintColor="#111114" type="monochrome" style={{ width: 24, height: 20, marginRight: 10 }} />
-                <Text style={s.emailTxt}>Continue with Email</Text>
+                <Text style={s.outlineTxt}>Continue with Email</Text>
               </Pressable>
               {lastUsed === 'email' ? <View style={s.lastTag} pointerEvents="none"><Text style={s.lastTxt}>Last used</Text></View> : null}
             </View>
 
+            {loading ? <ActivityIndicator color="#111114" style={{ marginTop: 18 }} /> : null}
             {error ? <Text style={s.error}>{error}</Text> : null}
-
-            <View style={s.footer}>
-              <Text style={s.footTxt}>Privacy policy</Text>
-              <Text style={s.footTxt}>Terms of service</Text>
-            </View>
           </View>
         ) : (
           <View style={[s.body, { paddingBottom: Math.max(insets.bottom, 16) + 10 }]}>
+            <Text style={[s.title, { textAlign: 'left', marginBottom: 22 }]} accessibilityRole="header" testID="save-title">{authMode === 'signup' ? 'Create your account' : 'Welcome back'}</Text>
             <TextInput
               style={s.input}
               placeholder="Email"
@@ -232,6 +245,12 @@ export default function SaveProgressScreen({
             </Pressable>
           </View>
         )}
+        {!emailMode ? (
+          <View style={[s.footer, { paddingBottom: Math.max(insets.bottom, 16) + 8 }]}>
+            <Pressable onPress={() => { void Linking.openURL(PRIVACY_URL).catch(() => {}); }} hitSlop={10} testID="save-privacy"><Text style={s.footTxt}>Privacy Policy</Text></Pressable>
+            <Pressable onPress={() => { void Linking.openURL(TERMS_URL).catch(() => {}); }} hitSlop={10} testID="save-terms"><Text style={s.footTxt}>Terms of Use</Text></Pressable>
+          </View>
+        ) : null}
       </Animated.View>
     </View>
   );
@@ -244,24 +263,22 @@ const s = StyleSheet.create({
   skipBtn: { paddingHorizontal: 14, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: '#f1f1f4' },
   skipTxt: { fontFamily: PJS.bold, fontSize: 14, color: '#111114' },
 
-  // the top part: the logo on a soft tile, the title, one friendly line, all centred
-  hero: { alignItems: 'center', paddingHorizontal: 32, paddingTop: 34 },
-  logoTile: { width: 168, height: 168, borderRadius: 44, backgroundColor: '#f4f4f7', alignItems: 'center', justifyContent: 'center', marginBottom: 28 },
-  title: { fontFamily: PJS.extrabold, fontSize: 32, lineHeight: 38, color: '#111114', letterSpacing: -0.9, textAlign: 'center' },
-  sub: { fontFamily: PJS.medium, fontSize: 16, lineHeight: 23, color: '#6e6e77', textAlign: 'center', marginTop: 10, maxWidth: 320 },
+  title: { fontFamily: PJS.extrabold, fontSize: 34, lineHeight: 40, color: '#111114', letterSpacing: -1, textAlign: 'center' },
 
-  // the buttons sit at the bottom
-  body: { flex: 1, justifyContent: 'flex-end', paddingHorizontal: 20 },
+  // the choices sit in the middle of the screen
+  center: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 20 },
+  // the e-mail form
+  body: { flex: 1, justifyContent: 'center', paddingHorizontal: 20 },
 
   apple: { width: '100%', height: 64, borderRadius: 999, backgroundColor: '#111114', flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
   appleTxt: { fontFamily: PJS.bold, fontSize: 17, color: '#ffffff', letterSpacing: -0.2 },
-  email: { width: '100%', height: 64, borderRadius: 999, backgroundColor: '#ffffff', borderWidth: 1.5, borderColor: '#d6d6dc', flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
-  emailTxt: { fontFamily: PJS.bold, fontSize: 17, color: '#111114', letterSpacing: -0.2 },
+  outline: { width: '100%', height: 64, borderRadius: 999, backgroundColor: '#ffffff', borderWidth: 1.5, borderColor: '#d6d6dc', flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
+  outlineTxt: { fontFamily: PJS.bold, fontSize: 17, color: '#111114', letterSpacing: -0.2 },
   // the small dark tag on the corner of the button you used last
   lastTag: { position: 'absolute', right: 20, top: -9, height: 20, paddingHorizontal: 9, borderRadius: 10, backgroundColor: '#1b1b1f', alignItems: 'center', justifyContent: 'center' },
   lastTxt: { fontFamily: PJS.semibold, fontSize: 11, color: '#ffffff' },
 
-  footer: { flexDirection: 'row', justifyContent: 'center', gap: 26, marginTop: 24 },
+  footer: { position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', justifyContent: 'center', gap: 26 },
   footTxt: { fontFamily: PJS.medium, fontSize: 13.5, color: '#8a8a94' },
 
   input: {
