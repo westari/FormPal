@@ -1,9 +1,8 @@
 /**
- * components/onboarding/ConnectHealthScreen.tsx  (2026-12-19)
- * "Connect to Apple Health": replaces the placeholder that came after "Thank you for trusting us". White, like the rest of onboarding: the back button and progress bar,
- * the FormPal logo and the Apple Health heart side by side with a check between them, two small chips naming what FormPal reads (Weight, Workouts), a clear line about it,
- * a big black "Connect" button and a quiet "Not now". The heart is Ari's own picture of the Health icon (assets/images/apple-health-heart.png).
- * What Connect does today: see lib/appleHealth.ts (it saves the choice; the system permission sheet needs a native build with HealthKit).
+ * components/onboarding/ConnectHealthScreen.tsx  (round 16, started over)
+ * "Connect Apple Health?": white, centered. The FormPal app tile and the Apple Health logo, big, side by side with a check between them, the big title, ONE short line
+ * ("FormPal reads your weight and saves your workouts."), a big black Connect and a quiet Not now. Almost no grey text.
+ * Connect asks the system for Health permission for real (lib/appleHealth.ts: reads body weight, writes workouts). "Don't allow" is calm: the screen simply goes on.
  */
 import React, { useRef } from 'react';
 import { View, Text, StyleSheet, Pressable, Image } from 'react-native';
@@ -14,10 +13,9 @@ import OnbBackButton from './OnbBackButton';
 import FormPalLogo from './FormPalLogo';
 import { PJS } from '../../constants/theme';
 import { INLINE_PICS } from '../../constants/onbInline.generated';
-import { HEALTH_READS, requestHealthAccess, saveHealthChoice } from '../../lib/appleHealth';
+import { requestHealthAccess, saveHealthChoice, syncWeightFromHealth } from '../../lib/appleHealth';
 
 const HEART = INLINE_PICS['apple-health-heart.png'] ?? require('../../assets/images/apple-health-heart.png');
-const READ_ICON: Record<string, string> = { Weight: 'scalemass.fill', Workouts: 'figure.run' };
 
 export default function ConnectHealthScreen({ topInset, progress, onAdvance, onBack }: {
   topInset: number; progress: number; onAdvance: () => void; onBack: () => void;
@@ -28,7 +26,8 @@ export default function ConnectHealthScreen({ topInset, progress, onAdvance, onB
     if (busy.current) return; busy.current = true;
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     await saveHealthChoice('wanted');
-    try { await requestHealthAccess(); } catch { /* no HealthKit in this build */ }
+    // the system sheet (read body weight, write workouts). Whatever he picks there, the screen goes on: nothing here is an error.
+    try { const r = await requestHealthAccess(); if (r === 'asked') void syncWeightFromHealth(); } catch { /* no HealthKit in this build */ }
     onAdvance();
   };
   const notNow = async () => {
@@ -44,29 +43,16 @@ export default function ConnectHealthScreen({ topInset, progress, onAdvance, onB
         <View style={s.pc}><View style={s.pt}><View style={[s.pf, { width: `${Math.max(0, Math.min(1, progress)) * 100}%` }]} /></View></View>
       </View>
 
-      <View style={s.hero} testID="health-hero">
-        <View style={s.tilesRow}>
-          <View style={[s.tile, s.tileLogo]} testID="health-tile-formpal"><FormPalLogo size={64} /></View>
+      <View style={s.center}>
+        <View style={s.tilesRow} testID="health-hero">
+          <View style={[s.tile, s.tileLogo]} testID="health-tile-formpal"><FormPalLogo size={84} /></View>
           <View style={s.link}>
-            <View style={s.dash} />
-            <View style={s.check}><SymbolView name="checkmark" size={14} weight="bold" tintColor="#ffffff" type="monochrome" style={{ width: 14, height: 14 }} /></View>
-            <View style={s.dash} />
+            <View style={s.check}><SymbolView name="checkmark" size={16} weight="bold" tintColor="#ffffff" type="monochrome" style={{ width: 16, height: 16 }} /></View>
           </View>
-          <View style={[s.tile, s.tileHealth]} testID="health-tile-apple"><Image source={HEART} style={{ width: 84, height: 84 }} resizeMode="contain" /></View>
+          <View style={[s.tile, s.tileHealth]} testID="health-tile-apple"><Image source={HEART} style={{ width: 108, height: 108 }} resizeMode="contain" /></View>
         </View>
-        <View style={s.chips}>
-          {HEALTH_READS.map((r) => (
-            <View key={r} style={s.chip} testID={'health-read-' + r}>
-              <SymbolView name={READ_ICON[r] as any} size={15} tintColor="#111114" type="monochrome" style={{ width: 16, height: 16, marginRight: 7 }} />
-              <Text style={s.chipTxt}>{r}</Text>
-            </View>
-          ))}
-        </View>
-      </View>
-
-      <View style={s.copy}>
-        <Text style={s.title} accessibilityRole="header">Connect to{'\n'}Apple Health</Text>
-        <Text style={s.body} testID="health-line">FormPal reads your weight and your workouts from Apple Health, so your progress stays up to date without typing it in. It only reads: it never changes or shares your Health data.</Text>
+        <Text style={s.title} accessibilityRole="header" testID="health-title">Connect Apple Health?</Text>
+        <Text style={s.body} testID="health-line">FormPal reads your weight and saves your workouts.</Text>
       </View>
 
       <View style={[s.bottom, { paddingBottom: Math.max(insets.bottom, 16) + 8 }]}>
@@ -88,23 +74,17 @@ const s = StyleSheet.create({
   pt: { height: 4, backgroundColor: 'rgba(17,24,39,0.08)', borderRadius: 2, overflow: 'hidden' },
   pf: { height: 4, backgroundColor: '#111114', borderRadius: 2 },
 
-  hero: { alignItems: 'center', paddingTop: 44 },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 28, paddingBottom: 30 },
   tilesRow: { flexDirection: 'row', alignItems: 'center' },
-  tile: { width: 112, height: 112, borderRadius: 30, alignItems: 'center', justifyContent: 'center' },
+  tile: { width: 140, height: 140, borderRadius: 36, alignItems: 'center', justifyContent: 'center' },
   tileLogo: { backgroundColor: '#111114' }, // the white logo on a dark tile (like the app icon): on a light tile it was nearly invisible
   tileHealth: { backgroundColor: '#ffffff', borderWidth: 1, borderColor: 'rgba(17,17,20,0.08)', ...({ boxShadow: '0 14px 30px -14px rgba(40,50,90,0.35)' } as any) },
-  link: { flexDirection: 'row', alignItems: 'center', marginHorizontal: 8 },
-  dash: { width: 14, height: 2, borderRadius: 1, backgroundColor: 'rgba(17,17,20,0.22)' },
-  check: { width: 26, height: 26, borderRadius: 13, backgroundColor: '#111114', alignItems: 'center', justifyContent: 'center', marginHorizontal: 4 },
-  chips: { flexDirection: 'row', gap: 10, marginTop: 26 },
-  chip: { flexDirection: 'row', alignItems: 'center', height: 38, paddingHorizontal: 16, borderRadius: 19, backgroundColor: '#f6f6f8' },
-  chipTxt: { fontFamily: PJS.semibold, fontSize: 15, color: '#111114' },
+  link: { marginHorizontal: -14, zIndex: 2 },
+  check: { width: 34, height: 34, borderRadius: 17, backgroundColor: '#111114', borderWidth: 3, borderColor: '#ffffff', alignItems: 'center', justifyContent: 'center' },
+  title: { fontFamily: PJS.extrabold, fontSize: 36, lineHeight: 42, color: '#111114', letterSpacing: -1.1, textAlign: 'center', marginTop: 44 },
+  body: { fontFamily: PJS.medium, fontSize: 18, lineHeight: 25, color: '#111114', opacity: 0.7, textAlign: 'center', marginTop: 12 },
 
-  copy: { paddingHorizontal: 28, paddingTop: 40 },
-  title: { fontFamily: PJS.extrabold, fontSize: 34, lineHeight: 40, color: '#111114', letterSpacing: -1 },
-  body: { fontFamily: PJS.medium, fontSize: 16, lineHeight: 23, color: '#6e6e77', marginTop: 14 },
-
-  bottom: { flex: 1, justifyContent: 'flex-end', paddingHorizontal: 20 },
+  bottom: { paddingHorizontal: 20 },
   connect: { height: 64, borderRadius: 999, backgroundColor: '#111114', alignItems: 'center', justifyContent: 'center' },
   connectTxt: { fontFamily: PJS.bold, fontSize: 17, color: '#ffffff', letterSpacing: -0.2 },
   notNow: { height: 52, alignItems: 'center', justifyContent: 'center', marginTop: 6 },

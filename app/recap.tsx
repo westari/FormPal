@@ -46,6 +46,7 @@
  * never touches video bytes again.
  */
 
+import { saveWorkoutToHealth } from '../lib/appleHealth';
 import { leaveToTabs } from '../lib/leaveToTabs';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { View, StyleSheet, Share, TouchableOpacity, Animated, InteractionManager } from 'react-native';
@@ -451,6 +452,8 @@ export default function RecapScreen() {
         // persist in the background. The rank effect awaits persistRef so it
         // still reads sessions that include this one.
         if (persistOnMount.current.length > 0) persistRef.current = appendSessions(persistOnMount.current, isWorkoutMode ? 'recap-workout' : 'recap-camera').catch(() => {});
+        // (round 16) a finished camera workout is saved to Apple Health when he connected it (quiet if not)
+        if (persistOnMount.current.length > 0) void saveWorkoutToHealth({ startMs: data.ts, durationSec: data.durationSec, name: data.entries[0]?.displayName });
       } else if (isLoggedMode) {
         // the entries of the session that was just saved (they all carry the same timestamp)
         const all = await getAllSessions();

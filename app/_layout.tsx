@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { syncWeightFromHealth } from '../lib/appleHealth';
 import { Stack } from 'expo-router';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
@@ -33,7 +34,7 @@ const JS_STARTED_AT = Date.now();
 const FONT_WAIT_MS = 1500;
 // (2026-12-19) THE BUILD STAMP: the first line of the log says which round of changes this phone is running. Ari did not see round 14 because his folder had not
 // pulled it; with this line a glance at logs\latest.log shows it ("[BUILD] r15" must be there once the latest work is in).
-if (__DEV__) console.log('[BUILD] r15 2026-12-19: tab warm-up, calendar unroll, metal maps, weight graph, photo delete, All sets, onboarding Health + Save progress');
+if (__DEV__) console.log('[BUILD] r16 2026-12-21: launch prices, camera exercise list, Health, Google sign-in, legal pages, camera and All sets changes');
 const SPLASH_BACKSTOP_MS = 8000;   // the splash never stays longer than this, whatever the pages do
 installDevLogger();
 installPressHaptics(); // every normal press gets the Light haptic unless it makes its own (lib/haptics.ts)
@@ -98,6 +99,8 @@ export default function RootLayout() {
   useEffect(() => { if (fontsLoaded && __DEV__) console.log('[LAUNCH] fonts loaded ' + (Date.now() - JS_STARTED_AT) + 'ms after the app code started'); }, [fontsLoaded]);
 
   useEffect(() => { void pruneOldVideos(); }, []);
+  // (round 16) a weight added in Apple Health (when connected) lands in the weight log; waits for launch to settle first
+  useEffect(() => { const t = setTimeout(() => { void syncWeightFromHealth().catch(() => {}); }, 6000); return () => clearTimeout(t); }, []);
   useEffect(() => { void configureAudioSession(); }, []);
   // the saved "Don't show the music screen again" answer is read at app start, so the workout screen knows it on its first frame
   useEffect(() => { AsyncStorage.getItem('formpal_skip_connect_music').then(v => setMusicSkipCache(v === '1')).catch(() => {}); }, []);

@@ -41,7 +41,14 @@
       "expo-audio",
       "expo-camera",
       "./plugins/withoutAppleSignIn",
-      "./plugins/withoutPushEntitlement"
+      "./plugins/withoutPushEntitlement",
+      [
+        "@kingstinct/react-native-healthkit",
+        {
+          "NSHealthShareUsageDescription": "FormPal reads your body weight from Apple Health so your progress stays up to date without typing it in.",
+          "NSHealthUpdateUsageDescription": "FormPal saves your finished workouts to Apple Health."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

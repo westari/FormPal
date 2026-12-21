@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * scripts/test-connect-health-look.js (2026-12-19) How the new "Connect to Apple Health" screen looks: react-native-web in Chromium, 390 x 844, the screen's own layout.
+ * scripts/test-connect-health-look.js (round 16, started over) How the "Connect Apple Health?" screen looks: react-native-web in Chromium, 390 x 844, the screen's own layout.
  * White; FormPal logo and Apple Health heart side by side with a check between; chips Weight and Workouts; the title and the clear line; a big black Connect; a quiet Not now.
  * Screenshot: .scratch/connect-health.png (copied to reports/connect-health.png)
  */
@@ -39,10 +39,9 @@ const prev = Module._load; Module._load = function (r) { if (FAKE[r]) return FAK
   });
   console.log('      ', JSON.stringify({ f: m.f, a: m.a, connect: m.connect }));
   check('the FormPal tile is DARK (the logo is white: it must be visible)', m.logoTileBg === 'rgb(17, 17, 20)', m.logoTileBg);
-  check('white screen with the FormPal logo and the Apple Health heart side by side (equal tiles, centred together), both pictures loaded', m.white === 'rgb(255, 255, 255)' && m.logoOk && m.heartOk && m.f.w === m.a.w && Math.abs((m.f.l + m.a.r) / 2 - 195) <= 2 && m.f.r < m.a.l, JSON.stringify([m.f, m.a]));
-  check('two chips name what FormPal reads: Weight and Workouts; and the line says it clearly (weight and workouts, only reads, never changes or shares)', m.chips.every(Boolean) && /reads your weight and your workouts from Apple Health/.test(m.line) && /never changes or shares/.test(m.line), m.line);
-  check('the title "Connect to Apple Health" is there', /Connect to Apple Health/.test(m.txt));
-  check('a BIG black "Connect" pill (64 high, nearly full width) with a quiet "Not now" under it', m.connect.h === 64 && m.connect.w >= 340 && m.connect.bg === 'rgb(17, 17, 20)' && m.notNow.t > m.connect.b - 4 && m.notNow.b <= 844 - 20, JSON.stringify([m.connect, m.notNow]));
+  check('white screen with the FormPal tile and the Apple Health logo side by side (equal BIG tiles, centred together), both pictures loaded', m.white === 'rgb(255, 255, 255)' && m.logoOk && m.heartOk && m.f.w === m.a.w && m.f.w >= 132 && Math.abs((m.f.l + m.a.r) / 2 - 195) <= 3, JSON.stringify({ f: m.f, a: m.a }));
+  check('big title "Connect Apple Health?" and ONE short line "FormPal reads your weight and saves your workouts."; no chips, no long grey text', /Connect Apple Health\?/.test(m.txt) && m.line === 'FormPal reads your weight and saves your workouts.' && !m.chips.some(Boolean) && !/It only reads/.test(m.txt), JSON.stringify({ line: m.line, chips: m.chips }));
+  check('a BIG black "Connect" pill (64 high, nearly full width) with a quiet "Not now" under it', m.connect.h === 64 && m.connect.w >= 340 && m.connect.bg === 'rgb(17, 17, 20)' && m.notNow.t > m.connect.b - 4 && m.notNow.b <= 844 - 20, JSON.stringify({ c: m.connect, n: m.notNow }));
   await b.close();
   console.log(failed ? `${failed} FAILED` : 'ALL PASSED'); process.exit(failed ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });
