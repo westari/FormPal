@@ -497,3 +497,238 @@ One shoulder press set with a few half presses close together (like 07:47-49) an
 - `test-tab-headers.js`: expects the Home title to be a date in "Thursday, November 12" style, the clock now gives "Wed, Dec 16" (a date test that goes stale with the calendar; Window A's).
 - `test-workout-preview.js`: reads a screenshot from an old temp folder that no longer exists (hard-coded path; Window A's).
 - `test-onboarding-speed.js`: its "BEFORE" is `git show HEAD:app/onboarding.tsx`, and HEAD already contains the fix it measures, so "BEFORE reproduces" can only be true on an uncommitted tree (Window A's; the AFTER checks pass).
+
+
+---
+
+# Round 16 (2026-12-19): the shoulder press after Ari's test, all exercises, onboarding sweep
+
+## 0. The most important thing I found first: the phone was NOT running last round's code
+
+Ari's list names last round's changes (the 0.55R wobble rule, the "arms back near the rack" wait, the badge-clear change, removing the late-engine rule) as the suspects. I checked what code his test ran. His main folder (`C:\Users\arize\gym app`) is on commit `e1ea1a9`, which is round 14. Round 15 (`604f09f`) was not merged into it, and `git status` there shows no changed tracked files. The log agrees:
+
+- The engine's small half-rep events (`size=0.38R`, `0.51R`, `0.52R` at 16:54:22, 16:54:48, 16:54:50) went into the "cross waits for the arms" path (`[TIMING] engine event at the turn of a half rep`). Round 15 throws those away (`engine half rep ignored: only 0.38R big`); that line never appears.
+- Every "Go higher" came from the stuck-rep watch with the round 14 rules.
+
+So the failures in this log are mostly round 14 behaviour. But I did not stop there: I replayed round 15's code on this log too, and it is also wrong on it (13 of 18 strokes right, 3 results for a stroke it should ignore, one full press with no result). Both old versions fail on this log; the new code is 18 of 18.
+
+## 1. What the log shows (per-stroke table at the end of this section)
+
+His arm number between presses is not where the code assumed. In the older logs his rack (where the arms rest) was 86-88, right at the "start" level. In this log the rack is 70-77, almost on the start-zone line (73.6), and after every press the arms overshoot to 85-88 for a moment before settling to the rack. That produced every complaint:
+
+- **"2 reps, 3 results" and "Go higher while still going UP, then a check on the way down"** (16:53:38.9, 16:54:36.5, 16:54:38.1): after rep 1 the arms settled from 85 down to 71.8 and came back up, and the stuck-rep watch called that dip a half press. It waited 0.7 s, by then he was already pressing rep 2 (metric 58 and going up), and it showed "Go higher" there. Then rep 2 got its check. 2 reps, 3 results, and the cross landed in the middle of the next press.
+- **"Go higher when he is not moving at all, including right after a full rep with a check"** (16:53:50.4, 16:54:12.0, 16:54:02.1, 16:54:04.8): the same settle dip after a full rep, and a slow drift while he stood (16:53:54-57: arms 72 -> 68.6 -> 78 over 6 seconds; the engine itself says `ignored ... too slow` for a similar one at 16:54:34).
+- **The old "rack" was the highest reading of the last 3 s.** That highest reading is the overshoot, so a dip back to the real rack looked like a big stroke (0.6R).
+- **One full press got no check** (16:54:40.3-40.7, low 45): two presses back to back with no pause (16:54:38.9 and 16:54:40.9). The engine was still inside its rep when the second one started, so it counted only one of them, and the screen's own backup count for the first one was overwritten by the second one (the code only remembered one waiting press). That is the "one full rep was missed" in this log.
+- **The uncaught error** (item 5): `Uncaught (in promise) Calling the 'speak' function has failed - Cannot find voice with identifier com.apple.voice.super-compact.en-US.Samantha` at 16:53:36.987. The voice saved in his audio settings is not installed on the phone. expo-speech throws the failure from inside its own native call and does not hand the promise back, so the app cannot catch it with try/catch (the old code had one). The only fix is to never send a voice id the phone does not have.
+
+## 2. What I changed (shoulder press)
+
+1. **A dip followed by the press itself is one movement** (`lib/repWatch.ts`). A new stroke that starts before the last one's result is out, with the arms never back near the rack in between, is merged into it: one result for the whole thing. No more "Go higher" in the middle of a press.
+2. **His rack is the middle of his own readings, not the highest** (`lib/verdictTiming.ts: createRestTracker`, used by the watch). The middle of the readings of the last 3 s (above the half-way point between the start zone and the rep line) ignores the 1-2 readings of overshoot. A stroke is judged by its depth below that rack (under 0.55 of a rep span is a wobble and gets nothing). This is what stops the settle dips and the 6-second drift.
+3. **Two presses back to back both get a result** (`lib/repWatch.ts`). The waiting full presses are a queue now (was one slot that the second press overwrote). If the engine counts one rep, that is the newest press; any earlier press it never counted gets its check from the screen.
+4. **A slow drift is not a rep attempt** (`lib/verdictTiming.ts: tinySwing`, `app/formcheck.tsx`): the screen's own backup detector (the one that gives a cross when the engine says nothing) took a 9.8 degree swing over 6 s (0.34 of a rep) as a missed rep. A swing under 0.4 of a rep is ignored, for the shoulder presses only (the exercises that have the start-position gate).
+5. **The cross for an engine-reported half press still waits for the arms to be back near the rack** (round 15, unchanged: its rack stays the highest reading, which is what the 12-16 log needs: two half presses close together). Only the stuck-rep watch uses the new middle-of-the-readings rack. I tried the middle for both first: it made the 12-16 log fire two crosses while the arms were still rising (`test-rep-results.js` caught it), so I split them.
+6. **Uncaught speak error** (`lib/audioFeedback.ts`): a saved voice is checked once against the phone's real voice list; one that is not installed is never sent, the default voice is used, and the missing id is cleared from his settings.
+
+## 3. Last round's four changes: what I kept and what I changed
+
+| Round 15 change | Verdict | Why (from replays) |
+|---|---|---|
+| Ignore strokes under 0.55R | Kept, but measured from the new rack | On this log the engine's own sizes were 0.38R/0.51R/0.52R for wobbles, all correctly ignored. The old way of measuring the rack let settle dips through (0.59R), so the rule alone was not enough. |
+| Cross waits for the arms near the rack | Kept as it was for engine crosses; watch uses his own rack | Needed on the 12-16 log (2 early crosses without it). |
+| New result no longer cleared by the old badge | Kept | The race is real (`test-feedback-race.js` still passes). It did not cause anything in this log. |
+| Removed the late-engine-half rule | Kept removed | It dropped a real half press in 12-16; nothing in this log needs it back. |
+
+## 4. The rules you listed, on every current log
+
+Replays (`scripts/test-rep-results.js`, strict on 11-27, 11-27b, 11-28, 12-16, and now 12-19):
+
+- one rep = one result: no stroke gets two results and no two strokes share one, on all five strict logs;
+- a short rep = a cross with the right words ("Go higher" for a press);
+- no result while moving up in the middle of a rep (the check compares the arm number at the moment of every cross with the "back near the rack" level): 0 on all five strict logs;
+- no result while standing still: 0 on all five strict logs;
+- results within 0.35 s of the arms being back (crosses) and 0.6 s (checks): worst cross 199 ms, worst check 560 ms (the engine's own timing, or the screen's backup at 0.52 s).
+
+All current logs, round 15 code against the new code (strokes right / total; the older 11-02 to 11-25 logs are from older native builds and are only checked for "no worse than before"):
+
+| Log | Round 15 code (last round) | Now |
+|---|---|---|
+| 2026-11-02 | 1/4 right; none 0, double 1, still 3, wrong 2, early 1, run 0 | 1/4 right; none 0, double 1, still 3, wrong 2, early 1, run 0 |
+| 2026-11-10 | 19/30 right; none 3, double 0, still 0, wrong 1, early 7, run 2 | 21/30 right; none 3, double 0, still 0, wrong 1, early 5, run 2 |
+| 2026-11-11 | 17/24 right; none 3, double 0, still 1, wrong 4, early 4, run 1 | 17/24 right; none 3, double 0, still 1, wrong 4, early 5, run 1 |
+| 2026-11-11b #2 | 19/39 right; none 8, double 1, still 3, wrong 11, early 7, run 3 | 22/39 right; none 7, double 0, still 3, wrong 10, early 7, run 2 |
+| 2026-11-13 | 17/25 right; none 0, double 0, still 2, wrong 8, early 9, run 0 | 22/25 right; none 0, double 0, still 2, wrong 3, early 4, run 0 |
+| 2026-11-15 | 19/24 right; none 0, double 0, still 0, wrong 5, early 3, run 0 | 21/24 right; none 0, double 0, still 0, wrong 3, early 3, run 0 |
+| 2026-11-15b | 11/19 right; none 1, double 1, still 1, wrong 7, early 2, run 1 | 14/19 right; none 1, double 0, still 1, wrong 4, early 2, run 1 |
+| 2026-11-16 | 18/21 right; none 0, double 0, still 1, wrong 3, early 5, run 0 | 21/21 right; none 0, double 0, still 1, wrong 0, early 4, run 0 |
+| 2026-11-16b | 17/27 right; none 2, double 2, still 5, wrong 6, early 3, run 2 | 20/27 right; none 2, double 1, still 4, wrong 4, early 1, run 2 |
+| 2026-11-25 | 16/18 right; none 0, double 0, still 0, wrong 2, early 1, run 0 | 17/18 right; none 0, double 0, still 0, wrong 1, early 1, run 0 |
+| 2026-11-27 | 19/20 right; none 0, double 0, still 0, wrong 1, early 0, run 0 | 20/20 right; none 0, double 0, still 0, wrong 0, early 0, run 0 |
+| 2026-11-27b | 15/15 right; none 0, double 0, still 0, wrong 0, early 0, run 0 | 15/15 right; none 0, double 0, still 0, wrong 0, early 0, run 0 |
+| 2026-11-28 | 16/16 right; none 0, double 0, still 0, wrong 0, early 0, run 0 | 16/16 right; none 0, double 0, still 0, wrong 0, early 0, run 0 |
+| 2026-12-16 | 13/13 right; none 0, double 0, still 0, wrong 0, early 0, run 0 | 13/13 right; none 0, double 0, still 0, wrong 0, early 0, run 0 |
+| 2026-12-19 | 13/18 right; none 1, double 1, still 0, wrong 3, early 3, run 1 | 18/18 right; none 0, double 0, still 0, wrong 0, early 0, run 0 |
+
+
+### Every stroke of the 2026-12-19 log (what he did, what the phone showed, what the code gives now)
+
+The "On his phone" column is read straight from the real `[COACH]` lines in his log. The "Round 15 code" and "AFTER" columns are replays. (A replay of round 14 on this log looks cleaner than his phone did: the log only has the arm number 2.5 times a second between presses, the phone had it faster, so a replay cannot see every dip the phone saw. The real column is the honest "before".)
+
+| # | When | What he did | Should get | On his phone (real log) | Round 15 code | AFTER (now) |
+|---|---|---|---|---|---|---|
+| 1 | 16:53:37.3 | full press (down to 40.9) | one check | CHECK + X "Go higher" (+0.20 s, +1.20 s) | CHECK (+0.20 s) | CHECK (+0.20 s) |
+| 2 | 16:53:38.9 | full press (down to 39.7) | one check | CHECK (+0.20 s) | CHECK (+0.20 s) | CHECK (+0.20 s) |
+| 3 | 16:53:46.9 | full press (down to 40.7) | one check | CHECK (+0.20 s) | CHECK (+0.20 s) | CHECK (+0.20 s) |
+| 4 | 16:53:48.9 | full press (down to 33.8) | one check | CHECK + X "Go higher" (+0.21 s, +1.18 s) | CHECK + X "Go higher" (+0.21 s, +1.06 s) | CHECK (+0.21 s) |
+| 5 | 16:53:50.5 | full press (down to 36.8) | one check | CHECK (+0.31 s) | CHECK (+0.31 s) | CHECK (+0.31 s) |
+| 6 | 16:53:54.1 | wobble (down to 68.6) | nothing | X "Go higher" (+0.38 s) | X "Go higher" (+0.74 s) | nothing |
+| 7 | 16:54:10.1 | full press (down to 35.6) | one check | CHECK + X "Go higher" (+0.21 s, +1.41 s) | CHECK (+0.21 s) | CHECK (+0.21 s) |
+| 8 | 16:54:15.7 | wobble (down to 67.7) | nothing | nothing | nothing | nothing |
+| 9 | 16:54:24.9 | wobble (down to 69.8) | nothing | nothing | nothing | nothing |
+| 10 | 16:54:34.6 | full press (down to 43.1) | one check | CHECK (+0.20 s) | CHECK (+0.20 s) | CHECK (+0.20 s) |
+| 11 | 16:54:35.3 | wobble (down to 67.1) | nothing | X "Go higher" (+0.36 s) | X "Go higher" (+0.19 s) | nothing |
+| 12 | 16:54:36.5 | full press (down to 37.4) | one check | CHECK + X "Go higher" (+0.19 s, +1.19 s) | CHECK (+0.19 s) | CHECK (+0.19 s) |
+| 13 | 16:54:38.1 | full press (down to 45.0) | one check | CHECK (+0.10 s) | CHECK (+0.10 s) | CHECK (+0.10 s) |
+| 14 | 16:54:38.9 | full press (down to 45.0) | one check | nothing | nothing | CHECK (+0.54 s) |
+| 15 | 16:54:40.9 | full press (down to 49.1) | one check | CHECK (+0.20 s) | CHECK (+0.20 s) | CHECK (+0.20 s) |
+| 16 | 16:54:41.7 | wobble (down to 68.3) | nothing | X "Go higher" (+0.33 s) | X "Go higher" (+0.18 s) | nothing |
+| 17 | 16:54:48.2 | wobble (down to 68.0) | nothing | nothing | nothing | nothing |
+| 18 | 16:54:49.4 | wobble (down to 70.0) | nothing | nothing | nothing | nothing |
+
+Results the phone showed while he stood still (no stroke): 16:54:47.7 CHECK
+
+
+Reading it: rows 1, 4, 7, 12 show a cross shown 1.2 s after the check of the SAME press: that is the settle dip being called a half press, in the middle of the next press. Rows 6, 11 and 16 are crosses the phone gave for strokes that are only the arms wobbling or drifting (6.4 s, 0.34 of a rep). Row 14 is the press that got nothing (two presses back to back).
+
+One more result is in the phone log with no stroke: `16:54:47.7 CHECK`. That is the real press at 16:54:46.5-47.5 (arms up to 12 degrees, far above the usual path), given by the screen's backup count (the engine counted it 40 ms later and that count was absorbed). It is right.
+
+### "Purposely short reps got a check or nothing": what I could and could not find
+
+I could not find a single clean short rep (a half press from a steady rack) in this log, so I cannot prove the "short rep = cross" rule on a 12-19 stroke. What I did find:
+
+- **Reps that stopped just short of full lockout** (arm number 45, 45, 49 at 16:54:38-41; his full presses are 34-43): the engine counts any press under 50 as a rep, so they get a check. By the definition they are full reps (under the 50 line). If those were the short ones you meant, the rep line is the thing to change, not the code: tell me where "short" starts (for example "under 40 = full") and I will move `repEnterThreshold` for the press with a log to prove it.
+- **16:54:42.8-16:54:47 is a run of about 5 pumping reps** between about 56 and about 15 that never go back up to the rack (the arm number goes 57, 56, 58, 25, 59, 58, 23, 18, 17, 15, 50, 52, 54, 16, 14, 12). The engine counted one rep for the whole run (`REP #11`). The camera is also jumpy there (the number jumps between 58 and 25 within a tenth of a second), so I cannot tell real strokes from tracking noise. If those were your purposely short reps, I need to know what you were doing, and probably a second try of just that, because the log does not show a clean stroke to build a rule on.
+- The seven half-press-like wobbles in the log (rows 6, 8, 9, 11, 16-18) are all 5-10 degrees below the rack: none is a short rep, and they now get nothing.
+
+## 5. Exercise audit (item 6): can every exercise count reps and give the right cues?
+
+`node scripts/audit-exercises.js` (new). For all 56 exercises it takes the exercise's OWN definition, runs it through the engine mirror with synthetic full reps, half reps, standing still, walking and reaching (`test-movement-match.js` section 4), and checks the cue words and direction per exercise against an independent list of which way the body moves (`test-cue-direction.js`).
+
+- **Counting reps from the definition: 56 of 56 pass.** Every full rep gets a check, every half rep a cross, standing still / walking / reaching stay quiet.
+- **Cue direction and words: all pass** ("Go higher" / "Lower to shoulders" for presses and raises, "Go lower" for squats and push-ups, and so on; the audit from round 13).
+- **Real phone logs exist only for the shoulder press** (17 logs). So for the other 55, "can count reps" is proven only against the numbers in the definitions, not against a real body.
+
+What cannot be checked without a phone test (nothing in the repo can show it):
+
+- **Numbers the definitions themselves call placeholders / not device-verified (5): jumpingJack, pullup, legCurl, crunch (sit-up), dips.** They each need one set with the log sent (the definitions say the same).
+- **Squat, push-up, curl, lunge: verified on your phone in earlier rounds** (the definitions say so, their numbers came from your device logs), but those logs are not in the repo, so I cannot replay them now.
+- **Everything else (46 exercises): copies of a verified exercise** (squat family, push-up family, curl family, the other presses, lunge family, rows, hinges, raises, ...) with `reviewed: false`. They count reps in the replay, but whether your body hits those numbers on the real exercise is untested: one set with a log each. The full per-exercise table is in `scripts/audit-exercises.js --md` (writes `.scratch/exercise-audit.md`) and below.
+
+| Exercise | Rep metric | Counts reps (from its definition) | Cue direction/words | Real phone logs | Status |
+|---|---|---|---|---|---|
+| squat (Squat) | average | yes (synthetic) | yes | none | numbers verified on his phone in earlier rounds (the definitions say so); no log of it in the repo to replay |
+| pushup (Push-up) | bestSide | yes (synthetic) | yes | none | numbers verified on his phone in earlier rounds (the definitions say so); no log of it in the repo to replay |
+| lunge (Lunge) | minimum | yes (synthetic) | yes | none | numbers verified on his phone in earlier rounds (the definitions say so); no log of it in the repo to replay |
+| shoulderPress (Shoulder Press) | bestSide | yes (synthetic) | yes | 16 real phone logs | proven on real logs |
+| jumpingJack (Jumping Jack) | average | yes (synthetic) | yes | none | NEEDS PHONE TEST: the definition itself says its numbers are placeholders / not device-verified |
+| curl (Bicep Curl) | minimum | yes (synthetic) | yes | none | numbers verified on his phone in earlier rounds (the definitions say so); no log of it in the repo to replay |
+| hammerCurl (Hammer Curl) | minimum | yes (synthetic) | yes | none | needs one phone log: no real log in the repo |
+| concentrationCurl (Concentration Curl) | minimum | yes (synthetic) | yes | none | needs one phone log: no real log in the repo |
+| preacherCurl (Preacher Curl) | minimum | yes (synthetic) | yes | none | needs one phone log: no real log in the repo |
+| reverseCurl (Reverse Curl) | minimum | yes (synthetic) | yes | none | needs one phone log: no real log in the repo |
+| cableCurl (Cable Curl) | minimum | yes (synthetic) | yes | none | needs one phone log: no real log in the repo |
+| gobletSquat (Goblet Squat) | average | yes (synthetic) | yes | none | needs one phone log: no real log in the repo |
+| airSquat (Air Squat) | average | yes (synthetic) | yes | none | needs one phone log: no real log in the repo |
+| frontSquat (Front Squat) | average | yes (synthetic) | yes | none | needs one phone log: no real log in the repo |
+| backSquat (Back Squat) | average | yes (synthetic) | yes | none | needs one phone log: no real log in the repo |
+| sumoSquat (Sumo Squat) | average | yes (synthetic) | yes | none | needs one phone log: no real log in the repo |
+| kneePushup (Knee Push-up) | bestSide | yes (synthetic) | yes | none | needs one phone log: no real log in the repo |
+| inclinePushup (Incline Push-up) | bestSide | yes (synthetic) | yes | none | needs one phone log: no real log in the repo |
+| widePushup (Wide Push-up) | bestSide | yes (synthetic) | yes | none | needs one phone log: no real log in the repo |
+| diamondPushup (Diamond Push-up) | bestSide | yes (synthetic) | yes | none | needs one phone log: no real log in the repo |
+| declinePushup (Decline Push-up) | bestSide | yes (synthetic) | yes | none | needs one phone log: no real log in the repo |
+| closegripPushup (Close-grip Push-up) | bestSide | yes (synthetic) | yes | none | needs one phone log: no real log in the repo |
+| overheadPress (Overhead Press) | bestSide | yes (synthetic) | yes | none | needs one phone log: no real log in the repo |
+| arnoldPress (Arnold Press) | bestSide | yes (synthetic) | yes | none | needs one phone log: no real log in the repo |
+| dumbbellShoulderPress (Dumbbell Shoulder Press) | bestSide | yes (synthetic) | yes | none | needs one phone log: no real log in the repo |
+| machineShoulderPress (Machine Shoulder Press) | bestSide | yes (synthetic) | yes | none | needs one phone log: no real log in the repo |
+| chestPress (Chest Press) | bestSide | yes (synthetic) | yes | none | needs one phone log: no real log in the repo |
+| barbellBenchPress (Barbell Bench Press) | bestSide | yes (synthetic) | yes | none | needs one phone log: no real log in the repo |
+| splitSquat (Split Squat) | minimum | yes (synthetic) | yes | none | needs one phone log: no real log in the repo |
+| reverseLunge (Reverse Lunge) | minimum | yes (synthetic) | yes | none | needs one phone log: no real log in the repo |
+| stepUp (Step-up) | minimum | yes (synthetic) | yes | none | needs one phone log: no real log in the repo |
+| bulgarianSplitSquat (Bulgarian Split Squat) | minimum | yes (synthetic) | yes | none | needs one phone log: no real log in the repo |
+| tricepPushdown (Tricep Pushdown) | bestSide | yes (synthetic) | yes | none | needs one phone log: no real log in the repo |
+| overheadTricepExtension (Overhead Tricep Extension) | bestSide | yes (synthetic) | yes | none | needs one phone log: no real log in the repo |
+| skullcrusher (Skullcrusher) | bestSide | yes (synthetic) | yes | none | needs one phone log: no real log in the repo |
+| bentOverRow (Bent-Over Row) | bestSide | yes (synthetic) | yes | none | needs one phone log: no real log in the repo |
+| barbellRow (Barbell Row) | bestSide | yes (synthetic) | yes | none | needs one phone log: no real log in the repo |
+| singleArmRow (Single-Arm Row) | bestSide | yes (synthetic) | yes | none | needs one phone log: no real log in the repo |
+| invertedRow (Inverted Row) | bestSide | yes (synthetic) | yes | none | needs one phone log: no real log in the repo |
+| tBarRow (T-Bar Row) | bestSide | yes (synthetic) | yes | none | needs one phone log: no real log in the repo |
+| seatedCableRow (Seated Cable Row) | maximum | yes (synthetic) | yes | none | needs one phone log: no real log in the repo |
+| machineRow (Machine Row) | maximum | yes (synthetic) | yes | none | needs one phone log: no real log in the repo |
+| romanianDeadlift (Romanian Deadlift) | average | yes (synthetic) | yes | none | needs one phone log: no real log in the repo |
+| deadlift (Deadlift) | average | yes (synthetic) | yes | none | needs one phone log: no real log in the repo |
+| goodMorning (Good Morning) | average | yes (synthetic) | yes | none | needs one phone log: no real log in the repo |
+| kettlebellSwing (Kettlebell Swing) | average | yes (synthetic) | yes | none | needs one phone log: no real log in the repo |
+| singleLegRDL (Single-Leg RDL) | average | yes (synthetic) | yes | none | needs one phone log: no real log in the repo |
+| cablePullThrough (Cable Pull-Through) | average | yes (synthetic) | yes | none | needs one phone log: no real log in the repo |
+| lateralRaise (Lateral Raise) | bestSide | yes (synthetic) | yes | none | needs one phone log: no real log in the repo |
+| frontRaise (Front Raise) | bestSide | yes (synthetic) | yes | none | needs one phone log: no real log in the repo |
+| latPulldown (Lat Pulldown) | average | yes (synthetic) | yes | none | needs one phone log: no real log in the repo |
+| facePull (Face Pull) | bestSide | yes (synthetic) | yes | none | needs one phone log: no real log in the repo |
+| pullup (Pull-up) | bestSide | yes (synthetic) | yes | none | NEEDS PHONE TEST: the definition itself says its numbers are placeholders / not device-verified |
+| legCurl (Leg Curl (Machine)) | average | yes (synthetic) | yes | none | NEEDS PHONE TEST: the definition itself says its numbers are placeholders / not device-verified |
+| crunch (Sit-up) | bestSide | yes (synthetic) | yes | none | NEEDS PHONE TEST: the definition itself says its numbers are placeholders / not device-verified |
+| dips (Dips) | bestSide | yes (synthetic) | yes | none | NEEDS PHONE TEST: the definition itself says its numbers are placeholders / not device-verified |
+
+
+## 6. Onboarding sweep (item 7): `scripts/test-onboarding-sweep.js` (new)
+
+It runs the literal shipped code (sliced out of `app/onboarding.tsx` and `lib/onboardingGoals.ts`; the screen cannot load in node) over:
+
+- **The question list**: 320 combinations of goal x place x cardio x form confidence: never empty, no step twice, the order never changes (so back and forth is the same walk), goal steps only for lose/gain, equipment and cardio steps follow their answers. Back and forth over every screen while changing the goal: the index never leaves the list.
+- **The plan and its words**: 20,160 combinations of goal (including none) x weight (70 to 400, skipped) x goal weight (skipped, equal, +/-1, 10, 50, 60) x sex x experience x pace (including 99 and -3): nothing throws, no "NaN", "undefined" or "Infinity", the date is in the next 26 weeks, the words agree with the direction, no number without a goal weight.
+- **The starting rank**: 161,280 combinations: always Bronze or Silver I-IV, nothing entered = Bronze I, Silver only with real strength, more strength never ranks lower. 13/3/30 = Bronze III.
+- **Editing from the Plan page**: every pencil (weight, age, height, experience, goal, place, days) with valid, empty and junk values, and 121 pairs of edits one after another.
+- **Everything skipped**: 26 questions, the title says "Your goal is to gain – lbs", the info tiles show dashes, "Gaining 0 lbs is a realistic target!", Bronze I, a bodyweight workout.
+
+Real bugs found (all proven BEFORE with the old code, fixed, and now covered by the sweep):
+
+1. **Going back and changing the goal left a goal weight on the wrong side.** Example: "Build muscle" with goal 190 at 180 lbs, go back, pick "Lose fat": the plan said "Your goal is to lose 10 lbs by Mar 6" next to a goal of 190 lbs, and the realistic-target page said "Gaining 10 lbs is a realistic target!" for a weight-loss goal (the number was always the plain difference). Same after editing the weight or the goal from the Plan page. Fix: `reconcileGoalWeight` in `app/onboarding.tsx` drops a goal weight that points the wrong way (lose + above his weight, build muscle + below it); the page then shows the honest "– lbs" title. Applied when the goal is changed on the question screen, from the plan page pencils, and from the plan page's own edit messages.
+2. **A typed weight of 0 made the goal date "NaN".** Before: `by undefined NaN` ("Lift at 90% clean form and get down to 0 lbs by undefined NaN."). Typed weight and age were stored as typed (0, 5, 5000 all accepted). Fix: `editPatch` only saves a weight from 70 to 400 (the ruler's own range) and an age from 13 to 85 (the wheel's range); anything else is ignored. And `computeGoalPlan` itself can no longer make a NaN date (`lib/onboardingGoals.ts`).
+3. (Not a bug, checked) The strength capture, the rank and the form-confidence follow-up all behave across every combination.
+
+Things I could not judge in this test (visual, for Window A, no change made):
+
+- A typed weight or age outside the allowed range is simply not saved and the pencil sheet closes as if it had been. A short hint under the field ("70 to 400 lb", "13 to 85") would tell him why nothing changed.
+- When the goal weight is dropped after a goal change, the Plan page title reads "Your goal is to lose – lbs"; whether that wording is what you want for that case is a design call.
+- The realistic-target page (`giveRealisticTarget`) and the plan page were checked as text only: the layout with a 3-digit delta and with "– lbs" was not looked at.
+
+## 7. Tests
+
+New: `test-onboarding-sweep.js`, `test-voice-guard.js`, `audit-exercises.js` (a script, not a test). Extended: `test-rep-results.js` (12-19 is now a strict log; five new watch tests: settle dip gives no result, a real half press from a steady rack still gets one cross, a dip then the press is one movement, two presses back to back both get results, engine counting first). `scripts/old/repWatch-r15.ts` is a copy of last round's watch kept only so the replay can still show "Round 15" next to "Now". `scripts/lib/rep-truth.js` and `rep-replay.js` now measure a stroke from his rack (the middle of his readings), match a late result to the earlier press, and do not call a real press that the engine itself counted "standing still".
+
+Full suite: 128 of 131 test files pass. The 3 that fail are not from this round: `test-camera-calm.js` and `test-workout-preview.js` (Window A's: the first compares HEAD with the disk and HEAD already holds the calm camera; the second reads an old temp path) and `test-rep-feedback.js` (a speed comparison, 782 ms vs 768 ms; passes on rerun). Type check: 29 errors before and after, none new.
+
+## 8. What only native code can fix
+
+- The engine's start-position check rejects a press that starts with the arms overhead (the one stroke right after Go at 16:53:36: `[SETTLE] rejected - candidate=49.392 required>=57.900`). Native.
+- The arm number is logged only 2.5 times a second between presses; while a stroke is in progress it is 10 times a second only inside the engine's rep. Logging it at 10 Hz all the time would make every replay (and the app's own "back at the rack" check) exact. Native, next build.
+- The two presses back to back that the engine counts as one (16:54:40.3 and 40.9): the real fix is the engine finishing a rep without waiting for the arms to settle below the shoulders (startMin / exitConfirmFrames); the screen's backup count covers it now.
+- Still pending from earlier: the `[ATTEMPT-DROPPED]` log line.
+
+## Test on your phone (one pass)
+
+1. Shoulder press, 8 presses, some back to back with no pause, some slow: every press one check, nothing while you stand holding the rack (try 5 seconds still, the arm number can drift), no cross in the middle of a press.
+2. Two or three deliberate half presses from a steady rack (arms at your shoulders, push up only a third), then rest: one "Go higher" each.
+3. Open Audio settings, pick a voice, restart the app: no red error at the bottom of the screen.
+4. Onboarding: pick "Build muscle", set a goal weight, go back, switch to "Lose fat": the goal weight resets; on the Plan page type a weight of 0 in the pencil: nothing changes.
+
+Also: please merge `work-b` into your `gym app` folder before the next test. The test on 12-19 ran on round 14 (`e1ea1a9`), not on round 15.
+
+## For you to delete (I never delete)
+
+`.scratch\` and `test-delete.txt`.

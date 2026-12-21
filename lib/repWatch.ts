@@ -17,6 +17,7 @@
  *   - the ONE late count the engine then makes for that stuck stretch is absorbed: no check, no extra rep (he already got one for each press).
  * When the engine is not stuck it does all of this itself and this watch stays quiet.
  */
+import { createRestTracker } from './verdictTiming';
 export const NATIVE_WAIT_MS = 520;   // PLACEHOLDER: the engine counted a normal press 300-500 ms after the arms were back in the 11-27 / 11-28 logs: it gets that chance first (its check can carry a form fault)
 /** a half press the engine did not report at all (its half-rep tracker drops quick dips) gets its cross this long after the arms are back. PLACEHOLDER. */
 export const HALF_WAIT_MS = 150;
@@ -31,12 +32,15 @@ export type RepWatchEvent = { kind: 'full' | 'half'; t: number; low: number; end
 export function createRepWatch(lines: RepWatchLines) {
   let out = false, low = 999, lowAt = 0, strokeStuck = false, seenTop = false;
   let lastInRepAt = -1e12, wasInRep = false, lastRepMin = Infinity;
-  let pendingFull: { t: number; low: number; lowAt: number } | null = null;
-  let pendingHalf: { t: number; low: number; lowAt: number; start: number; stuckStroke?: boolean } | null = null;
+  // (2026-12-19) a QUEUE: two full presses back to back, the second starting before the first one's wait is over, used to overwrite the first (12-19 log, 07:38.9: two presses, one result)
+  let pendingFulls: { t: number; low: number; lowAt: number }[] = [];
+  let pendingHalf: { t: number; low: number; lowAt: number; start: number; rest: number; stuckStroke?: boolean } | null = null;
+  let strokeRest = 0;
   let strokeStart = 0, lastEngineHalfAt = -1e12, lastV = 0, lastVAt = -1e12;
   const finish = lines.finishLevel ?? lines.startLevel;
-  let rest = lines.startLevel, restAt = -1e12;   // the highest reading while in the start zone, over the last ~3 s: where the stroke started from
-  const tiny = (lowV: number) => !!lines.span && (rest - lowV) / lines.span < MIN_REAL_STROKE_R;
+  // where the stroke started from = his RACK: the middle of the in-zone readings of the last 3 s (not the highest: the overshoot at the top of a press made the settle back to the rack look like a stroke)
+  const restT = createRestTracker((x) => x >= (lines.startLevel + lines.enter) / 2);
+  const tiny = (lowV: number) => !!lines.span && (strokeRest - lowV) / lines.span < MIN_REAL_STROKE_R;
   let answered = false;                      // the last stroke has had its result and no new stroke has started
   let owed = false;                          // the engine owes ONE late count for a stuck stretch: absorb it
   let barelyAnswered = false;                // a press that only just touched the rep line got its cross here: the engine's phantom rejection of it gets nothing more
@@ -55,41 +59,55 @@ export function createRepWatch(lines: RepWatchLines) {
       let newLow: number | null = null;
       if (typeof repMin === 'number' && isFinite(repMin) && repMin < lastRepMin) { newLow = repMin; lastRepMin = repMin; }
       if (!out) {
-        if (v >= lines.startLevel) { seenTop = true; if (v > rest || t - restAt > 3000) { rest = v; restAt = t; } return; }
+        const r0 = restT.get(t); restT.push(t, v);
+        if (v >= lines.startLevel) { seenTop = true; return; }
         if (!seenTop) return;   // (a stroke starts only from the start zone)
         // a stroke that STARTS while the engine is already in a rep: the engine is stuck in an earlier press
-        out = true; low = v; lowAt = t; strokeStart = t; strokeStuck = inRep && t - lastInRepAt < 300; answered = false;
+        out = true; low = v; lowAt = t; strokeStart = t; strokeStuck = inRep && t - lastInRepAt < 300; answered = false; strokeRest = r0 ?? lines.startLevel;
         if (newLow !== null && newLow < low) low = newLow;
+        // (2026-12-19) a new stroke that starts before the last one's result is out, and the arms never got back near the rack in between, is the SAME movement (the
+        // arms settling, then the next press): one result for the whole thing, never one for the dip and one for the press ("Go higher" while going up, then a check)
+        if (pendingHalf) { const ph = pendingHalf; pendingHalf = null; if (ph.low <= low) { low = ph.low; lowAt = ph.lowAt; } strokeStart = ph.start; strokeStuck = strokeStuck || !!ph.stuckStroke; strokeRest = ph.rest; }
         return;
       }
+      restT.push(t, v);
       if (newLow !== null && newLow < low) { low = newLow; lowAt = t; }
       if (v < low) { low = v; lowAt = t; }
       if (v >= lines.startLevel) {
         out = false;
-        if (low < lines.enter - barely) pendingFull = { t, low, lowAt };
+        if (low < lines.enter - barely) pendingFulls.push({ t, low, lowAt });
         else if (low < lines.enter && !strokeStuck) { events.push({ kind: 'half', t: lowAt, low, endT: t, why: 'barely' }); barelyAnswered = true; }   // it only just touched the rep line: the engine will throw it away (its phantom guard) only later, when its gate lets it finish
         else if (tiny(low)) { /* a wobble (smaller than a real half rep): no result */ }
-        else if (strokeStuck && stuck(t)) pendingHalf = { t, low, lowAt, start: strokeStart, stuckStroke: true };   // the engine looks for half reps only when it is NOT in a rep: its cross comes once the arms are back near the rack
-        else if (!strokeStuck) pendingHalf = { t, low, lowAt, start: strokeStart };   // the engine reports it itself, at the turn; if it does not, it gets its cross here
+        else if (strokeStuck && stuck(t)) pendingHalf = { t, low, lowAt, start: strokeStart, rest: strokeRest, stuckStroke: true };   // the engine looks for half reps only when it is NOT in a rep: its cross comes once the arms are back near the rack
+        else if (!strokeStuck) pendingHalf = { t, low, lowAt, start: strokeStart, rest: strokeRest };   // the engine reports it itself, at the turn; if it does not, it gets its cross here
       }
     },
     /** call often (every frame or every 50-200 ms) */
     tick(now: number) {
-      if (pendingHalf && now - pendingHalf.t >= HALF_WAIT_MS && ((now - lastVAt < 600 && lastV >= finish) || now - pendingHalf.t >= HALF_MAX_WAIT_MS)) {
+      // back near HIS rack (the middle of his own readings before the stroke, 3 under it), never above the finish level and never under the start zone
+      if (pendingHalf && now - pendingHalf.t >= HALF_WAIT_MS && ((now - lastVAt < 600 && lastV >= Math.max(lines.startLevel, Math.min(finish, pendingHalf.rest - 3))) || now - pendingHalf.t >= HALF_MAX_WAIT_MS)) {
         const p = pendingHalf; pendingHalf = null;
         if (p.stuckStroke) { if (!answered) { events.push({ kind: 'half', t: p.lowAt, low: p.low, endT: p.t, why: 'stuck' }); answered = true; } }
         else if (lastEngineHalfAt < p.start - 200 && !stuck(now) && !answered) { events.push({ kind: 'half', t: p.lowAt, low: p.low, endT: p.t, why: 'unreported' }); answered = true; }
       }
-      if (pendingFull && now - pendingFull.t >= NATIVE_WAIT_MS) {
-        const p = pendingFull; pendingFull = null;
-        if (stuck(now)) { events.push({ kind: 'full', t: p.lowAt, low: p.low, endT: p.t, why: 'stuck' }); owed = true; answered = true; }
+      if (pendingFulls.length) {
+        const keep: typeof pendingFulls = [];
+        for (const p of pendingFulls) {
+          if (now - p.t < NATIVE_WAIT_MS) { keep.push(p); continue; }
+          if (stuck(now)) { events.push({ kind: 'full', t: p.lowAt, low: p.low, endT: p.t, why: 'stuck' }); owed = true; answered = true; }
+        }
+        pendingFulls = keep;
       }
       return events.splice(0, events.length);
     },
     /** the engine counted a rep: true = it is the late count for a stretch this watch already answered (absorb it: no check, no extra rep) */
     nativeRep(): boolean {
       pendingHalf = null;
-      if (pendingFull) { pendingFull = null; owed = false; return false; }   // the engine counted this press itself (and a stuck stretch is over)
+      if (pendingFulls.length) {
+        // the engine counted the NEWEST press waiting; each earlier one it never counted (it was still inside its rep when the next press started) gets its check from here
+        for (const p of pendingFulls.slice(0, -1)) { events.push({ kind: 'full', t: p.lowAt, low: p.low, endT: p.t, why: 'stuck' }); answered = true; }
+        pendingFulls = []; owed = false; return false;
+      }
       if (owed) { owed = false; return true; }
       return false;
     },
@@ -101,7 +119,7 @@ export function createRepWatch(lines: RepWatchLines) {
     /** any result was shown for the stroke that just ended (a check, a cross from any source) */
     noteAnswered() { if (!out) answered = true; },
     nativeRejected(): boolean { owed = false; const b = barelyAnswered; barelyAnswered = false; return b; },
-    reset() { pendingHalf = null; lastEngineHalfAt = -1e12; seenTop = false; wasInRep = false; lastRepMin = Infinity; out = false; low = 999; pendingFull = null; owed = false; lastInRepAt = -1e12; events.length = 0; },
+    reset() { pendingHalf = null; lastEngineHalfAt = -1e12; seenTop = false; wasInRep = false; lastRepMin = Infinity; out = false; low = 999; pendingFulls = []; restT.reset(); owed = false; lastInRepAt = -1e12; events.length = 0; },
   };
 }
 export type RepWatch = ReturnType<typeof createRepWatch>;

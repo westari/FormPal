@@ -57,7 +57,7 @@ import { createMovementMatch } from '../lib/movementMatch';
 import { createCameraConfidence } from '../lib/cameraConfidence';
 import { createGuide, createCoach, createCalmLine, createCueHold, createStartReps, guideLine, GUIDE_LINES, handsMatter } from '../lib/guideCoach';
 import { getExerciseDef } from '../constants/exercises';
-import { crossDue, backAtStart, leftStartZone, deepHalfRep, startLevel, finishLevel, tinyStroke, CROSS_MAX_WAIT_MS, CROSS_EXPECTED_RETURN_MS } from '../lib/verdictTiming';
+import { crossDue, backAtStart, leftStartZone, deepHalfRep, startLevel, finishLevel, tinyStroke, tinySwing, CROSS_MAX_WAIT_MS, CROSS_EXPECTED_RETURN_MS } from '../lib/verdictTiming';
 import { createSilentWatch, createPositionWatch, POSITION_GAP_WINDOW_MS } from '../lib/noSilentReps';
 import { createRepWatch, type RepWatch } from '../lib/repWatch';
 import { createSetupGuide, SETUP_TUNING, type SetupDecision } from '../lib/setupGuide';
@@ -1044,7 +1044,7 @@ export default function FormCheckScreen() {
   const checkHeldCrossRef = useRef<() => void>(() => {});
   const repWatchTickRef = useRef<() => void>(() => {});
   const lastMissedSizeRef = useRef<{ size: number; at: number } | null>(null);
-  const restRef = useRef<{ v: number; at: number }>({ v: 0, at: 0 });   // the highest reading in the start zone over the last ~3 s: where his rack is   // the engine's own size (in rep spans) of the half rep it just reported
+  const restRef = useRef<{ v: number; at: number }>({ v: 0, at: 0 });   // the highest reading in the start zone over the last ~3 s: where his rack is (for when a cross is due; the stuck-rep watch has its own, lib/repWatch.ts)   // the engine's own size (in rep spans) of the half rep it just reported
   const phantomCrossRef = useRef<(reached: number) => void>(() => {});
   const guideProblemRef = useRef(false);   // a camera-problem Guide line is on screen right now: the number follows it down at the quick rate
   const confidenceRef = useRef<number | null>(null);   // the live camera confidence (0-100), read by the meter
@@ -1115,6 +1115,7 @@ export default function FormCheckScreen() {
           // a stroke that never left the start zone is barely moving, not a rep attempt: it gets no result (Ari 2026-11-27)
           if (startLinesRef.current && (ev.outcome === 'missed' || ev.outcome === 'rejected') && ev.low <= startLinesRef.current.repEnterThreshold) { console.log('[ONE-RESULT] stroke #' + ev.n + ' went all the way down (low ' + ev.low.toFixed(1) + '): a FULL rep, never a backup cross (the engine counts it, or the stuck-rep watch does)'); continue; }
           if (startLinesRef.current && (ev.outcome === 'missed' || ev.outcome === 'rejected') && !leftStartZone(ev.low, startLinesRef.current)) { console.log('[ONE-RESULT] stroke #' + ev.n + ' ignored: it never left the start position (low ' + ev.low.toFixed(1) + '), barely moving is not a rep'); continue; }
+          { const sl2 = startLinesRef.current; const dl2 = EXERCISE_DEFINITIONS[exerciseType] as any; if (sl2 && dl2?.startPositionGate && (ev.outcome === 'missed' || ev.outcome === 'rejected') && tinySwing(ev.high, ev.low, Math.abs(sl2.topAngle - (dl2?.goodROMThreshold ?? sl2.repEnterThreshold)))) { console.log('[ONE-RESULT] stroke #' + ev.n + ' ignored: it only swung ' + Math.abs(ev.high - ev.low).toFixed(1) + ' degrees (under 0.4 of a rep): the arms drifting, not a rep'); continue; } }
           silentWatch.noteAttempt({ n: ev.n, outcome: ev.outcome, blocker: ev.blocker, lowAt: ev.lowAt }, Date.now(), Date.now() - unreliableAtRef.current < 3000);
         } }
         if (evs.length) { for (const ev of evs) if (ev.kind === 'attempt') sessionLogRef.current.push(`[ATTEMPT] #${ev.n} score=${ev.score} low=${ev.low.toFixed(1)} high=${ev.high.toFixed(1)} outcome=${ev.outcome} blocker=${ev.blocker}`); onAttemptRef.current(evs); }

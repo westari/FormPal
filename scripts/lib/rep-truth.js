@@ -36,13 +36,16 @@ function strokesFrom(events, lines, from, to) {
   // (2026-12-16) a stroke too small to be a half rep is a WOBBLE and gets no result: the engine's own size where it reported the stroke (it sees every frame), else the
   // size worked out from the readings (the highest reading of the last 3 s in the start zone down to the stroke's low, in rep spans)
   const span = Math.abs(lines.topAngle - (lines.rom ?? 55)), MIN = 0.55;
+  // (2026-12-19) HIS RACK before a stroke = the middle of the readings of the last 3 s above the half-way point (restFloor), not the highest: the overshoot at the top of a press is not where he rests
+  const floor = VT.restFloor(lines);
+  const rackBefore = (t0) => { const a = fr.filter((f) => f.t < t0 && f.t >= t0 - 3000 && f.v >= floor).map((f) => f.v).sort((p, q) => p - q); if (!a.length) return sl; const m = a.length >> 1; return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; };
   const eng = events.filter((e) => e.t >= from && e.t <= to).map((e) => { const m = /^\[ATTEMPT-MISSED\] (?!from )\S+ short_bottom reached=([-\d.]+) needed=[-\d.]+ size=([\d.]+)R/.exec(e.line); return m ? { t: e.t, size: +m[2] } : null; }).filter(Boolean);
   for (const s of out) {
     if (s.kind !== 'half') continue;
     const near = eng.filter((x) => x.t >= s.start - 600 && x.t <= s.end + 500).sort((a, b) => Math.abs(a.t - s.end) - Math.abs(b.t - s.end))[0];
     let size;
     if (near) size = near.size;
-    else { const hi = Math.max(sl, ...fr.filter((f) => f.t < s.start && f.t >= s.start - 3000 && f.v >= sl).map((f) => f.v)); size = (hi - s.low) / span; }
+    else { size = (rackBefore(s.start) - s.low) / span; }
     s.sizeR = size; if (size < MIN) s.kind = 'tiny';
   }
   // WHEN THE REP FINISHES: the arms back near the rack = the first reading after the stroke's low at or above (the rack - 3, at most the finish level): what "the rep
@@ -78,6 +81,14 @@ function assign(strokes, verdicts) {
     strokes.forEach((s, k) => { if (v.t >= s.start && v.t >= s.end - 300 && v.t <= s.end + 2500) { const d = Math.abs(v.t - s.end); if (d < bd) { bd = d; best = k; } } });
     if (best < 0) still.push(v); else per[best].push(v);
   }
+  // (2026-12-19) two presses back to back: the first one's result came after the second one had started and is nearer the second one's end. When a stroke got two results
+  // and the stroke before it got none, the earlier result belongs to the earlier stroke (that is a late result, not a double).
+  strokes.forEach((s, k) => {
+    if (per[k].length >= 2 && k > 0 && per[k - 1].length === 0 && strokes[k - 1].kind !== 'tiny') {
+      const p = strokes[k - 1], v0 = per[k][0];
+      if (v0.t >= p.start && v0.t >= p.end - 300 && v0.t <= p.end + 2500 && (v0.show === 'check') === (p.kind === 'full')) { per[k - 1].push(v0); per[k].shift(); }
+    }
+  });
   return { per, still };
 }
 

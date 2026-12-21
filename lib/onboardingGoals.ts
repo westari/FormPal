@@ -48,7 +48,8 @@ function musclePctPerMonth(experience: unknown, sex: unknown): number {
 }
 
 function weeksCappedDate(weeks: number): Date {
-  const capped = Math.max(1, Math.min(MAX_WEEKS, Math.round(weeks)));
+  // (2026-12-19) a delta of 0 over a rate of 0 is NaN, which made the date "NaN undefined": no number at all is the shortest wait
+  const capped = Math.max(1, Math.min(MAX_WEEKS, Number.isNaN(weeks) ? 1 : Math.round(weeks)));
   return addDays(capped * 7);
 }
 

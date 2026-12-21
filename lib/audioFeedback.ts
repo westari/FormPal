@@ -191,13 +191,36 @@ function playCueClip(source: any): boolean {
 
 // ─── Spoken corrections (fallback + rep counts) ─────────────────────────────
 
+// (2026-12-19) The 'Uncaught (in promise) Calling the speak function has failed / Cannot find voice with identifier com.apple.voice.super-compact.en-US.Samantha'
+// error on the camera screen: the saved voice is not installed on the phone. expo-speech drops the native promise (Speech.js calls ExponentSpeech.speak(...) and
+// returns nothing), so the rejection can NOT be caught from here. The only fix is to never send a voice id the phone does not have: the saved id is checked once
+// against the phone's real voice list, and a missing one is replaced by the system default voice (no id) and cleared from the saved settings.
+let installedVoiceIds: Set<string> | null = null;
+let voiceCheckStarted = false;
+function checkSavedVoice(): void {
+  if (voiceCheckStarted || !SpeechModule) return;
+  voiceCheckStarted = true;
+  try {
+    Promise.resolve(SpeechModule.getAvailableVoicesAsync()).then((all: SpeechNS.Voice[]) => {
+      installedVoiceIds = new Set((all || []).map((v) => v.identifier));
+      const saved = useAudioSettingsStore.getState().voiceIdentifier;
+      if (saved && !installedVoiceIds.has(saved)) useAudioSettingsStore.getState().setVoiceIdentifier(null);
+    }).catch(() => { voiceCheckStarted = false; });
+  } catch { voiceCheckStarted = false; }
+}
+export function usableVoice(saved: string | null | undefined): string | undefined {
+  if (!saved) return undefined;
+  checkSavedVoice();
+  return installedVoiceIds && installedVoiceIds.has(saved) ? saved : undefined;   // not known yet or not installed: the default voice, never a guess
+}
+
 function speak(text: string): void {
   if (!SpeechModule) return;
   const { voiceIdentifier } = useAudioSettingsStore.getState();
   try {
     SpeechModule.stop();
     SpeechModule.speak(text, {
-      voice:                      voiceIdentifier ?? undefined,
+      voice:                      usableVoice(voiceIdentifier),
       rate:                       1.0,
       pitch:                      1.0,
       useApplicationAudioSession: false,

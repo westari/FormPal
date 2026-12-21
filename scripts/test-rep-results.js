@@ -46,9 +46,39 @@ console.log('--- the stuck-rep watch (lib/repWatch.ts) ---');
   check('...but not when the engine reported it (one result per rep)', w5.tick(1000).length === 0);
 }
 
+// (2026-12-19) the new watch rules
+{
+  const L = { enter: 50, startLevel: 73.6, finishLevel: 80.1, barely: 4.5, span: 29 };
+  // 1. the arms settling from the overshoot at the top of a press to his rack (rack 76, overshoot 86, dip to 71.8) is no stroke
+  const a = RW.createRepWatch(L); let evs = [];
+  for (const [t, v] of [[0, 76], [400, 76], [800, 76], [1200, 76], [1600, 86], [1700, 77], [1800, 71.8], [2000, 76], [2400, 76]]) { a.sample(t, v, false); evs = evs.concat(a.tick(t)); }
+  evs = evs.concat(a.tick(4000));
+  check('the arms settling from the top of a press (86) to his rack (76), dipping to 71.8, give no result: it is not a stroke', evs.length === 0, JSON.stringify(evs));
+  // 2. a half press that really starts from his rack is still answered (rack 86, down to 62, back)
+  const b = RW.createRepWatch(L); evs = [];
+  for (const [t, v] of [[0, 86], [400, 86], [800, 86], [900, 75], [1000, 62], [1100, 75], [1200, 84], [1600, 86]]) { b.sample(t, v, false); evs = evs.concat(b.tick(t)); }
+  evs = evs.concat(b.tick(3000));
+  check('...and a real half press from a steady rack (86 down to 62) still gets its one cross', evs.length === 1 && evs[0].kind === 'half', JSON.stringify(evs));
+  // 3. a dip and then the press itself, the arms never back near the rack in between: one movement, no cross for the dip
+  const c = RW.createRepWatch(L); evs = [];
+  for (const [t, v] of [[0, 86], [400, 86], [800, 86], [900, 66], [1000, 76], [1100, 60], [1200, 40], [1300, 70], [1400, 88]]) { c.sample(t, v, t >= 1100); evs = evs.concat(c.tick(t)); }
+  evs = evs.concat(c.tick(1500));
+  check('a dip, then the press itself with the arms never back near the rack in between, is ONE movement: no cross for the dip', evs.every((e) => e.kind !== 'half'), JSON.stringify(evs));
+  // 4. two full presses back to back while the engine stays stuck in its rep: both get a check (the second used to overwrite the first)
+  const d = RW.createRepWatch(L); evs = [];
+  for (const [t, v] of [[0, 86], [100, 60], [200, 40], [300, 88], [400, 70], [500, 45], [600, 84]]) { d.sample(t, v, true); evs = evs.concat(d.tick(t)); }
+  evs = evs.concat(d.tick(850));
+  check('two full presses back to back, the engine stuck in its rep: the first gets its check from the screen (it used to be overwritten by the second)', evs.length === 1 && evs[0].kind === 'full', JSON.stringify(evs));
+  check('...and when the engine then counts one rep, that one is the second press (no extra result)', d.nativeRep() === false && d.tick(3000).length === 0);
+  const e = RW.createRepWatch(L); evs = [];
+  for (const [t, v] of [[0, 86], [100, 60], [200, 40], [300, 88], [400, 70], [500, 45], [600, 84]]) { e.sample(t, v, true); evs = evs.concat(e.tick(t)); }
+  const late = e.nativeRep(); evs = evs.concat(e.tick(700));
+  check('if the engine counts first, the earlier press it never counted still gets its own check', late === false && evs.length === 1 && evs[0].kind === 'full', JSON.stringify(evs));
+}
+
 console.log('\n--- every real log, BEFORE (as on his phone) and AFTER ---');
 const files = fs.readdirSync(path.join(__dirname, 'fixtures')).filter((f) => /^shoulder-press-.*\.log\.txt$/.test(f)).sort();
-const STRICT = ['shoulder-press-2026-11-27.log.txt', 'shoulder-press-2026-11-27b.log.txt', 'shoulder-press-2026-11-28.log.txt', 'shoulder-press-2026-12-16.log.txt'];
+const STRICT = ['shoulder-press-2026-11-27.log.txt', 'shoulder-press-2026-11-27b.log.txt', 'shoulder-press-2026-11-28.log.txt', 'shoulder-press-2026-12-16.log.txt', 'shoulder-press-2026-12-19.log.txt'];
 for (const f of files) {
   const B = R.replay(f, { round13: true }), A = R.replay(f, {});
   A.forEach((a, k) => {
