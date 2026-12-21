@@ -636,7 +636,8 @@ const PR_FILL_D_DOWN  = PR_LINE_D_DOWN + ' L292 160 L14 160 Z';
 // today" sub-line read as clearly as the single-line kinds do.
 function planReadyHeaderText(goal: ReturnType<typeof computeGoalPlan>, noNumber = false): string {
   // (Ari 2026-11-27) no goal weight (or no weight) answered: there is no real number, so the title says "Your goal is to gain – lbs" (no made-up "0 lbs by Dec 4")
-  if (noNumber && (goal.kind === 'fat' || goal.kind === 'muscle')) return `<span style="font-size: 38px;">Your goal is to ${goal.kind === 'fat' ? 'lose' : 'gain'} <span style="color: #2E7DFF;">– lbs</span></span>`;
+  // (2026-12-21) never a dash: with no real number the title says the goal without one ("lose weight"); with the numbers it is "lose 5 lbs by ..."
+  if (noNumber && (goal.kind === 'fat' || goal.kind === 'muscle')) return `<span style="font-size: 38px;">Your goal is to <span style="color: #2E7DFF;">${goal.kind === 'fat' ? 'lose weight' : 'gain weight'}</span></span>`;
   // Date is back — explicit ask: "by [date], date comes from the goal
   // helper using realistic rates" — goalDateLabel is exactly that
   // (computeGoalPlan's own rate-projected date, lib/onboardingGoals.ts).
@@ -657,7 +658,7 @@ function planReadyHeaderText(goal: ReturnType<typeof computeGoalPlan>, noNumber 
   // regardless of how the rest wraps above it.
   // (Ari 2026-12-16) "Your goal is to lose fat and build muscle", set cleanly: a small lead-in, the goal itself big and blue on two balanced lines, and
   // "starting today." as a quiet line under it (it used to wrap into three uneven black lines with the blue split across them)
-  if (goal.kind === 'recomp') return `<span style="display:block;text-align:center;"><span style="display:block;font-size:22px;line-height:1.25;font-weight:700;letter-spacing:-0.4px;color:#111114;">Your goal is to</span><span style="display:block;font-size:38px;line-height:1.12;font-weight:800;letter-spacing:-1.2px;color:#2E7DFF;padding-top:4px;">lose fat and<br/>build muscle</span><span style="display:block;font-size:17px;line-height:1.3;font-weight:600;letter-spacing:-0.2px;color:#8a8a94;padding-top:10px;">starting today.</span></span>`;
+  if (goal.kind === 'recomp') return `<span style="display:block;text-align:center;"><span style="display:block;font-size:22px;line-height:1.25;font-weight:700;letter-spacing:-0.4px;color:#111114;">Your goal is to</span><span style="display:block;font-size:38px;line-height:1.12;font-weight:800;letter-spacing:-1.2px;color:#2E7DFF;padding-top:4px;">keep your weight<br/>and build muscle</span><span style="display:block;font-size:17px;line-height:1.3;font-weight:600;letter-spacing:-0.2px;color:#8a8a94;padding-top:10px;">starting today.</span></span>`;
   return `<span style="font-size: 38px;">Your goal is to gain <span style="color: #2E7DFF;">${goal.deltaLbs} lbs</span> by ${goal.goalDateLabel}</span>`;
 }
 
@@ -4074,6 +4075,9 @@ export default function OnboardingScreen() {
 
   const advance = (ans: Record<string, any>, commit?: () => void) => {
     const vis = getVisibleSteps(ans);
+    // (2026-12-21) Continue on the ruler / wheel / text steps passed the new answer here WITHOUT a commit, so an answer he never touched (weight left on the 160 the ruler starts at)
+    // was never saved: answers.weight stayed empty, so the goal-weight ruler had no current weight to stop at ("Lose fat at 160 and I could pick above 160"). Always save what we advance with.
+    if (!commit) commit = () => setAnswers(ans);
     // commit() (setAnswers) and the state flip below used to be two
     // SEPARATE setState calls fired from inside an Animated .start()
     // callback — outside a React event handler, so not guaranteed to be
@@ -4871,6 +4875,13 @@ function editPatch(field: EditField, val: string): Record<string, any> {
   if (field === 'age') { const n = parseInt(val, 10); return Number.isFinite(n) && n >= 13 && n <= 85 ? { age: n } : {}; }
   return val.trim() ? { [field]: val.trim() } : {};
 }
+// (2026-12-21) a value that cannot be saved used to close the sheet without a word: say why instead
+export function editProblem(field: EditField, val: string): string | null {
+  if (Object.keys(editPatch(field, val)).length) return null;
+  if (field === 'weight') return `Enter a weight between ${WEIGHT_MIN} and ${WEIGHT_MAX} lb.`;
+  if (field === 'age') return 'Enter an age between 13 and 85.';
+  return 'Please enter a value.';
+}
 const FIELD_META: Record<EditField, { title: string; kbd: 'number-pad' | 'default'; ph: string; unit?: string }> = {
   age:        { title: 'age',        kbd: 'number-pad', ph: '27' },
   height:     { title: 'height',     kbd: 'default',    ph: `5'10"` },
@@ -4902,7 +4913,10 @@ function EditFieldOverlay({ field, answers, topInset, onSave, onClose }: {
     Animated.timing(anim, { toValue: 1, duration: 170, easing: Easing.out(Easing.quad), useNativeDriver: true }).start();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const [problem, setProblem] = useState<string | null>(null);
   const save = () => {
+    const bad = editProblem(field, val);
+    if (bad) { setProblem(bad); void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning); return; }
     haptic(Haptics.ImpactFeedbackStyle.Medium);
     onSave(editPatch(field, val));
   };
@@ -4951,7 +4965,7 @@ function EditFieldOverlay({ field, answers, topInset, onSave, onClose }: {
           <TextInput
             autoFocus
             value={val}
-            onChangeText={setVal}
+            onChangeText={(t) => { setVal(t); setProblem(null); }}
             keyboardType={meta.kbd}
             placeholder={meta.ph}
             placeholderTextColor={L.textDim}
@@ -4961,6 +4975,7 @@ function EditFieldOverlay({ field, answers, topInset, onSave, onClose }: {
           />
         )}
 
+        {problem ? <Text testID="edit-problem" accessibilityLiveRegion="polite" style={{ marginTop: 10, fontSize: 14, fontWeight: '600', color: '#c4271d' }}>{problem}</Text> : null}
         <TouchableOpacity style={[s.cb, { marginTop: 18 }]} activeOpacity={0.85} onPress={save}>
           <Text style={s.ct}>Save</Text>
         </TouchableOpacity>

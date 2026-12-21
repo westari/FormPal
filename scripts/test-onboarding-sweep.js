@@ -119,7 +119,9 @@ console.log('\n--- 2. the goal plan and its words ---');
   // the goal came back changed: a stale goal weight on the wrong side is dropped
   const r1 = H.reconcileGoalWeight({ mainGoal: MAIN.lose, weight: 180, goalWeight: 190 }), r2 = H.reconcileGoalWeight({ mainGoal: MAIN.gain, weight: 180, goalWeight: 170 }), r3 = H.reconcileGoalWeight({ mainGoal: MAIN.lose, weight: 180, goalWeight: 170 }), r4 = H.reconcileGoalWeight({ mainGoal: MAIN.recomp, weight: 180, goalWeight: 170 });
   check('going back and changing the goal: a goal weight on the wrong side of his weight is dropped (lose + 190 at 180, gain + 170 at 180), a right one is kept, recomp is left alone', !('goalWeight' in r1) && !('goalWeight' in r2) && r3.goalWeight === 170 && r4.goalWeight === 170);
-  check('no goal weight and no weight at all: the title has no made-up number', /– lbs/.test(text(ONB.planReadyHeaderText(GOALS.computeGoalPlan({ mainGoal: MAIN.lose }), ONB.planReadyNoNumber({ mainGoal: MAIN.lose })))));
+  check('no goal weight and no weight at all: the title has no dash and no made-up number', !/–|—/.test(text(ONB.planReadyHeaderText(GOALS.computeGoalPlan({ mainGoal: MAIN.lose }), ONB.planReadyNoNumber({ mainGoal: MAIN.lose })))) && /lose weight/.test(text(ONB.planReadyHeaderText(GOALS.computeGoalPlan({ mainGoal: MAIN.lose }), true))));
+  { const t5 = text(ONB.planReadyHeaderText(GOALS.computeGoalPlan({ mainGoal: MAIN.lose, weight: 160, goalWeight: 155 }), false)); check('lose 5 lbs: the title shows the real number ("lose 5 lbs by ...")', /^Your goal is to lose 5 lbs/.test(t5) && !/–/.test(t5), t5);
+    const t6 = text(ONB.planReadyHeaderText(GOALS.computeGoalPlan({ mainGoal: MAIN.recomp, weight: 160 }), false)); check('Lose fat & build muscle: "keep your weight and build muscle"', /keep your weight\s*and build muscle/.test(t6) && !/–/.test(t6), t6); }
   // weight 0 (a typed edit used to allow it): the date was NaN
   const z = GOALS.computeGoalPlan({ mainGoal: MAIN.lose, weight: 0, goalWeight: 0 });
   check('even a weight of 0 can no longer make the date "NaN" (the plan helper itself is safe)', !BAD.test(z.goalDateLabel + z.sentence), z.goalDateLabel);
@@ -169,7 +171,7 @@ console.log('\n--- 4. editing from the plan page ---');
   }
   check(`${edits.length * edits.length} pairs of edits from a finished plan (weight up/down/0, goal changed three ways, experience, place, days, age, height): the title, the info tiles, the workout and the rank stay sensible and point the right way`, bad.length === 0, bad.slice(0, 4).join('\n   '));
   // the wiring
-  check('the plan page, the pencil overlay and the "change the goal after going back" all go through the same checks', /onSave=\{\(patch\) => \{ setAnswers\(a => reconcileGoalWeight\(\{ \.\.\.a, \.\.\.patch \}\)\)/.test(SRC) && /setAnswers\(reconcileGoalWeight\(\{ \.\.\.answers, \[st\.id\]: opt \}\)\)/.test(SRC) && /const patch = editPatch\(field as EditField, value\)/.test(SRC) && /onSave\(editPatch\(field, val\)\)/.test(SRC) && /const sentence = realisticTargetSentence\(answers\)/.test(SRC));
+  check('the plan page, the pencil overlay and the "change the goal after going back" all go through the same checks', /onSave=\{\(patch\) => \{? ?setAnswers\(a => reconcileGoalWeight\(\{ \.\.\.a, \.\.\.patch \}\)\)/.test(SRC) && /setAnswers\(reconcileGoalWeight\(\{ \.\.\.answers, \[st\.id\]: opt \}\)\)/.test(SRC) && /const patch = editPatch\(field as EditField, value\)/.test(SRC) && /onSave\(editPatch\(field, val\)\)/.test(SRC) && /const sentence = realisticTargetSentence\(answers\)/.test(SRC));
 }
 
 // ── 5. everything skipped ───────────────────────────────────────────────────────────────────────────────────────────────────────────────

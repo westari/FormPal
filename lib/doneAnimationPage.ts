@@ -55,6 +55,8 @@ export const DONE_PREP_JS = `(function(){
     if (!titleEl || !subEl || !a || br.length !== 4) return null;
     return { box: box, titleEl: titleEl, subEl: subEl, a: a, fake: fake, br: br };
   }
+  // Continue is visible when the page is playing (data-go) and the design's rise animation (opacity 0 to 1) has finished
+  window.__doneBtnShown = function(){ try { return started && !!els && parseFloat(getComputedStyle(els.a).opacity) >= 0.98; } catch (e) { return false; } };
   function fit(){
     if (!els) els = find(); if (!els) return false;
     var box = els.box;
@@ -67,7 +69,9 @@ export const DONE_PREP_JS = `(function(){
     box.style.setProperty('transform-origin', 'top left', 'important');
     box.style.setProperty('transform', 'scale(' + S + ')', 'important');
     box.style.setProperty('margin-left', Math.round((vw - 390 * S) / 2 * 100) / 100 + 'px', 'important');
-    if (!els.a.__wired) { els.a.__wired = true; els.a.addEventListener('click', function(ev){ ev.preventDefault(); post('doneContinue'); }, true); }
+    if (!els.a.__wired) { els.a.__wired = true; els.a.addEventListener('click', function(ev){ ev.preventDefault(); ev.stopPropagation();
+      // (2026-12-21) a tap on the spot where Continue WILL appear did nothing visible but still left the screen: taps count only once the button has fully appeared
+      if (!window.__doneBtnShown()) return; post('doneContinue'); }, true); }
     return true;
   }
   // the brackets close around the real words (the design puts them about 33px from a long title)

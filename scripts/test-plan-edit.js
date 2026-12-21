@@ -32,6 +32,18 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     S.press(r.container, pick); await sleep(40); S.press(r.container, 'Save'); await sleep(40);
     check(`${field}: picking "${pick}" and Save hands back exactly that answer and closes the sheet`, JSON.stringify(saves[saves.length - 1]) === JSON.stringify({ [field]: pick }) && !S.all(r.container).some((n) => n.type === '#text'), JSON.stringify(saves[saves.length - 1]));
   }
+  // a value that cannot be saved: the sheet stays open and says why (it used to close without a word)
+  for (const [field, bad, msg, good] of [['weight', '5', /between 70 and 400/, '180'], ['age', '7', /between 13 and 85/, '30']]) {
+    const nsave = saves.length; ref.current.open(field); await sleep(90);
+    const input = S.all(r.container).find((n) => n.props && typeof n.props.onChangeText === 'function');
+    input.props.onChangeText(bad); await sleep(30); S.press(r.container, 'Save'); await sleep(40);
+    const txt = S.all(r.container).filter((n) => n.type === '#text').map((n) => n.text).join(' ');
+    check(`${field}: "${bad}" is not saved, the sheet stays open and says why`, saves.length === nsave && msg.test(txt) && /Save/.test(txt), txt);
+    input.props.onChangeText(good); await sleep(30);
+    check(`${field}: typing again clears the message`, !msg.test(S.all(r.container).filter((n) => n.type === '#text').map((n) => n.text).join(' ')));
+    S.press(r.container, 'Save'); await sleep(40);
+    check(`${field}: "${good}" saves and closes`, saves[saves.length - 1] && saves[saves.length - 1][field] === +good && !S.all(r.container).some((n) => n.type === '#text'));
+  }
   ref.current.open('trainingLocation'); await sleep(20); r.render(React.createElement(OB.PlanEditHost, { ref, active: false, answers, topInset: 47, onSave() {} })); await sleep(20);
   check('leaving the plan page closes an open sheet', !S.all(r.container).some((n) => n.type === '#text'));
   // the page: no border on a pencil tap

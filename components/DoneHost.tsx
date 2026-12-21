@@ -26,6 +26,7 @@ export const DONE_HAPTIC_MS = 1950;      // when the title has appeared (the des
 export const DONE_FADE_MS = 240;
 export const DONE_COVERED_MS = 1300;   // after the page says it is shown, the wash has covered the screen under it: payload.onCovered runs then
 export const DONE_SPARE_AFTER_MS = 2500; // the first spare is made this long after the app starts (not during launch)
+export const DONE_CONTINUE_READY_MS = 3150; // Continue rises 2700ms after the screen starts and takes 520ms: a Continue message earlier than this is ignored (belt and braces; the page ignores taps too)
 export const DONE_NEVER_LOADED_MS = 5000; // safety net only: a page that never says it is shown within this long after it was asked to play
 
 type Live = DonePayload & { nonce: number };
@@ -37,6 +38,7 @@ function DoneView({ payload, onSpent }: { payload: Live | null; onSpent: () => v
   const readyRef = useRef(false);
   const startedFor = useRef<number | null>(null);
   const shownRef = useRef(false);
+  const shownAtRef = useRef(0);
   const left = useRef(false);
   const coveredRef = useRef(false);
   const payloadRef = useRef<Live | null>(payload);
@@ -87,14 +89,14 @@ function DoneView({ payload, onSpent }: { payload: Live | null; onSpent: () => v
             if (__DEV__) console.log('[DONE] spare page loaded and ready');
             if (payloadRef.current) play(payloadRef.current);
           } else if (m === 'doneShown') {
-            shownRef.current = true;
+            shownRef.current = true; shownAtRef.current = Date.now();
             timers.current.forEach(clearTimeout); timers.current = [];   // shown: no timer can ever continue it for the user
             const p = payloadRef.current;
             if (__DEV__) console.log('[DONE] shown: "' + (p ? p.title : '') + '" | ' + (p ? (typeof p.subtitle === 'string' ? p.subtitle : '(the line fills in when it is ready)') : ''));
             timers.current.push(setTimeout(() => hapticSuccess(), DONE_HAPTIC_MS));
             timers.current.push(setTimeout(() => { if (coveredRef.current) return; coveredRef.current = true; if (__DEV__) console.log('[DONE] covering the screen under it: the caller may leave behind it now'); try { payloadRef.current?.onCovered?.(); } catch { /* the caller's problem, never the done screen's */ } }, DONE_COVERED_MS));
           } else if (m === 'doneContinue') {
-            if (shownRef.current) { hapticMain(); leave(); }   // (round 10) a tap on Continue buzzes, like every main button in the app
+            if (shownRef.current && Date.now() - shownAtRef.current >= DONE_CONTINUE_READY_MS) { hapticMain(); leave(); }   // (round 10) a tap on Continue buzzes, like every main button in the app
           }
         }}
         allowFileAccess
