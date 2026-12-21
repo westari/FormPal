@@ -59,6 +59,9 @@ export const SLIDE_IN_MS = 320, SLIDE_OUT_MS = 260;
 // (parallax), and Back slides it out again. Every other post-workout page still fades.
 export const FADES: PerKindLite<boolean> = { recap: true, allsets: false, ranks: true, repfeedback: true };
 export const FADE_IN_MS = 220, FADE_OUT_MS = 160;
+// (round 16) All sets RISES from the bottom like the demo drawer (Ari: "I don't like it sliding in from the side"): the same 320 ms ease-out. Nothing moves sideways, so the page under it
+// does not shift either (no parallax) and only ONE layer moves, which is what keeps it smooth.
+export const RISES: PerKindLite<boolean> = { recap: false, allsets: true, ranks: false, repfeedback: false };
 // How far the page underneath moves left while another slides over it (a third of the screen, like a normal iOS push).
 const PARALLAX = 0.3;
 // The sliding value of every layer, so a page can follow the one covering it.
@@ -256,7 +259,7 @@ export function warmInject(k: WarmKind, js: string) { refs[k]?.current?.injectJa
 function Layer({ k }: { k: WarmKind }) {
   const ref = useRef<WebView>(null);
   refs[k] = ref;
-  const { width: screenW } = useWindowDimensions();
+  const { width: screenW, height: screenH } = useWindowDimensions();
   const epoch = useWarm((s) => s.epoch[k]);
   const warm = useWarm((s) => s.warm[k]);
   const active = useWarm((s) => s.active[k]);
@@ -310,7 +313,8 @@ function Layer({ k }: { k: WarmKind }) {
   // tx = screen width means "parked off to the right". A hidden layer is always
   // parked, fully transparent and behind the navigator.
   const tx = useRef(new Animated.Value(screenW)).current;
-  if (!FADES[k]) TX[k] = tx; // a fading page never moves the page under it
+  const ty = useRef(new Animated.Value(RISES[k] ? screenH : 0)).current;   // a rising page: 0 = in place, screen height = parked below the screen
+  if (!FADES[k] && !RISES[k]) TX[k] = tx; // a fading or rising page never moves the page under it
   const fade = useRef(new Animated.Value(0)).current;
   const noShift = useRef(new Animated.Value(0)).current;
   const coverTx = coverKind ? TX[coverKind] : undefined;
@@ -351,6 +355,12 @@ function Layer({ k }: { k: WarmKind }) {
           fade.setValue(0);
           setShown(true);
           Animated.timing(fade, { toValue: 1, duration: FADE_IN_MS, easing: Easing.out(Easing.quad), useNativeDriver: true }).start();
+        } else if (RISES[k]) {
+          if (__DEV__) console.log(`[warm:${k}] rise IN from the bottom (${SLIDE_IN_MS}ms), layer raised above navigator`);
+          tx.setValue(0);
+          ty.setValue(screenH);
+          setShown(true);
+          Animated.timing(ty, { toValue: 0, duration: SLIDE_IN_MS, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
         } else {
           if (__DEV__) console.log(`[warm:${k}] slide IN (${SLIDE_IN_MS}ms), layer raised above navigator`);
           tx.setValue(screenW);
@@ -361,10 +371,11 @@ function Layer({ k }: { k: WarmKind }) {
     } else if (wasShown.current) {
       wasShown.current = false;
       if (__DEV__) console.log(`[warm:${k}] ${SLIDES_OUT[k] ? 'slide OUT' : 'hidden'} -> parked off-screen, opacity 0, behind navigator`);
-      const park = () => { setShown(false); tx.setValue(FADES[k] ? 0 : screenW); fade.setValue(0); };
+      const park = () => { setShown(false); tx.setValue(FADES[k] || RISES[k] ? 0 : screenW); ty.setValue(RISES[k] ? screenH : 0); fade.setValue(0); };
       const instant = !!instantHide[k]; instantHide[k] = false;
       if (instant) { if (__DEV__) console.log(`[warm:${k}] hidden INSTANTLY (leaving for good, no fade)`); park(); }
       else if (FADES[k] && SLIDES_OUT[k]) Animated.timing(fade, { toValue: 0, duration: FADE_OUT_MS, easing: Easing.in(Easing.quad), useNativeDriver: true }).start(({ finished }) => { if (finished || !wasShown.current) park(); });
+      else if (RISES[k]) Animated.timing(ty, { toValue: screenH, duration: SLIDE_OUT_MS, easing: Easing.in(Easing.cubic), useNativeDriver: true }).start(({ finished }) => { if (finished || !wasShown.current) park(); });
       else if (SLIDES_OUT[k]) Animated.timing(tx, { toValue: screenW, duration: SLIDE_OUT_MS, easing: Easing.in(Easing.cubic), useNativeDriver: true }).start(({ finished }) => { if (finished || !wasShown.current) park(); });
       else park();
     }
@@ -380,12 +391,12 @@ function Layer({ k }: { k: WarmKind }) {
         // The layer's own opacity is ALWAYS a plain number (a prop must not switch between an animated value and a number: the
         // native driver then keeps the old animated value, which left the Workout complete card showing on top of rep feedback).
         // The fade is on an inner view (the page itself), so the glass buttons are never inside an animated-opacity view.
-        { opacity: shown && !beneathHidden ? 1 : LAYER_OPACITY_HIDDEN, transform: [{ translateX: tx }, { translateX: underShift }] },
+        { opacity: shown && !beneathHidden ? 1 : LAYER_OPACITY_HIDDEN, transform: [{ translateX: tx }, { translateX: underShift }, { translateY: ty }] },
       ]}
     >
       {/* a soft edge on the page that slides in, like a normal iOS push: a static gradient, never a live shadow (see edgeStyles) */}
       {/* (round 13) mounted all the time on a sliding page (it is parked off-screen and invisible), so nothing is created as the slide starts */}
-      {!FADES[k] ? <LinearGradient pointerEvents="none" colors={['rgba(0,0,0,0)', 'rgba(0,0,0,0.16)']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={edgeStyles.pushEdge} /> : null}
+      {!FADES[k] && !RISES[k] ? <LinearGradient pointerEvents="none" colors={['rgba(0,0,0,0)', 'rgba(0,0,0,0.16)']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={edgeStyles.pushEdge} /> : null}
       <Animated.View style={[StyleSheet.absoluteFill, FADES[k] ? { opacity: fade } : null]}>
       {/* round 12: the underlay (All sets white base + video frame) stays mounted while the page is parked, so nothing is built in the same frame the slide starts */}
       {underlay ? <View style={StyleSheet.absoluteFill} pointerEvents="none">{underlay}</View> : null}
