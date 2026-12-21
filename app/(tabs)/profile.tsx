@@ -33,6 +33,7 @@ import { getAllSessions, calcStreak, computeMuscleTiers } from '../../lib/sessio
 import { getWeightLog, logWeight } from '../../lib/weightLog';
 import { getReferral, referralMessage } from '../../lib/referral';
 import { loadPlan, loadProfile, saveProfile, savePlan } from '../../lib/planStorage';
+import { scheduleSnapshotPush } from '../../lib/cloudSnapshot';
 import { generatePlan } from '../../lib/planGenerator';
 import { clearAllCalibrations } from '../../lib/calibration/store';
 import { signOutAndClear, deleteAccountAndClear } from '../../lib/formpalSync';
@@ -57,7 +58,7 @@ async function loadDetails(): Promise<ProfileDetails> {
   try { const raw = await AsyncStorage.getItem(PROFILE_DETAILS_KEY); return raw ? JSON.parse(raw) : {}; } catch { return {}; }
 }
 async function patchDetails(patch: ProfileDetails) {
-  try { await AsyncStorage.setItem(PROFILE_DETAILS_KEY, JSON.stringify({ ...(await loadDetails()), ...patch })); } catch {}
+  try { await AsyncStorage.setItem(PROFILE_DETAILS_KEY, JSON.stringify({ ...(await loadDetails()), ...patch })); scheduleSnapshotPush(); } catch {}
 }
 
 export default function ProfileScreen() {

@@ -15,7 +15,7 @@ const check = (n, ok, d) => { console.log(`${ok ? 'PASS' : 'FAIL'}  ${n}${d ? ' 
 
 check('once: shown when it was never seen, never again once it was (stored "1")', T.shouldShowCameraTips(null) && T.shouldShowCameraTips('0') && !T.shouldShowCameraTips('1') && T.cameraTipsRoute(null) === '/camera-tips' && T.cameraTipsRoute('1') === '/(tabs)');
 const ob = read('app/onboarding.tsx');
-check('7: right after onboarding finishes (finishOnboarding), the app goes to the tips (first time) instead of straight to Home', /const finishOnboarding = async \(\) => \{[\s\S]{0,500}router\.replace\(cameraTipsRoute\(tipsSeen\) as any\)/.test(ob));
+check('7: right after onboarding finishes (finishOnboarding), the app goes to the tips (first time) instead of straight to Home', /const finishOnboarding = async \(\) => \{[\s\S]{0,1800}router\.replace\(cameraTipsRoute\(tipsSeen\) as any\)/.test(ob));
 check('7: the entry gate for people who already finished onboarding still goes straight to Home (they never see it)', /router\.replace\('\/\(tabs\)'\)/.test(read('app/index.tsx')) && !/camera-tips/.test(read('app/index.tsx')));
 const scr = read('app/camera-tips.tsx');
 check('7: the screen marks it seen (formpal_camera_tips_seen = 1) and goes to Home on Continue and on the back arrow, once', /AsyncStorage\.setItem\(CAMERA_TIPS_KEY, '1'\)/.test(scr) && /router\.replace\('\/\(tabs\)' as any\)/.test(scr) && /if \(left\.current\) return/.test(scr) && /m === 'tipsContinue' \|\| m === 'tipsBack'/.test(scr));

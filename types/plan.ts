@@ -24,6 +24,13 @@ export interface PlanProfile {
   experience:  Experience;
   daysPerWeek: number;      // 1–7
   location:    Location;
+  // (2026-12-21) what the onboarding answers say and the plan used to ignore (see lib/planFromAnswers.ts). All optional: a profile saved before this still works.
+  /** body parts that hurt ('Knees', 'Shoulders', 'Lower back', 'Wrists', 'Neck', 'Hips'): no exercise that loads them is planned */
+  injuries?:       string[];
+  /** how long a session should take, in minutes (decides how many exercises a session holds) */
+  sessionMinutes?: number;
+  /** the equipment he really has (replaces the plain home / gym list when set) */
+  equipment?:      string[];
 }
 
 // ─── Split structure ──────────────────────────────────────────────────────────

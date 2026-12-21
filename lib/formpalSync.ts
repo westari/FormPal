@@ -170,10 +170,25 @@ const ALL_LOCAL_KEYS = [
   'formpal_gift_offer_shown', 'formpal_last_progress_photo_prompt',
   'formpal_first_workout_done', 'formpal_post_purchase_onboarding_done',
   'formpal_weight_log', 'formpal_profile_details', 'formpal_referral_code', 'formpal_referral_entered',
+  // (2026-12-21) found by scripts/test-saving.js: these were written but never cleared, so a "deleted" account left his photos list, saved workouts, answers and more on the phone
+  'formpal_onboarding_answers', 'formpal_progress_photos', 'formpal_saved_workouts', 'formpal_apple_health_choice', 'formpal_camera_tips_seen', 'formpal_last_signin',
 ];
 
+/** every key this app writes starts with "formpal" (the weekly rings write one per ring and week): everything with that start goes, plus the fixed list */
+export function localKeysToClear(allKeys: readonly string[]): string[] {
+  return Array.from(new Set([...ALL_LOCAL_KEYS, ...allKeys.filter((k) => /^formpal/i.test(k))]));
+}
+
 export async function clearAllLocalData() {
-  await AsyncStorage.multiRemove(ALL_LOCAL_KEYS);
+  // the progress photo FILES go first (the index key alone would leave his pictures in the app's folder after "Delete account")
+  try {
+    const { listProgressPhotos } = require('./progressPhotos') as typeof import('./progressPhotos');
+    const { File } = require('expo-file-system') as typeof import('expo-file-system');
+    for (const p of await listProgressPhotos()) { try { const f = new File(p.uri); if (f.exists) f.delete(); } catch { /* the index is cleared below */ } }
+  } catch { /* no photo module on this build */ }
+  let all: readonly string[] = [];
+  try { all = await AsyncStorage.getAllKeys(); } catch { /* fall back to the fixed list */ }
+  await AsyncStorage.multiRemove(localKeysToClear(all));
 }
 
 export async function signOutAndClear() {

@@ -26,7 +26,9 @@ const BG = '#ffffff';
 import FormPalLogo from './FormPalLogo';
 import { PJS } from '../../constants/theme';
 import { supabase } from '../../constants/supabase';
-import { saveOnboardingAnswersToCloud, loadAllUserDataFromCloud } from '../../lib/formpalSync';
+import { loadAllUserDataFromCloud } from '../../lib/formpalSync';
+import { restoreBlobToLocal, saveLocalAnswers, pushSnapshotToCloud, markRestoredFromCloud } from '../../lib/cloudSnapshot';
+import { restoreProgressPhotosFromCloud } from '../../lib/progressPhotos';
 import { savePlan, saveProfile } from '../../lib/planStorage';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { SESSION_LOG_KEY } from '../../lib/sessionLog';
@@ -78,11 +80,15 @@ export default function SaveProgressScreen({
     try {
       const cloud = await loadAllUserDataFromCloud();
       if (cloud.hasCloudData) {
-        if (cloud.plan) await savePlan(cloud.plan);
+        if (cloud.plan) { await savePlan(cloud.plan); markRestoredFromCloud(); }
         if (cloud.planProfile) await saveProfile(cloud.planProfile);
         if (cloud.sessionLog.length > 0) await AsyncStorage.setItem(SESSION_LOG_KEY, JSON.stringify(cloud.sessionLog));
+        // (2026-12-21) the answers, weight log, profile details and name come back too (lib/cloudSnapshot.ts), and the progress photos in the background
+        await restoreBlobToLocal(cloud.answers);
+        void restoreProgressPhotosFromCloud().catch(() => {});
       } else {
-        await saveOnboardingAnswersToCloud(answers);
+        await saveLocalAnswers(answers);
+        await pushSnapshotToCloud();
       }
     } catch (e) {
       if (__DEV__) console.log('[SaveProgressScreen] handleAuthed sync error (non-fatal):', e);

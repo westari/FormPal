@@ -24,7 +24,7 @@ console.log('--- Part 1: one judge (JS) ---');
 const fc = read('app/formcheck.tsx');
 // (2026-11-28) the ONE exception: the stuck-rep watch (lib/repWatch.ts) counts a full press itself when the engine is stuck inside a rep, and the engine's late count
 // for that stretch is then taken off again (softRepsRef += 1 / -= 1). The attempt detector itself still does nothing on screen.
-check('the attempt detector handler does nothing on screen: no X, no soft rep, no taking a rep back (soft reps only from the stuck-rep watch)', fc.includes('onAttemptRef.current = (_evs: DetectorEvent[]) => { /* nothing on screen */ };') && !/source: 'soft'|source: 'attempt'|took back a counted rep/.test(fc) && (fc.match(/softRepsRef\.current [+-]= 1/g) || []).length === 2 && fc.includes('repWatchTickRef.current = () => {'));
+check('the attempt detector handler does nothing on screen: no X, no soft rep, no taking a rep back (soft reps only from the stuck-rep watch)', fc.includes('onAttemptRef.current = (_evs: DetectorEvent[]) => { /* nothing on screen */ };') && !/source: 'soft'|source: 'attempt'|took back a counted rep/.test(fc) && (fc.match(/softRepsRef\.current [+-]= 1/g) || []).length === 4   /* (2026-12-21) +1 the watch's press, -1 the engine's late count, -1 twice for a press while out of position that is not judged and so not counted */ && fc.includes('repWatchTickRef.current = () => {'));
 check('a check or X is shown from exactly three places: the native rep event, the native missed-attempt event (every cross goes through deliverCross), and the stuck-rep watch own check (2026-11-28)', (fc.match(/coachRef\.verdict\(/g) || []).length === 3 && /addRepListener\(/.test(fc) && /addAttemptMissedListener\(/.test(fc));
 {
   const c = GC.createCoach({});

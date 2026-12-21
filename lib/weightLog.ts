@@ -13,6 +13,7 @@
  */
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { scheduleSnapshotPush } from './cloudSnapshot';
 
 export const WEIGHT_LOG_KEY = 'formpal_weight_log';
 const MAX_ENTRIES = 1000; // ~2.7 years of daily entries
@@ -67,6 +68,7 @@ export function logWeight(weightLb: number, forDate: Date = new Date()): Promise
         .sort((a, b) => a.dateKey.localeCompare(b.dateKey));
       if (log.length > MAX_ENTRIES) log.splice(0, log.length - MAX_ENTRIES);
       await AsyncStorage.setItem(WEIGHT_LOG_KEY, JSON.stringify(log));
+      scheduleSnapshotPush();   // (2026-12-21) the weight log is part of what comes back after signing in again
     } catch {}
   };
   writeQueue = writeQueue.then(run, run);

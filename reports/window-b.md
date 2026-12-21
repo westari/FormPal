@@ -732,3 +732,117 @@ Also: please merge `work-b` into your `gym app` folder before the next test. The
 ## For you to delete (I never delete)
 
 `.scratch\` and `test-delete.txt`.
+
+
+---
+
+# Round 17 (2026-12-21): result gaps, "Show full body", rank retune, goal weight, phone checklist, native fixes, logic sweeps, crash reporter
+
+Written for Ari, in simple words. Branch `work-b`. I merged `origin/overnight-build` (251b599) first. Two files I had lying around untracked (`AGENTS.md` and `.agents/skills/apple-hig-rn/`) blocked that merge because they are now in the repo; I MOVED them (not deleted) to `.scratch\pre-merge\`. I wrote nothing into `C:\Users\arize\gym app`; I only read its logs.
+
+## 0. The log: there is no new one
+
+`C:\Users\arize\gym app\logs\latest.log` is still the 2026-12-19 test (the file is byte for byte the same as `scripts\fixtures\shoulder-press-2026-12-19.log.txt`; no newer log exists in any folder on this computer). Your notes from today (a counted rep with no result, missed reps, "Go higher" on the way up) are from a test whose log is not here, so I could not replay THAT run. What I did instead: (a) found every place in the code where a counted rep can end with no result and closed all of them, (b) re-ran the replay of every real log. Please copy today's `latest.log` into `gym-app-b\scripts\fixtures\` (or tell me it is saved) and I will replay it.
+
+## 1. Camera
+
+**A rep counted with no check or X: two real holes found and closed**
+
+1. The Coach (`lib/guideCoach.ts`) hid the result of a COUNTED rep when "Movement Match" was low (it thought you were not doing the exercise) or when the rep went "far below the path". The number went up, nothing showed. A counted rep now ALWAYS gets its check or X. Only a stroke the engine did NOT count can still be hidden (walking, reaching).
+2. When Vision lost you for a moment, or you were "out of position" (walking to the phone), `formcheck.tsx` counted the rep but showed nothing. Now: a rep counted while Vision briefly lost you is judged normally; a press while you really are out of position is not judged AND is taken off the number, so the number can never go up without a result.
+
+**Proof (replay of every real log)**: `scripts\test-camera-r17.js`. On all 16 shoulder press logs the number of results is at least the number of reps the engine counted (12-19: 11 counted, 12 results; 11-28: 7 counted, 11 results because the screen also counted stuck presses). Round 16's strict test (`test-rep-results.js`) still passes on all 5 strict logs: one result per rep, nothing while standing still, nothing mid-rep going up, "Go higher" only when the arms are back down (worst lag 199 ms for a cross, 560 ms for a check).
+
+**"Missed reps completely" and "Go higher while still going up"**: I cannot replay today's run (see 0). On the logs I have, the cases that cause these are covered by round 16 and its tests (back-to-back presses, settle dips, drift). The back-to-back case that the engine itself counted as ONE rep is fixed natively in section 5 (needs the next build).
+
+**"Show full body" and the confidence number**
+
+- New Guide line **"Show full body"** (3 words). It is used instead of "Move back" / "Step back further" / "Move phone back" / "Body in view" for any exercise whose camera setup needs the ankles in view (26 of 56: all squats, lunges, push-ups, deadlifts, jumping jack, leg curl ...). The list comes from each exercise's own definition, not a hand list. Shoulder press, curls, rows and the like keep their old lines ("Move back" ...).
+- The reason the number never moved in your squat test: during setup the Guide's step cap (35) was calculated and logged ("confidence cap 35") but never applied to the number. Now, while a setup line like "Show full body", "Move back" or "Step back further" is on screen, the number cannot read above 35 (it glides down). It is free again on "Hold still". During the set the same line caps it at 35 too (other camera lines still cap at 55).
+- `lib/setupGuide.ts` (`capSetupMeter`, `setupLineIsProblem`), `lib/guideCoach.ts` (`needsFullBody`, `fullBodyFor`), `app/formcheck.tsx`.
+
+**The red uncaught error**: the only one in the 12-19 log is `Uncaught (in promise ...) Calling the 'speak' function has failed` at 16:53:36 (a saved voice that is not installed). Round 16 fixed it (never send a voice the phone does not have; clears the bad saved one). `test-voice-guard.js` passes. It cannot be seen on the phone from here: if it still shows after you merge, send the log lines around it. There is no second `speak` call that can send an unknown voice (checked: only `speak()` and the settings preview, which uses the phone's own list).
+
+## 2. Starting rank retuned
+
+Before: the earlier questions (experience, form guess, training time) were worth up to 11 of 23 points and the real numbers only 12, so a few good answers pushed normal numbers into Silver. Now the questions only nudge (0 to 4 points together), the real strength numbers decide (0 to 12), and Silver needs at least 6 of the 12 strength points AND a total of 10. "Stronger than N% of new lifters" now rises with every rank step (5, 14, 24, 34, 46, 57, 67, 76: PLACEHOLDER numbers, there is no real population data) and always matches the rank shown (tested: 3000 users).
+
+| # | Input | Before (round 16) | After | Stronger than |
+|---|---|---|---|---|
+| 1 | Your case: Intermediate, 1-2 yrs training, 10 push-ups, 10 pull-ups, 40 squats, no deadlift | Silver I (46%) | **Bronze II** | 14% |
+| 2 | Total beginner, everything 0 | Bronze I (12%) | Bronze I | 5% |
+| 3 | Skipped the whole strength test, Beginner | Bronze I (12%) | Bronze I | 5% |
+| 4 | Beginner, 5 push-ups, 0 pull-ups, 15 squats | Bronze II (22%) | Bronze I | 5% |
+| 5 | Beginner, 13 push-ups, 3 pull-ups, 30 squats | Bronze III (30%) | Bronze II | 14% |
+| 6 | Some experience, 20 push-ups, 5 pull-ups, 30 squats, deadlift 1x bodyweight | Bronze IV (38%) | Bronze II | 14% |
+| 7 | Intermediate, 25 push-ups, 8 pull-ups, 30 squats, deadlift 1.5x bodyweight | Silver II (54%) | Bronze IV | 34% |
+| 8 | Intermediate, 40 push-ups, 15 pull-ups, 50 squats, deadlift 1.5x | Silver II (54%) | Silver II | 57% |
+| 9 | Advanced, 40 push-ups, 15 pull-ups, 50 squats, deadlift 2x, 5-10 yrs, good form | Silver IV (70%) | Silver IV | 76% |
+| 10 | Advanced, only 2 push-ups entered | Bronze I (12%) | Bronze I | 5% |
+
+`scripts\rank-table.js` prints this table (it compares the working file against 251b599). The cut-offs (`RANK_CUTOFFS` in `computeRank`) are placeholders set from reasoning: say if row 7 should already be Silver and I will move one number. If you change a number, the sweep tests tell you what moved.
+
+## 3. Goal weight
+
+- New `resolveGoal()` in `lib/onboardingGoals.ts` is the one place that decides the direction (lose / gain / keep) and the goal weight. His own goal weight is used when it is on the right side of his weight (below for lose, above for gain, and at least 70 lb). If he skipped it, left it equal to his weight, or it points the wrong way, the plan uses a modest default: lose 7% of his weight (5 to 20 lb), gain 5% (4 to 15 lb). Recomp ("keep") holds his weight.
+- The plan, the title ("Your goal is to lose 14 lbs by Mar 3"), the date, the "Losing X lbs is a realistic target!" sentence and the Target tile all read it, so the title always has a real number. The only case left with "– lbs" is when he gave no weight at all (there is nothing to base a number on).
+- `computeGoalPlan` now also returns `direction`, `goalWeight`, and `goalWeightGuessed`.
+- Window A: I did not touch the wheel or the title text; only `planReadyNoNumber` (now true only without a weight), the Target tile condition, and `realisticTargetSentence`. If you want the guessed goal weight to be shown differently (for example greyed "suggested"), `goalWeightGuessed` is there for it.
+- Tests: 3000 users: lose goal always below, gain always above, never a zero change, date 1 to 26 weeks, direction word right.
+
+## 4. Phone test plan
+
+`docs\camera-test-checklist.md`: 56 rows (every camera exercise), 7 sessions grouped by equipment and phone spot, pass bar at the top, exact stand and phone-placement text for each row, tick boxes for 3 sets (set 3 in different light or room), and a recommended order (the 5 FIRST TEST exercises and the popular ones first). Generated from the definitions by `.scratch\gen-checklist.js`, which fails if any exercise is missing.
+
+## 5. Native fixes (NOT built, not run: Chat Claude builds)
+
+All in `modules/athlt-camera/ios/ExerciseEngine.swift`. I re-read the whole diff for syntax and types.
+
+1. **Back-to-back presses counted as one.** With the start-position gate a rep only finishes when the elbows are back level with the shoulders. Pressing again at once never gets there, so two presses became one (12-19 at 16:54:40.3 and :40.9). New: after the peak, once the arm number has been above the exit line for 3 frames (arms came back down) and then drops under the enter line again (the next press begins), the first press is counted then (the normal checks, the phantom guard and the quality gates still apply to it), and the next frame starts the new rep. Log line: `[REP-REPRESS]`. New state: `repRecoverFrames`, `repRecoveredAboveExit` (reset at every rep entry).
+2. **Arms overhead at the start.** I could not find a bug here. What I found: with the arms overhead the engine logs `[SETTLE] rejected ... not a genuine starting position` and waits. It is right to wait: arms coming down from overhead is not a press, and counting it would give a false rep (an earlier round's report found exactly that case). As soon as the arms are lowered to the rack the engine settles and the next press counts (12-19: "resynced on first real rep attempt", rep #1 counted). So the only change is a clearer log line when the arm number is under the enter line ("arms overhead? lower them to the shoulders and the first press counts"). If you remember a press that did NOT count after an overhead start, tell me when and I will look.
+3. **Main metric at 10 per second all the time.** The `[METRIC]` line was written at 3 per second (every 0.33 s) outside reps; it is now every 0.1 s (`lastFrameLogTime` check). Inside a rep `[REP-TRACE]` was already per frame. The log gets about 3x bigger outside reps.
+
+How I checked #1 without a phone: `scripts\sim-repress.js` replays the arm-number stream of each real log through the new rule. On 12-19 it adds 2 counts, and the first is exactly the back-to-back press at 16:54:41.0; the second (16:54:43.6) is inside the jumpy pumping run at 16:54:42.8-47 (the engine counted that run as one rep, there were about 5 presses). On other logs it adds 0 to 4 counts. This is only an approximation (the gate reading is not in the logs, so I could not check "elbows above the shoulders"), so **the real proof is a phone test: 8 presses back to back, expect 8 counts and `[REP-REPRESS]` lines**.
+
+**What I am not sure about (please have Chat Claude read these first):**
+- The Swift compiled only in my head. The two risky spots: the new `let rePress = ...` / `if rePress {` block (types: `angle`, `effectiveExitThreshold`, `effectiveEnterThreshold` are Double, `def.exitConfirmFrames` is Int), and `overheadNote` in `logSettleRejection`.
+- In the re-press path I set `exitConfirmCount = def.exitConfirmFrames` so the normal "confirm" check passes in that same frame; if you see a rep counted one frame late that is why.
+- Wobbles: a dip under the enter line after 3 frames above the exit line now starts a second rep. Real second presses are what that is for; a very big wobble (about 8 degrees below the enter line) would also count. The phantom guard still stops small ones.
+- 10 Hz logging doubles the work done per second inside `onDebugLog` (a React Native bridge call). If the camera feels slower, set 0.1 back to 0.2.
+
+## 6. Logic sweeps (3000 pretend users, same ones every run: `scripts\test-logic-sweep.js`)
+
+All pass now. Real bugs found and fixed, in order of importance:
+
+1. **A new user never got a real plan.** Nothing turned the onboarding answers into the plan the app runs. The "Your plan is ready" page is a design; `createPlan()` was never called anywhere, and the profile it needs was never saved, so a new user always got the starter template (and the Profile tab's "apply plan" had nothing to apply). Fixed: `finishOnboarding` now builds the plan from the answers (`lib/planFromAnswers.ts`), except when this sign-in just brought his plan down from the cloud.
+2. **Injuries, session length and equipment were ignored.** The injuries question promises "we'll avoid exercises that could aggravate these", the session-length question "we'll build your plan around it", the home/gym equipment questions "we'll build around it". The generator read none of them. Now: injuries remove the exercises that load that body part (Knees, Shoulders, Lower back, Wrists, Neck, Hips: lists in `INJURY_AVOID`, plain coaching judgement, NOT medical advice: please look at the lists), the session length sets how many exercises a session holds (about one exercise per 4 minutes at 3 sets; the 10-exercise cap means 75+ min sessions run about 40 min by my timing model), home equipment and "gym is missing" answers decide what equipment exists.
+3. **What comes back after sign out and sign in.** Before: only the plan, the workout history and the streak. NOT restored: the onboarding answers (never even stored on the phone), the weight log, profile details (age, height, units, days, pinned), the name, the place, saved workouts, progress photos (they went up but never came back down). Fixed with `lib/cloudSnapshot.ts`: one blob inside the existing answers row (no database change needed), pushed at sign-up and a few seconds after each weight or profile change, restored on sign-in; photos come down in the background (matched by time, as "front" photos because the cloud does not store the pose). Removing a photo now also removes its cloud copy (or it would come back).
+4. **Delete Account left things on the phone.** The list of keys it cleared was missing `formpal_progress_photos` (the photo list), `formpal_saved_workouts`, `formpal_apple_health_choice`, `formpal_camera_tips_seen`, `formpal_last_signin`, the new answers key, and the weekly ring keys. It also never deleted the photo FILES. Now it clears every key that starts with "formpal" and deletes the photo files first. (28 keys found in the source; the test fails if a new one is ever added and not cleared.)
+
+Known limits (not bugs I could fix here):
+- Every injury selected at once still gives a workout, but a small one: 1 exercise at home, 2 at a gym.
+- The Zustand stores (name, plan) stay as they were in memory until the app is reopened after a restore; the saved data is right.
+- Rank after a restore is rebuilt from the workout history and the restored answers; the starting rank itself is computed from answers (restored) so it matches.
+- Cloud pieces were tested with a fake phone and a fake cloud blob, not against the real Supabase.
+
+## 7. Crash reporter (Sentry free plan)
+
+- `@sentry/react-native` 7.2.0 installed (the version Expo SDK 54 lists), Expo plugin added to `app.json`. **It has native code, so it goes in the next iOS build.**
+- `lib/crashReporter.ts`: does nothing until a Sentry address (DSN) is set, and never in a development build. No name, email, screen picture, device name or typed text is sent (`lib/crashReportConfig.ts`, tested). The root layout is wrapped so a crash in the screens is caught.
+- **What you do** (free, about 5 minutes): make a free account at sentry.io (Developer plan: 5,000 errors a month, free), create a project "React Native", copy its DSN, and add it as the GitHub secret `SENTRY_DSN`. The build workflow already passes it in (`EXPO_PUBLIC_SENTRY_DSN`) and has the source-map upload switched off (`SENTRY_DISABLE_AUTO_UPLOAD`), so no Sentry login token is needed. Without the secret the build still works and reporting stays off.
+- Cost: nothing on the free plan. Nothing is sent until you add the secret.
+
+## 8. Tests
+
+New: `test-camera-r17.js`, `test-logic-sweep.js`; scripts `rank-table.js`, `sim-repress.js`. Updated for the new rules: `test-movement-match.js` (full-body lines, native checks at low match), `test-setup-guide.js` (the one allowed "show" line), `test-one-result.js`, `test-verdict-flow.js`, `test-confidence-truth.js` (a counted rep far below the path now gets its one result), `test-onboarding-sweep.js` / `test-strength-capture.js` (new ranks, wiring), `test-onboarding-round10.js` (no goal weight: a real number now), `test-camera-tips.js`.
+
+Full suite (141 test files): 135 passed on the first full run; of the 6 that failed, 5 were my own expectations changed on purpose by the new rules (fixed and re-run: all pass) and 1 is a timing flake (`test-onboarding-speed.js`: a 23-24 ms blank on one screen change; it passed on one re-run and failed on the next, it does not touch anything I changed). Type check: 29 errors before and after, none new.
+
+## 9. For you to do / decide
+
+1. Merge `work-b` into your `gym app` folder before the next phone test, and **copy today's `latest.log` so I can replay it** (I could not find it).
+2. Native build (Chat Claude): sections 5 and 7. Then test 8 back-to-back presses.
+3. Sentry: the secret above.
+4. Look at the injury lists (`INJURY_AVOID` in `lib/planFromAnswers.ts`) and the rank cut-offs (`RANK_CUTOFFS` in `app/onboarding.tsx`).
+5. Window A (visual): the Target tile now shows the default goal weight when he skipped it; the "suggested" look is theirs to decide. The new "Show full body" line fits the pill (3 words).
+6. To delete (I never delete): `.scratch\` and `test-delete.txt`.

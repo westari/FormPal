@@ -35,7 +35,7 @@ const startPath = fc.slice(a, b);
 check('1: the session start (startSession, setup listener, Ready gate) does not read the workout params at all: a workout and a solo form check start the same way', startPath.length > 3000 && !/workoutExerciseId|isWorkoutHud|targetSets|targetReps|hudActive/.test(startPath));
 const readyStart = fc.indexOf('useEffect(() => {\n    if (!readyPending) return;'), readyEnd = fc.indexOf('}, [readyPending, steadyGate]);');
 check('1: neither does the Ready gate', readyStart > 0 && readyEnd > readyStart && !/workoutExerciseId|isWorkoutHud|targetSets/.test(fc.slice(readyStart, readyEnd)));
-const meterCall = fc.slice(fc.indexOf('const cameraLockTargetRaw = meterTarget({'), fc.indexOf('const cameraLockTarget = cameraLockTargetRaw;'));
+const meterCall = fc.slice(fc.indexOf('const cameraLockTargetRaw = meterTarget({'), fc.indexOf('const cameraLockTarget = '));
 check('1: nor the meter input', meterCall.length > 100 && !/workoutExerciseId|isWorkoutHud|targetSets/.test(meterCall));
 
 // ── 2. the squat case: a person seen, native silent ──

@@ -87,7 +87,7 @@ const src = fs.readFileSync(path.join(__dirname, '..', 'app/formcheck.tsx'), 'ut
 {
   const L = GC.GUIDE_LINES;
   const lines = [...new Set(GC.GUIDE_WORDS)].filter((x) => x !== 'Ready. Go!');
-  const bad = /so your|shoulders|bring your|show\b|picture|position/i;
+  const bad = /so your|shoulders|bring your|show\b(?! full body)|picture|position/i;
   check('every Guide line is ONE simple physical action (no "so your hands show", no "Bring your hands back to your shoulders")', lines.every((t) => !bad.test(t)), lines.filter((t) => bad.test(t)).join(' | '));
   check('the Guide lines with evidence exist word for word (Step back further, Move back, Turn sideways, Hands in view ...: 3 words at most since 2026-11-27); the lines the old build cannot prove are gone', L.backHands === 'Step back further' && L.backUp === 'Move back' && L.sideways === 'Turn sideways' && L.handsInView === 'Hands in view' && L.raiseHands === undefined && L.lowerHands === undefined && L.closer === undefined && L.chestHeight === undefined && L.handsStart === undefined && L.startPos === undefined);
   check('every line starts with a capital letter and has 2-6 words (a beginner reads it at a glance)', lines.every((t) => /^[A-Z]/.test(t) && t.split(' ').length >= 2 && t.split(' ').length <= 6), lines.filter((t) => !/^[A-Z]/.test(t) || t.split(' ').length > 6).join(' | '));

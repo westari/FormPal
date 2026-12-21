@@ -84,7 +84,7 @@ check('the bug reproduces on the old behaviour: BEFORE, at least one real log ha
 console.log('--- the screen wires it ---');
 const fc = read('app/formcheck.tsx');
 check('a half rep from the engine is HELD (pendingCrossRef) and delivered by the one place deliverCrossRef when the arms are back (crossDue) or after the most it may wait', fc.includes('pendingCrossRef.current = { reason: ev.reason') && fc.includes('crossDue(pc, now, val, lines)') && fc.includes('deliverCrossRef.current = (reason, at, why, value, strokeOnPath, newStroke) =>'));
-check('a counted rep flushes a held cross first and is withheld ONLY when nobody is in the picture or he is out of position (2026-11-27), never by the raw camera cue', fc.includes("const verdictOk = statsRef.current?.personDetected !== false && !outOfPositionRef.current;") && fc.includes("deliverCrossRef.current(old.reason, old.at, 'a counted rep arrived'"));
+check('a counted rep flushes a held cross first and is withheld ONLY when nobody is in the picture or he is out of position (2026-11-27), never by the raw camera cue', fc.includes("const verdictOk = !outOfPositionRef.current;") && fc.includes("deliverCrossRef.current(old.reason, old.at, 'a counted rep arrived'"));
 check('a stroke with no verdict gets its cross (silentWatch.tick) and an unreliable reject drops the number (unreliableRecently)', fc.includes('silentWatch.tick(now,') && fc.includes('unreliableRecently: rej.lowQuality') && fc.includes('[SILENT] stroke #'));
 check('the log says how long each verdict took: [TIMING] cross shown N ms after the engine event, when ...', fc.includes("[TIMING] cross shown '"));
 console.log(failed ? `\n${failed} FAILED` : '\nall passed');

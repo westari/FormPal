@@ -33,6 +33,35 @@ export interface GoalPlan {
   milestoneDate: Date;          // always today + 3 weeks
   milestoneDateLabel: string;
   deltaLbs?:     number;        // whole lbs — muscle/fat: the single delta; recomp: both directions
+  /** (2026-12-21) which way the weight goes: 'lose' (Lose fat), 'gain' (Build muscle), 'keep' (recomp: hold the weight, swap fat for muscle) */
+  direction:     GoalDirection;
+  /** (2026-12-21) the goal weight the plan really uses: ALWAYS a real number on the right side of his weight (his own when he set one, else a modest default) */
+  goalWeight:    number;
+  /** true when he set no usable goal weight (skipped, equal to his weight, or on the wrong side for the goal) and the plan uses the default below */
+  goalWeightGuessed: boolean;
+}
+
+export type GoalDirection = 'lose' | 'gain' | 'keep';
+export const GOAL_WEIGHT_MIN = 70;
+
+/** the goal weight a new user gets when he set none: a modest 7% of his weight to lose (5-20 lbs), 5% to gain (4-15 lbs) */
+export function defaultGoalWeight(weight: number, direction: GoalDirection): number {
+  if (direction === 'keep') return Math.round(weight);
+  if (direction === 'lose') { const d = Math.max(5, Math.min(20, Math.round(weight * 0.07))); return Math.min(Math.round(weight) - 1, Math.max(GOAL_WEIGHT_MIN, Math.round(weight) - d)); }
+  const d = Math.max(4, Math.min(15, Math.round(weight * 0.05))); return Math.round(weight) + d;
+}
+
+/** The ONE place that decides the goal's direction and the goal weight the plan uses (title, date, "realistic target", tiles, workout all read this). */
+export function resolveGoal(answers: Record<string, any>): { direction: GoalDirection; weight: number; hasWeight: boolean; goalWeight: number; guessed: boolean } {
+  const hasWeight = typeof answers.weight === 'number' && isFinite(answers.weight) && answers.weight > 0;
+  const weight = hasWeight ? answers.weight : 160;
+  const goalStr = typeof answers.mainGoal === 'string' ? answers.mainGoal : '';
+  const isRecomp = goalStr.startsWith('Lose fat & build') || goalStr.startsWith('Tone up');
+  const direction: GoalDirection = isRecomp ? 'keep' : goalStr.startsWith('Lose fat') ? 'lose' : 'gain';
+  if (direction === 'keep') return { direction, weight, hasWeight, goalWeight: Math.round(weight), guessed: false };
+  const g = answers.goalWeight;
+  const usable = typeof g === 'number' && isFinite(g) && g >= GOAL_WEIGHT_MIN && (direction === 'lose' ? Math.round(g) < Math.round(weight) : Math.round(g) > Math.round(weight));
+  return { direction, weight, hasWeight, goalWeight: usable ? Math.round(g) : defaultGoalWeight(weight, direction), guessed: !usable };
 }
 
 // Monthly % of bodyweight gained, by experience — halved for Female per
@@ -61,8 +90,10 @@ const PACE_MAX = 1.5;
 const PACE_DEFAULT = 1.0;
 
 export function computeGoalPlan(answers: Record<string, any>): GoalPlan {
-  const weight = typeof answers.weight === 'number' ? answers.weight : 160;
-  const goalWeight = typeof answers.goalWeight === 'number' ? answers.goalWeight : weight;
+  const R = resolveGoal(answers);
+  const weight = R.weight;
+  const goalWeight = R.goalWeight;
+  const common = { direction: R.direction, goalWeight: R.goalWeight, goalWeightGuessed: R.guessed };
   const milestoneDate = addDays(21);
   const milestoneDateLabel = formatDate(milestoneDate);
   const paceRaw = typeof answers.pace === 'number' ? answers.pace : PACE_DEFAULT;
@@ -90,7 +121,7 @@ export function computeGoalPlan(answers: Record<string, any>): GoalPlan {
     const goalDate = weeksCappedDate(weeks);
     const goalDateLabel = formatDate(goalDate);
     return {
-      kind: 'fat', deltaLbs, goalDate, goalDateLabel, milestoneDate, milestoneDateLabel,
+      ...common, kind: 'fat', deltaLbs, goalDate, goalDateLabel, milestoneDate, milestoneDateLabel,
       shortGoal: `${Math.round(goalWeight)} lbs`,
       sentence: `Lift at 90% clean form and get down to ${Math.round(goalWeight)} lbs by ${goalDateLabel}.`,
     };
@@ -105,7 +136,7 @@ export function computeGoalPlan(answers: Record<string, any>): GoalPlan {
     const goalDate = weeksCappedDate(12);
     const goalDateLabel = formatDate(goalDate);
     return {
-      kind: 'recomp', deltaLbs, goalDate, goalDateLabel, milestoneDate, milestoneDateLabel,
+      ...common, kind: 'recomp', deltaLbs, goalDate, goalDateLabel, milestoneDate, milestoneDateLabel,
       shortGoal: 'Lose fat, gain muscle',
       sentence: `Lift at 90% clean form, lose ${deltaLbs} lbs of fat and gain ${deltaLbs} lbs of muscle by ${goalDateLabel}.`,
     };
@@ -120,7 +151,7 @@ export function computeGoalPlan(answers: Record<string, any>): GoalPlan {
   const goalDate = weeksCappedDate(weeks);
   const goalDateLabel = formatDate(goalDate);
   return {
-    kind: 'muscle', deltaLbs, goalDate, goalDateLabel, milestoneDate, milestoneDateLabel,
+    ...common, kind: 'muscle', deltaLbs, goalDate, goalDateLabel, milestoneDate, milestoneDateLabel,
     shortGoal: `${Math.round(goalWeight)} lbs`,
     sentence: `Lift at 90% clean form and build up to ${Math.round(goalWeight)} lbs by ${goalDateLabel}.`,
   };

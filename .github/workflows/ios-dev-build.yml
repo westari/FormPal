@@ -11,6 +11,9 @@ jobs:
     timeout-minutes: 90
     env:
       EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      # Sentry crash reports (lib/crashReporter.ts): the address comes from a GitHub secret; the source-map upload is off until a Sentry auth token is added
+      EXPO_PUBLIC_SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+      SENTRY_DISABLE_AUTO_UPLOAD: "true"
 
     steps:
       - name: Checkout repository

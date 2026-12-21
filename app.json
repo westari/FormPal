@@ -41,7 +41,8 @@
       "expo-audio",
       "expo-camera",
       "./plugins/withoutAppleSignIn",
-      "./plugins/withoutPushEntitlement"
+      "./plugins/withoutPushEntitlement",
+      "@sentry/react-native/expo"
     ],
     "experiments": {
       "typedRoutes": true

@@ -32,7 +32,10 @@ import { PUSHUP_ICON, PULLUP_ICON, SQUAT_ICON } from '../assets/onboarding/onbIc
 // needs no network. In a development build every picture came from the dev server over Wi-Fi: the first question's icons took ~10 s, the rank shields came in late.
 import { INLINE_ICONS as INL, INLINE_RANKS } from '../constants/onbInline.generated';
 import { FONT, W, Col, Elev } from '../constants/theme';
-import { computeGoalPlan } from '../lib/onboardingGoals';
+import { computeGoalPlan, resolveGoal } from '../lib/onboardingGoals';
+import { saveLocalAnswers, scheduleSnapshotPush, wasRestoredFromCloud } from '../lib/cloudSnapshot';
+import { planProfileFromAnswers } from '../lib/planFromAnswers';
+import { usePlanStore } from '../store/planStore';
 import { hasGiftOfferBeenShown, markGiftOfferShown } from '../lib/giftOffer';
 import { loadPlan } from '../lib/planStorage';
 import { CUE_ORB_JS, CUE_ORB_CSS } from '../lib/cueOrb';
@@ -178,11 +181,11 @@ function reconcileGoalWeight(a: Record<string, any>): Record<string, any> {
 }
 // the sentence on the "realistic target" page (was inline in the screen)
 function realisticTargetSentence(a: Record<string, any>): string {
-  const weight = typeof a.weight === 'number' ? a.weight : 160;
-  const goalWeight = typeof a.goalWeight === 'number' ? a.goalWeight : weight;
-  const delta = Math.round(Math.abs(goalWeight - weight));
-  const mainGoalStr = typeof a.mainGoal === 'string' ? a.mainGoal : '';
-  const verb = delta === 0 ? (isLoseGoal(mainGoalStr) ? 'Losing' : 'Gaining') : (goalWeight >= weight ? 'Gaining' : 'Losing');
+  // (2026-12-21) one source for the goal weight and the direction (lib/onboardingGoals.ts resolveGoal): a skipped or wrong-way goal weight gets the plan's modest default
+  // instead of "Gaining 0 lbs", and the sentence always agrees with the plan title
+  const R = resolveGoal(a);
+  const delta = Math.round(Math.abs(R.goalWeight - R.weight));
+  const verb = R.direction === 'lose' ? 'Losing' : 'Gaining';
   return `${verb} ${delta} lbs is a realistic target!`;
 }
 const AGE_OPTIONS = Array.from({ length: 73 }, (_, i) => String(i + 13));
@@ -662,7 +665,7 @@ function planReadyHeaderText(goal: ReturnType<typeof computeGoalPlan>, noNumber 
 }
 
 /** no real goal number: the goal weight or the weight was not answered */
-function planReadyNoNumber(a: Record<string, any>): boolean { return typeof a.goalWeight !== 'number' || typeof a.weight !== 'number'; }
+function planReadyNoNumber(a: Record<string, any>): boolean { return !resolveGoal(a).hasWeight; }   // (2026-12-21) only a missing WEIGHT leaves no real number: a missing goal weight uses the plan's default
 
 function planReadyInject(a: Record<string, any>): string {
   const goal = computeGoalPlan(a);
@@ -673,7 +676,7 @@ function planReadyInject(a: Record<string, any>): string {
   const ex = typeof a.experience === 'string' ? a.experience : '';
   const days = parseInt(String(a.daysPerWeek ?? '3 days'), 10) || 3;
   // "Your info" shows ONLY what he answered (Ari 2026-11-25): a skipped answer is blank, never the design's sample value (184 lb, 5'11", 27, Beginner, 195 lb) or a made-up default.
-  const goalRow = goal.kind === 'recomp' ? (typeof a.mainGoal === 'string' && a.mainGoal ? goal.shortGoal : '') : (typeof a.goalWeight === 'number' ? goal.shortGoal : '');
+  const goalRow = goal.kind === 'recomp' ? (typeof a.mainGoal === 'string' && a.mainGoal ? goal.shortGoal : '') : (typeof a.weight === 'number' ? goal.shortGoal : '');
   // (Ari 2026-11-27) a row with no answer shows "–", not blank
   const dash = (v: string) => v || '–';
   return planInfoTilesJs(a) + `
@@ -3626,7 +3629,8 @@ function strengthPoints(a: Record<string, any>): number {
 
 // "Better than N% of new lifters" per sub-tier — replaces the artboard's
 // single hardcoded 55%/46% notes (same number regardless of actual rank).
-const RANK_PERCENTILE = [12, 22, 30, 38, 46, 54, 62, 70]; // idx 0..7 = Bronze I..Silver IV
+// (2026-12-21) retuned with the rank: PLACEHOLDER numbers (no real population data), but they rise with every step so the line always matches the rank shown.
+const RANK_PERCENTILE = [5, 14, 24, 34, 46, 57, 67, 76]; // idx 0..7 = Bronze I..Silver IV
 
 // The starting rank shown on the reveal + the cinematic graph. Derived from
 // experience / guessed form % / training duration from the earlier
@@ -3645,13 +3649,18 @@ const RANK_PERCENTILE = [12, 22, 30, 38, 46, 54, 62, 70]; // idx 0..7 = Bronze I
 function computeRank(a: Record<string, any>): { name: string; tier: string; label: string; idx: number; percentile: number } {
   const exp = ({ 'Beginner': 0, 'Some experience': 1, 'Intermediate': 2, 'Advanced': 3 } as Record<string, number>)[a.experience as string] ?? 0;
   const fp = getRealFormPct(a);
-  const formPts = fp >= 90 ? 3 : fp >= 70 ? 2 : fp >= 45 ? 1 : 0;
+  // (2026-12-21) Ari: 10 push-ups + 10 pull-ups + 40 squats + a skipped deadlift gave Silver I; it should be about Bronze II. The earlier questions now only nudge
+  // (0..4 points together), the real numbers decide (0..12), and the score maps onto the ranks through RANK_CUTOFFS (PLACEHOLDER numbers, set from reasoning:
+  // normal numbers land in Bronze, Silver needs clearly strong numbers: at least 6 of the 12 strength points AND a score of 10+).
+  const expPts = [0, 1, 1, 2][exp] ?? 0;
+  const formPts = fp >= 90 ? 1 : 0;
   const dur = DURATION_YEARS[(a.trainDuration as string) ?? ''] ?? 1;
-  const durPts = dur >= 5 ? 2 : dur >= 2 ? 1 : 0;
+  const durPts = dur >= 5 ? 1 : 0;
   const strPts = strengthPoints(a);
-  const score = exp * 2 + formPts + durPts + strPts; // 0..23
-  const rawIdx = Math.round((score * 7) / 23);
-  const idx = strPts === 0 ? 0 : strPts >= 3 ? Math.max(0, Math.min(7, rawIdx)) : Math.max(0, Math.min(3, rawIdx));
+  const score = expPts + formPts + durPts + strPts; // 0..16
+  const RANK_CUTOFFS = [3, 7, 9, 10, 12, 14, 15];   // the lowest score for idx 1..7 (idx 0 = Bronze I)
+  const rawIdx = RANK_CUTOFFS.filter((c) => score >= c).length;
+  const idx = strPts === 0 ? 0 : strPts >= 6 ? Math.max(0, Math.min(7, rawIdx)) : Math.max(0, Math.min(3, rawIdx));
   const name = idx < 4 ? 'Bronze' : 'Silver';
   const tier = ['I', 'II', 'III', 'IV'][idx % 4];
   return { name, tier, label: `${name} ${tier}`, idx, percentile: RANK_PERCENTILE[idx] };
@@ -4130,6 +4139,11 @@ export default function OnboardingScreen() {
   const finishOnboarding = async () => {
     haptic(Haptics.ImpactFeedbackStyle.Medium);
     await AsyncStorage.setItem(ONBOARDING_KEY, 'true');
+    // (2026-12-21) the answers are kept on the phone (they only lived in memory before) and saved to the cloud when signed in
+    await saveLocalAnswers(answers); scheduleSnapshotPush(500);
+    // (2026-12-21) THE REAL PLAN: built from his answers (days, place and equipment, injuries, session length, goal, experience). Nothing did this before: a new user got the
+    // starter template. Not when this sign-in already brought his plan down from the cloud.
+    try { if (!wasRestoredFromCloud()) await usePlanStore.getState().createPlan(planProfileFromAnswers(answers)); } catch (e) { if (__DEV__) console.log('[onboarding] plan build failed (non-fatal):', e); }
     // "Quick workout tips" (Ari's design) once, right after onboarding; then Home
     const tipsSeen = await AsyncStorage.getItem(CAMERA_TIPS_KEY).catch(() => null);
     router.replace(cameraTipsRoute(tipsSeen) as any);
