@@ -51,11 +51,13 @@ function replay(file, opts = {}) {
     // a stroke whose low came after a lost pose / out of position is not judged on purpose (walking to the phone): not counted as a break
     const outAt = r.positionLog.filter((p) => p.out).map((p) => p.t);
     const judged = (row) => !outAt.some((t) => row.end >= t - 200);
+    // a result next to a rep the ENGINE counted (a press with the arms far above the usual path, which the stroke list leaves out) is a real press's result, not standing still
+    const engineCounted = ev.filter((e) => /^\[REP #\d+\] GOOD/.test(e.line)).map((e) => e.t);
     const breaks = {
       wrong: rows.filter((x) => judged(x) && !x.ok && x.got.length >= 1 && (x.got.length === 1 || x.kind === 'tiny')),
       none: rows.filter((x) => judged(x) && x.got.length === 0 && x.kind !== 'tiny'),
       double: rows.filter((x) => x.got.length > 1),
-      still: a.still.filter((v) => !outAt.some((t) => v.t >= t - 200)).map((v) => clock(v.t + t0) + ' ' + (v.show === 'check' ? 'CHECK' : 'X ' + v.reason) + ' (' + v.src + ')'),
+      still: a.still.filter((v) => !outAt.some((t) => v.t >= t - 200) && !(v.src === 'watch' && engineCounted.some((t) => Math.abs(t - v.t) < 1000))).map((v) => clock(v.t + t0) + ' ' + (v.show === 'check' ? 'CHECK' : 'X ' + v.reason) + ' (' + v.src + ')'),
       late: rows.filter((x) => judged(x) && x.lag.some((l) => l > 600)),
     };
     // EARLY: a result (a cross, or a screen-given check) shown while the newest arm reading, from the last 0.6 s, says the arms are NOT back near the rack yet

@@ -44,6 +44,39 @@ export function backAtFinish(value: number | null, d: StartLines): boolean {
 export const MIN_REAL_STROKE_R = 0.55;
 export function tinyStroke(sizeR: number | null | undefined): boolean { return typeof sizeR === 'number' && isFinite(sizeR) && sizeR < MIN_REAL_STROKE_R; }
 
+/**
+ * (Ari 2026-12-19, shoulder press: "Go higher fires when he is not moving at all, and right after a full rep") WHERE HIS RACK IS, for the stuck-rep watch (lib/repWatch.ts). A stroke is measured from the rack,
+ * the level he holds between presses. The rack used to be the HIGHEST reading of the last 3 s, but right after a press the arms overshoot to the top (85-89) for a
+ * moment before settling to the real rack (his 12-19 rack was 70-77): the settle from 85 down to 72 looked like a 0.6R stroke and got "Go higher". The rack is now the
+ * MIDDLE (median) of the readings of the last 3 s that are above restFloor (not the press itself): a brief overshoot does not move it, a steady rack does. PLACEHOLDER window 3 s.
+ */
+export const REST_WINDOW_MS = 3000;
+/** Readings count toward the rack when they are above the half-way point between the start zone and the rep line (61.8 for a press): the rack itself (his sits at 70-77, often
+ *  just under the start zone) and the overshoot, never the press. */
+export function restFloor(d: StartLines & { repEnterThreshold: number }): number { return (startLevel(d) + d.repEnterThreshold) / 2; }
+export function createRestTracker(inZone: (v: number) => boolean) {
+  let buf: { t: number; v: number }[] = [];
+  return {
+    push(t: number, v: number) { if (!isFinite(v) || !inZone(v)) return; buf.push({ t, v }); if (buf.length > 60) buf = buf.slice(-60); },
+    /** the median of the in-zone readings in the last REST_WINDOW_MS before `now`; undefined when there are none */
+    get(now: number): number | undefined {
+      const a = buf.filter((x) => now - x.t <= REST_WINDOW_MS && x.t <= now + 50).map((x) => x.v).sort((p, q) => p - q);
+      if (!a.length) return undefined;
+      const m = a.length >> 1;
+      return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
+    },
+    reset() { buf = []; },
+  };
+}
+
+/**
+ * (2026-12-19) The screen's own attempt detector (the backup for a stroke the engine gave no verdict) called a 9.8-degree drift over 6 s (arms 78 -> 68.6 -> 78, 0.34 rep
+ * spans, standing still) a missed rep and the silent watch gave it "Go higher" (12-19 log, 53:58). A swing (highest to lowest reading of the attempt) under this many rep
+ * spans is not a rep attempt. PLACEHOLDER 0.4: just over the engine's own 0.35R minimum; every real half rep in the logs swings 0.5R or more.
+ */
+export const MIN_ATTEMPT_SWING_R = 0.4;
+export function tinySwing(high: number, low: number, span: number): boolean { return isFinite(high) && isFinite(low) && span > 0 && Math.abs(high - low) / span < MIN_ATTEMPT_SWING_R; }
+
 /** Is the metric (last reading) back in the start zone? Works whichever way the exercise's metric runs. */
 export function backAtStart(value: number | null, d: StartLines): boolean {
   if (value === null || !isFinite(value)) return false;

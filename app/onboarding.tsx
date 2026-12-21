@@ -162,6 +162,25 @@ const haptic = (style: Haptics.ImpactFeedbackStyle = Haptics.ImpactFeedbackStyle
 // check for "lose weight" must leave it out. The old label is still understood.
 const isRecompGoal = (g: any): boolean => typeof g === 'string' && (g.startsWith('Lose fat & build') || g.startsWith('Tone up'));
 const isLoseGoal = (g: any): boolean => typeof g === 'string' && g.startsWith('Lose fat') && !isRecompGoal(g);
+// (2026-12-19, onboarding sweep) A goal weight that points the wrong way for the goal (above his weight for "Lose fat", below it for "Build muscle") made the plan say
+// "lose 10 lbs" next to a goal of 190 (the number was always shown as a plain difference). It happens after going BACK to the goal question and changing it, or after
+// editing the weight / goal from the plan page. The goal weight is then dropped, so the page shows the honest "– lbs" title and the ruler starts at his weight again.
+function reconcileGoalWeight(a: Record<string, any>): Record<string, any> {
+  if (typeof a.goalWeight !== 'number' || typeof a.weight !== 'number') return a;
+  const wrong = (isLoseGoal(a.mainGoal) && a.goalWeight > a.weight) || (typeof a.mainGoal === 'string' && a.mainGoal.startsWith('Build muscle') && a.goalWeight < a.weight);
+  if (!wrong) return a;
+  const { goalWeight: _dropped, ...rest } = a;
+  return rest;
+}
+// the sentence on the "realistic target" page (was inline in the screen)
+function realisticTargetSentence(a: Record<string, any>): string {
+  const weight = typeof a.weight === 'number' ? a.weight : 160;
+  const goalWeight = typeof a.goalWeight === 'number' ? a.goalWeight : weight;
+  const delta = Math.round(Math.abs(goalWeight - weight));
+  const mainGoalStr = typeof a.mainGoal === 'string' ? a.mainGoal : '';
+  const verb = delta === 0 ? (isLoseGoal(mainGoalStr) ? 'Losing' : 'Gaining') : (goalWeight >= weight ? 'Gaining' : 'Losing');
+  return `${verb} ${delta} lbs is a realistic target!`;
+}
 const AGE_OPTIONS = Array.from({ length: 73 }, (_, i) => String(i + 13));
 const HEIGHT_OPTIONS: string[] = [];
 for (let ft = 4; ft <= 6; ft++) {
@@ -3912,14 +3931,7 @@ export default function OnboardingScreen() {
   // (no real direction to infer from the numbers at delta 0).
   const realisticTargetHtml = useMemo(() => {
     if (!rawRealisticTargetHtml) return null;
-    const weight = typeof answers.weight === 'number' ? answers.weight : 160;
-    const goalWeight = typeof answers.goalWeight === 'number' ? answers.goalWeight : weight;
-    const delta = Math.round(Math.abs(goalWeight - weight));
-    const mainGoalStr = typeof answers.mainGoal === 'string' ? answers.mainGoal : '';
-    const verb = delta === 0
-      ? (isLoseGoal(mainGoalStr) ? 'Losing' : 'Gaining')
-      : (goalWeight >= weight ? 'Gaining' : 'Losing');
-    const sentence = `${verb} ${delta} lbs is a realistic target!`;
+    const sentence = realisticTargetSentence(answers);
     return rawRealisticTargetHtml.replace('__REALISTIC_TARGET_TEXT__', sentence);
   }, [rawRealisticTargetHtml, answers]);
 
@@ -4087,7 +4099,7 @@ export default function OnboardingScreen() {
       // different question mid-auto-advance when a showIf elsewhere
       // reacted to the new answer; with no auto-advance to race, that
       // problem doesn't exist any more.
-      setAnswers({ ...answers, [st.id]: opt });
+      setAnswers(reconcileGoalWeight({ ...answers, [st.id]: opt }));
     }
   };
 
@@ -4799,14 +4811,11 @@ export default function OnboardingScreen() {
             }}
             onEditInfo={(f) => setEditField(f as EditField)}
             onEditValue={(field, value) => {
-              if (field === 'weight') {
-                const n = parseFloat(value);
-                if (!Number.isNaN(n)) setAnswers(a => ({ ...a, weight: n }));
-              } else if (field === 'age') {
-                const n = parseInt(value, 10);
-                if (!Number.isNaN(n)) setAnswers(a => ({ ...a, age: n }));
+              if (field === 'weight' || field === 'age') {
+                const patch = editPatch(field as EditField, value);
+                if (Object.keys(patch).length) setAnswers(a => reconcileGoalWeight({ ...a, ...patch }));
               } else if (value.trim()) {
-                setAnswers(a => ({ ...a, [field]: value.trim() }));
+                setAnswers(a => reconcileGoalWeight({ ...a, [field]: value.trim() }));
               }
             }}
           />
@@ -4818,7 +4827,7 @@ export default function OnboardingScreen() {
           field={editField}
           answers={answers}
           topInset={insets.top}
-          onSave={(patch) => { setAnswers(a => ({ ...a, ...patch })); setEditField(null); }}
+          onSave={(patch) => { setAnswers(a => reconcileGoalWeight({ ...a, ...patch })); setEditField(null); }}
           onClose={() => setEditField(null)}
         />
       )}
@@ -4836,6 +4845,14 @@ const LOCATION_OPTS = ['Home', 'Gym', 'Mix of both'];
 const DAYS_OPTS = ['1 day', '2 days', '3 days', '4 days', '5 days', '6 days'];
 // the fields that are a pick from a short list (the plan page's "Your info" pencils): the others are typed
 const PICK_OPTS: Partial<Record<EditField, string[]>> = { experience: EXPERIENCE_OPTS, mainGoal: MAIN_GOAL_OPTS, trainingLocation: LOCATION_OPTS, daysPerWeek: DAYS_OPTS };
+// what saving a field from the plan page stores. (2026-12-19) Typed weight and age used to be stored as typed: a weight of 0 made the goal date "NaN", 5 or 5000 lbs
+// made the plan nonsense. The ruler's own range (70-400 lbs) and the age wheel's (13-85) are the limits; a value outside them is not saved.
+function editPatch(field: EditField, val: string): Record<string, any> {
+  if (PICK_OPTS[field]) return { [field]: val };
+  if (field === 'weight') { const n = parseFloat(val); return Number.isFinite(n) && n >= WEIGHT_MIN && n <= WEIGHT_MAX ? { weight: Math.round(n) } : {}; }
+  if (field === 'age') { const n = parseInt(val, 10); return Number.isFinite(n) && n >= 13 && n <= 85 ? { age: n } : {}; }
+  return val.trim() ? { [field]: val.trim() } : {};
+}
 const FIELD_META: Record<EditField, { title: string; kbd: 'number-pad' | 'default'; ph: string; unit?: string }> = {
   age:        { title: 'age',        kbd: 'number-pad', ph: '27' },
   height:     { title: 'height',     kbd: 'default',    ph: `5'10"` },
@@ -4869,13 +4886,7 @@ function EditFieldOverlay({ field, answers, topInset, onSave, onClose }: {
 
   const save = () => {
     haptic(Haptics.ImpactFeedbackStyle.Medium);
-    if (PICK_OPTS[field]) { onSave({ [field]: val }); return; }
-    if (field === 'weight') {
-      const n = parseFloat(val);
-      onSave(Number.isNaN(n) ? {} : { weight: n });
-      return;
-    }
-    onSave(val.trim() ? { [field]: val.trim() } : {});
+    onSave(editPatch(field, val));
   };
 
   return (

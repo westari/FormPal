@@ -22,6 +22,7 @@ const MIRROR = require('./missed-attempt-mirror.js');
 const VT = require('../../lib/verdictTiming.ts');
 const NS = require('../../lib/noSilentReps.ts');
 const RW = require('../../lib/repWatch.ts');
+const RW15 = () => require('../old/repWatch-r15.ts');   // the stuck-rep watch of round 15 (for BEFORE rows)
 
 /** A wall clock the pipeline reads (Date.now is what the real modules call). */
 function withClock(fn) {
@@ -73,6 +74,7 @@ function run(events, opts = {}) {
     const silent = NS.createSilentWatch();
     const r12 = opts.round11 !== true;
     const r14 = r12 && opts.round13 !== true;
+    const r16 = opts.round15 !== true && opts.round14 !== true && opts.round13 !== true && opts.round11 !== true;   // (2026-12-19) rack = the middle of the readings, merged strokes, queued full presses
     const r15 = r14 && opts.round14 !== true && opts.round13 !== true;   // (2026-12-16) stroke-size filter, finish level for a cross
     // the stuck-rep watch is for the exercises whose engine waits for a start-position gate (the shoulder presses): only they can get stuck in a rep
     const GATED = !!((require('../../constants/exerciseDefinitions.ts').EXERCISE_DEFINITIONS[exerciseId] || {}).startPositionGate);
@@ -119,6 +121,7 @@ function run(events, opts = {}) {
       // (2026-11-28) a stroke that went all the way down past the rep line is a FULL rep: never a backup "Full movement" cross for it (the engine counts it, or the
       // stuck-rep watch does)
       if (r14 && (ev.outcome === 'missed' || ev.outcome === 'rejected') && lines && ev.low <= lines.repEnterThreshold) { ignored.push({ t: getClock() - 1e12, src: 'detector-full', n: ev.n, low: ev.low }); continue; }
+      if (r16 && GATED && lines && (ev.outcome === 'missed' || ev.outcome === 'rejected') && VT.tinySwing(ev.high, ev.low, Math.abs(lines.topAngle - 55))) { ignored.push({ t: getClock() - 1e12, src: 'detector-swing', n: ev.n, low: ev.low }); continue; }
       silent.noteAttempt({ n: ev.n, outcome: ev.outcome, blocker: ev.blocker, lowAt: r12 ? ev.lowAt : undefined }, getClock(), getClock() - unreliableAt < 3000);
     } };
     const oldEvents = (evs) => {
@@ -212,8 +215,8 @@ function run(events, opts = {}) {
         setClock(1e12 + events[i].t);
         counter.feedLog(line, getClock()); counterO.feedLog(line, getClock());
         mm.feed(line); rd.feed(line); rdO.feed(line);
-        { const mv = /^\[METRIC\][^\n]*? value=([-\d.]+)/.exec(line) || /^\[REP-TRACE\][^\n]*?angle=([-\d.]+)/.exec(line); if (mv) { lastMetric = { v: parseFloat(mv[1]), t: getClock() }; if (lines && lastMetric.v >= VT.startLevel(lines) && (!lastRest || lastMetric.v > lastRest.v || getClock() - lastRest.t > 3000)) lastRest = { v: lastMetric.v, t: getClock() };
-            if (r14 && lines && GATED) { if (!watch) watch = RW.createRepWatch({ enter: lines.repEnterThreshold, startLevel: VT.startLevel(lines), finishLevel: r15 ? VT.finishLevel(lines) : undefined, barely: Math.abs(lines.repEnterThreshold - 55) * 0.18, span: Math.abs(lines.topAngle - 55) }); const rmin = /repMinAngle=([-\d.]+)/.exec(line); watch.sample(getClock(), lastMetric.v, line.startsWith('[REP-TRACE]') || / state=down /.test(line), rmin ? parseFloat(rmin[1]) : undefined); } if (!opts.round11 && pendingCross && lines && opts.timing !== 'r12') { const val = lastMetric.v; if ((r15 ? VT.crossDue(pendingCross, getClock(), val, lines).due && VT.backAtStart(val, lines) : VT.backAtStart(val, lines)) && lastMetric.t >= pendingCross.at - 30) { const p = pendingCross; pendingCross = null; deliverCross(p.reason, p.at, 'the arms are back at the start position', val, undefined, p.onPath && VT.backAtStart(val, lines)); } } }
+        { const mv = /^\[METRIC\][^\n]*? value=([-\d.]+)/.exec(line) || /^\[REP-TRACE\][^\n]*?angle=([-\d.]+)/.exec(line); if (mv) { lastMetric = { v: parseFloat(mv[1]), t: getClock() }; if (lines && lastMetric.v >= VT.startLevel(lines)) { if (!lastRest || lastMetric.v > lastRest.v || getClock() - lastRest.t > 3000) lastRest = { v: lastMetric.v, t: getClock() }; }
+            if (r14 && lines && GATED) { if (!watch) watch = (opts.round15 === true ? RW15() : RW).createRepWatch({ enter: lines.repEnterThreshold, startLevel: VT.startLevel(lines), finishLevel: r15 ? VT.finishLevel(lines) : undefined, barely: Math.abs(lines.repEnterThreshold - 55) * 0.18, span: Math.abs(lines.topAngle - 55) }); const rmin = /repMinAngle=([-\d.]+)/.exec(line); watch.sample(getClock(), lastMetric.v, line.startsWith('[REP-TRACE]') || / state=down /.test(line), rmin ? parseFloat(rmin[1]) : undefined); } if (!opts.round11 && pendingCross && lines && opts.timing !== 'r12') { const val = lastMetric.v; if ((r15 ? VT.crossDue(pendingCross, getClock(), val, lines).due && VT.backAtStart(val, lines) : VT.backAtStart(val, lines)) && lastMetric.t >= pendingCross.at - 30) { const p = pendingCross; pendingCross = null; deliverCross(p.reason, p.at, 'the arms are back at the start position', val, undefined, p.onPath && VT.backAtStart(val, lines)); } } }
           const ml = /^\[METRIC\].*? enter=([-\d.]+) exit=([-\d.]+) .*? top=([-\d.]+)/.exec(line); if (ml) lines = { repEnterThreshold: parseFloat(ml[1]), repExitThreshold: parseFloat(ml[2]), topAngle: parseFloat(ml[3]) };
           if (/^\[REP\] rejected .{1,3} tracking unreliable/.test(line)) unreliableAt = getClock();
           const ph = r14 && /^\[REP\] rejected .*?peak=([-\d.]+)\).*\(phantom\)/.exec(line);
