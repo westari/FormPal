@@ -8,12 +8,16 @@
 import React from 'react';
 import { Image, View } from 'react-native';
 
-const LOGO = require('../../assets/images/formpal-logo.png');
+import { INLINE_PICS } from '../../constants/onbInline.generated';
 
-export default function FormPalLogo({ size = 128 }: { size?: number }) {
+const LOGO = require('../../assets/images/formpal-logo.png');
+// (2026-12-19) the same logo drawn dark, for light screens (the white one is invisible on white); built into the app, so it shows at once
+const LOGO_DARK = INLINE_PICS['formpal-logo-dark.png'] ?? require('../../assets/images/formpal-logo-dark.png');
+
+export default function FormPalLogo({ size = 128, tone = 'light' }: { size?: number; tone?: 'light' | 'dark' }) {
   return (
     <View accessibilityRole="image" accessibilityLabel="FormPal" style={{ width: size, height: size }}>
-      <Image source={LOGO} style={{ width: size, height: size }} resizeMode="contain" testID="formpal-logo" />
+      <Image source={tone === 'dark' ? LOGO_DARK : LOGO} style={{ width: size, height: size }} resizeMode="contain" testID="formpal-logo" />
     </View>
   );
 }

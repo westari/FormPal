@@ -105,15 +105,21 @@ const SPARKLE_DUO = require('../assets/icons/sparkle-duo.png');
 // The exact instepdrawer.html artboard — see its render call's own comment
 // for why this is the real file and not a native rebuild of it.
 const IN_STEP_DRAWER_HTML = require('../assets/app screens/instepdrawer.html');
+const CONF_SHOW_BELOW = 70;   // the camera confidence row shows only under this number
+const CONF_HIDE_FROM = 76;    // ...and goes away again from this one
 const DRAWER_HEIGHT = 580;
-const DRAWER_PEEK_HEIGHT = 56; // was 76 — too much of the demo video was peeking up from the bottom
+// (2026-12-19) NO strip at the bottom any more: the demo drawer waits fully below the screen (nothing peeks up) and a small "Demo" pill opens it. The drawer's own top
+// 56 pt is still the handle you drag / tap to close it (DRAWER_HANDLE_H).
+const DRAWER_PEEK_HEIGHT = 0;
+const DRAWER_HANDLE_H = 56;
+const HUD_BOTTOM_RESERVE = 52; // the rep count row sits this far above the bottom edge (it used to clear the 56 pt demo strip)
 const DRAWER_PEEK_Y = DRAWER_HEIGHT - DRAWER_PEEK_HEIGHT;
 
 // Workout HUD vertical stack, bottom to top, each clearing the one below it
 // by a real gap — the stop button and the "Set X of Y" pill were landing
 // at the same bottom offset and overlapping (which is what made the
 // button look "square": the pill was cutting across it).
-const HUD_STOP_BOTTOM    = DRAWER_PEEK_HEIGHT + 24; // 100 — circle sits here, 74px tall
+const HUD_STOP_BOTTOM    = HUD_BOTTOM_RESERVE + 24; // the 'Starting camera' / 'Saving session' hint sits here
 // The "Set X of Y / Next" pill moved up near the top (right under the
 // segment row) per explicit request, so it no longer needs clearance down
 // here — the counter now only has to clear the stop circle below it, so it
@@ -346,8 +352,11 @@ function CornerFrame({ color, calm }: { color: string; calm?: boolean }) {
 // request). Sized generously (legs / full standing body fit inside).
 // Purely visual — doesn't hit-test joints (that's native).
 function PositioningGuide({
-  ready, children, layout, calm,
-}: { box?: 'standing' | 'floor'; ready: boolean; children?: React.ReactNode; clearHud?: boolean; layout: HudLayout; calm?: boolean }) {
+  ready, children, layout, calm, gone,
+}: { box?: 'standing' | 'floor'; ready: boolean; children?: React.ReactNode; clearHud?: boolean; layout: HudLayout; calm?: boolean; gone?: boolean }) {
+  // (2026-12-19) the brackets are for FRAMING: they show while setting up and fade away once the set starts (gone = true), 450 ms, and stay away
+  const vis = useRef(new Animated.Value(gone ? 0 : 1)).current;
+  useEffect(() => { Animated.timing(vis, { toValue: gone ? 0 : 1, duration: gone ? 450 : 150, easing: Easing.out(Easing.quad), useNativeDriver: true }).start(); }, [gone, vis]);
   // The brackets are the same frame in the workout and in the solo form check (Ari 2026-11-16): measured from the safe areas, 31 pt from each
   // side, the bottom clear of the rep count and the demo drawer (lib/cameraHudLayout.ts).
   const rect = { top: layout.frame.top, bottom: layout.frame.bottom, side: layout.frame.left };
@@ -371,7 +380,7 @@ function PositioningGuide({
           position: 'absolute',
           top: rect.top as any, bottom: rect.bottom as any,
           left: rect.side as any, right: rect.side as any,
-          opacity: pulse,
+          opacity: Animated.multiply(pulse, vis),
           alignItems: 'center', justifyContent: 'center',
         }}
       >
@@ -613,6 +622,10 @@ function TrackingMeter({ target, show, layout, guideText, spin, onHighChange, co
 }) {
   const [display, setDisplay] = useState(initialDisplay ?? 0);
   const [infoOpen, setInfoOpen] = useState(false);
+  // (2026-12-19) the confidence row (info icon, %, bar) is shown only when the number is LOW: it appears under CONF_SHOW_BELOW and goes away again from CONF_HIDE_FROM
+  // (two numbers, so it does not flicker around 70). When it is fine there is nothing to read: only the Guide line, or no pill at all.
+  const [lowRow, setLowRow] = useState((initialDisplay ?? 0) < CONF_SHOW_BELOW);
+  useEffect(() => { setLowRow((v) => (v ? display < CONF_HIDE_FROM : display < CONF_SHOW_BELOW)); }, [display]);
   const smoother = useRef(createMeterSmoother()).current;
   const targetRef = useRef(target);
   targetRef.current = target;
@@ -651,6 +664,8 @@ function TrackingMeter({ target, show, layout, guideText, spin, onHighChange, co
     return () => clearTimeout(id);
   }, [infoOpen]);
   if (!show) return null;
+  const rowOn = lowRow;
+  if (!guideText && !rowOn) return null;   // nothing to say: no pill on screen
   const level = display >= 75 ? C.good : display <= 35 ? C.warn : '#FFFFFF';
   return (
     <View pointerEvents="box-none" style={{ position: 'absolute', top: layout.pill.top, left: layout.pill.left, width: layout.pill.width }}>
@@ -666,7 +681,7 @@ function TrackingMeter({ target, show, layout, guideText, spin, onHighChange, co
                 <Text style={s.pillGuide} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{guideText}</Text>
               </View>
             )}
-            <View style={s.pillRow}>
+            {rowOn && <View style={s.pillRow}>
               <Pressable onPress={() => setInfoOpen((v) => !v)} hitSlop={16} accessibilityRole="button" accessibilityLabel="What camera confidence means">
                 <SymbolView name={infoOpen ? 'info.circle.fill' : 'info.circle'} size={13} tintColor="rgba(255,255,255,0.6)" type="monochrome" style={{ width: 13, height: 13 }} />
               </Pressable>
@@ -674,10 +689,10 @@ function TrackingMeter({ target, show, layout, guideText, spin, onHighChange, co
               <View style={s.pillTrack}>
                 <View style={[s.pillFill, { width: `${display}%`, backgroundColor: level }]} />
               </View>
-            </View>
+            </View>}
           </View>
         </HudGlass>
-        {infoOpen && (
+        {infoOpen && rowOn && (
           <HudGlass radius={20} style={{ marginTop: 8, width: layout.pill.width }}>
             <Text style={s.pillInfo}>
               {'Camera confidence is how well the camera can see the joints this exercise needs, and whether your reps are being counted. 90 or more is great. If it drops, the line above says why.'}
@@ -1664,7 +1679,7 @@ export default function FormCheckScreen() {
   // GlassButton here, which is what read as "different from in-workout").
   const stopButtonActive = phase === 'setup' || phase === 'setup-done' || isTracking || isStopping;
   // Every position on this screen comes from here (safe areas + the screen size), the same for the workout and the solo form check
-  const hud = hudLayout({ width: screenW, height: screenH, insetTop: insets.top, peekHeight: DRAWER_PEEK_HEIGHT, solo: !isWorkoutHud });
+  const hud = hudLayout({ width: screenW, height: screenH, insetTop: insets.top, peekHeight: HUD_BOTTOM_RESERVE, solo: !isWorkoutHud });
   // THE line in the centre pill: the Guide while setting up, the Guide while tracking. Never while a Coach check / X is on screen.
   const pillGuide: string | null = phase === 'setup'
     ? (guide
@@ -1936,6 +1951,7 @@ export default function FormCheckScreen() {
           ready={setupAllVisible || phase === 'setup-done' || phase === 'tracking'}
           layout={hud}
           calm={phase === 'tracking'}
+          gone={phase === 'tracking'}
         >
           {/* (the Guide line while setting up is in the centre pill now: TrackingMeter below) */}
         </PositioningGuide>
@@ -2067,6 +2083,21 @@ export default function FormCheckScreen() {
           {isStopping          && <Text style={s.hint}>Saving session…</Text>}
         </View>
       )}
+      {stopButtonActive && (
+        // (2026-12-19) the demo video is a small "Demo" pill now (it was a full-width bar along the bottom): left end of the rep count row, Finish is at the right end
+        <View style={{ position: 'absolute', left: hud.stop.right, bottom: hud.stop.bottom }} testID="demo-pill">
+          <LiquidGlassButton
+            onPress={() => { hapticSelect(); setDemoOpenBoth(true); }}
+            radius={hud.stop.height / 2}
+            colorScheme="dark"
+            fallbackColor="rgba(40,41,48,0.55)"
+            style={{ width: hud.stop.width, height: hud.stop.height, alignItems: 'center', justifyContent: 'center', flexDirection: 'row' }}
+          >
+            <SymbolView name="play.fill" size={11} tintColor="#FFFFFF" type="monochrome" style={{ width: 11, height: 11, marginRight: 5 }} />
+            <Text style={s.finishTxt}>Demo</Text>
+          </LiquidGlassButton>
+        </View>
+      )}
       {isTracking && (
         // FINISH (Ari 2026-11-16 evening: the record button is gone). A small Liquid Glass pill on the rep count's row at the right edge: it never
         // covers the count (centred), the brackets or the demo drawer's peek. Only there while tracking, because only then does it do anything.
@@ -2122,7 +2153,7 @@ export default function FormCheckScreen() {
             transform: [{ translateY: drawerY }],
           }}
         >
-          <DrawerPeekPlaceholder name={EXERCISE_DEFINITIONS[exerciseType]?.displayName ?? ''} />
+          {/* (2026-12-19) no peek strip: the drawer is fully off-screen when closed (the "Demo" pill opens it) */}
           <WebView
             ref={demoDrawerRef}
             source={IN_STEP_DRAWER_HTML}
@@ -2150,7 +2181,7 @@ export default function FormCheckScreen() {
           />
           {/* The actual drag target — see drawerPanResponder's own comment. */}
           <View
-            style={{ position: 'absolute', left: 0, right: 0, top: 0, height: DRAWER_PEEK_HEIGHT }}
+            style={{ position: 'absolute', left: 0, right: 0, top: 0, height: DRAWER_HANDLE_H }}
             {...drawerPanResponder.panHandlers}
           />
         </Animated.View>

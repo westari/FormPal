@@ -29,15 +29,20 @@ const ACCENT = '#f2701c';
 const SIDE = 14;
 const RADIUS = 28;
 const CARET = 18;   // the little pointer on the top edge
-export const CAL_OPEN_MS = 250;
-export const CAL_CLOSE_MS = 180;
-export const CAL_START_SCALE = 0.12; // it grows out of the arrow's point: it starts this small, AT the pointer
+// (round 15, Ari: it "just spawns in", it should "smoothly unroll down from the top, the date row, like liquid glass, starting on the tap") It is a sheet that UNROLLS
+// downward from the date row: its top edge stays on the row while it opens in height (scaleY 5% -> 100%) and a little in width (86% -> 100%), with a long soft ease-out, and
+// the month inside appears as it unrolls. 330 ms open, 200 ms close.
+export const CAL_OPEN_MS = 330;
+export const CAL_CLOSE_MS = 200;
+export const CAL_START_SCALE = 0.05; // the height it starts unrolling from (a thin strip right under the date row)
+export const CAL_START_SCALE_X = 0.86;
 // (round 14) Where it waits when it is closed: NOT far above the screen (a view parked off-screen is dropped by iOS, so the native glass had to be built again
 // on the first frame of every open: the phone log shows the app starts the animation 40-90 ms after the tap, so the rest of the half second was the phone drawing
 // that first glass frame). It waits ON screen at the arrow, scaled to a dot a thousandth of its size (nothing to see, nothing to touch), so the glass stays alive.
 export const CAL_PARK_SCALE = 0.001;
 
-export interface CalendarAnchor { top: number; cx: number }
+/** top = the bottom edge of the date block, cx = the arrow's centre; rect = the date block itself (the native tap area is laid exactly over it) */
+export interface CalendarAnchor { top: number; cx: number; rect?: { left: number; top: number; width: number; height: number } }
 export interface CalendarHandle { toggle: (anchor?: CalendarAnchor | null, tapAt?: number) => void; prime: (anchor: CalendarAnchor) => void; close: () => void; isOpen: () => boolean }
 
 const CalendarSheet = forwardRef<CalendarHandle, { timestamps: number[]; onOpenChange?: (open: boolean) => void }>(function CalendarSheet({ timestamps, onOpenChange }, ref) {
@@ -52,7 +57,7 @@ const CalendarSheet = forwardRef<CalendarHandle, { timestamps: number[]; onOpenC
   // the month inside fades in, 250ms on the native driver (60fps on the UI thread), with an iOS-like deceleration; closing is the same in reverse (180ms).
   // The fade is on the CONTENT inside the glass, never on a parent of the glass (a faded parent turns native glass flat).
   const play = useCallback((to: 0 | 1) => {
-    Animated.timing(prog, { toValue: to, duration: to ? CAL_OPEN_MS : CAL_CLOSE_MS, easing: to ? Easing.bezier(0.2, 0.9, 0.25, 1) : Easing.bezier(0.4, 0, 0.7, 0.4), useNativeDriver: true }).start();
+    Animated.timing(prog, { toValue: to, duration: to ? CAL_OPEN_MS : CAL_CLOSE_MS, easing: to ? Easing.bezier(0.22, 1, 0.36, 1) : Easing.bezier(0.4, 0, 0.7, 0.4), useNativeDriver: true }).start();
   }, [prog]);
   // The value is handed to the native side once at mount (a zero-length run), so the FIRST open does not spend its first frames setting the animation up.
   useEffect(() => { Animated.timing(prog, { toValue: 0, duration: 0, useNativeDriver: true }).start(); }, [prog]);
@@ -62,7 +67,8 @@ const CalendarSheet = forwardRef<CalendarHandle, { timestamps: number[]; onOpenC
     setOpen(next);
     onOpenChange?.(next);
   }, [onOpenChange]);
-  useImperativeHandle(ref, () => ({
+  const selfRef = useRef<CalendarHandle | null>(null);
+  useImperativeHandle(ref, () => (selfRef.current = {
     // The animation is started FIRST, in this very call; the state that follows only turns touches on and moves the pointer to the arrow.
     // Round 13 (still "comes in late"): the grow is started FIRST, before any state change, and never waits a frame (it used to wait one frame on
     // the first open to move to the arrow). The place is known before the first open (the page reports it once at load: prime()), so it is
@@ -71,6 +77,7 @@ const CalendarSheet = forwardRef<CalendarHandle, { timestamps: number[]; onOpenC
       const t0 = Date.now();
       if (openRef.current) { play(0); setState(false); return; }
       const moved = !!a && (Math.abs(a.top - anchorRef.current.top) > 0.5 || Math.abs(a.cx - anchorRef.current.cx) > 0.5);
+      if (a && a.rect && !anchorRef.current.rect) { anchorRef.current = { ...anchorRef.current, rect: a.rect }; setAnchor((c) => ({ ...c, rect: a.rect })); }
       if (moved) { anchorRef.current = a!; setAnchor(a!); }
       play(1);
       const t1 = Date.now();
@@ -78,7 +85,7 @@ const CalendarSheet = forwardRef<CalendarHandle, { timestamps: number[]; onOpenC
       setState(true);
       const n = new Date(); setYm((c) => (c.y === n.getFullYear() && c.m === n.getMonth() ? c : { y: n.getFullYear(), m: n.getMonth() }));
     },
-    prime: (a) => { if (openRef.current) return; if (Math.abs(a.top - anchorRef.current.top) > 0.5 || Math.abs(a.cx - anchorRef.current.cx) > 0.5) { anchorRef.current = a; setAnchor(a); } },
+    prime: (a) => { if (openRef.current) return; const r0 = anchorRef.current.rect, r1 = a.rect; const rectMoved = !!r1 && (!r0 || Math.abs(r0.left - r1.left) > 0.5 || Math.abs(r0.top - r1.top) > 0.5 || Math.abs(r0.width - r1.width) > 0.5 || Math.abs(r0.height - r1.height) > 0.5); if (rectMoved || Math.abs(a.top - anchorRef.current.top) > 0.5 || Math.abs(a.cx - anchorRef.current.cx) > 0.5) { anchorRef.current = a; setAnchor(a); } },
     close: () => { if (!openRef.current) return; play(0); setState(false); },
     isOpen: () => openRef.current,
   }), [play, setState]);
@@ -92,8 +99,9 @@ const CalendarSheet = forwardRef<CalendarHandle, { timestamps: number[]; onOpenC
   const cardW = width - SIDE * 2;
   const caretX = Math.max(26, Math.min(cardW - 26, anchor.cx - SIDE)); // the pointer sits right under the arrow
   // Parked far above the screen while closed; the instant it starts opening it is in place (a tiny progress already puts it on screen), then it settles.
-  const sc = prog.interpolate({ inputRange: [0, 0.0001, 1], outputRange: [CAL_PARK_SCALE, CAL_START_SCALE, 1], extrapolate: 'clamp' });
-  const fadeIn = prog.interpolate({ inputRange: [0, 0.35, 1], outputRange: [0, 0.55, 1], extrapolate: 'clamp' });
+  const scY = prog.interpolate({ inputRange: [0, 0.0001, 1], outputRange: [CAL_PARK_SCALE, CAL_START_SCALE, 1], extrapolate: 'clamp' });
+  const scX = prog.interpolate({ inputRange: [0, 0.0001, 1], outputRange: [CAL_PARK_SCALE, CAL_START_SCALE_X, 1], extrapolate: 'clamp' });
+  const fadeIn = prog.interpolate({ inputRange: [0, 0.4, 1], outputRange: [0, 0.15, 1], extrapolate: 'clamp' });
 
   // (round 13) the month (header, weekdays, ~42 day cells) is built only when the month or the trained days change, NOT when the calendar opens or
   // closes: opening only flips touches on, so nothing heavy is rendered in the frames the grow is starting.
@@ -134,12 +142,24 @@ const CalendarSheet = forwardRef<CalendarHandle, { timestamps: number[]; onOpenC
   ), [ym, weeks, monthCount, play, setState]);
 
   return (
-    <View style={StyleSheet.absoluteFill} pointerEvents={open ? 'box-none' : 'none'}>
+    <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
       {/* Nothing is dimmed. This invisible layer only catches a tap outside the popover. */}
       <Pressable style={s.outside} onPress={() => { play(0); setState(false); }} accessibilityLabel="Close calendar" testID="calendar-outside" pointerEvents={open ? 'auto' : 'none'} />
+      {/* (round 15) the date row's tap is NATIVE: a clear touch area laid exactly over the date block on the page. The tap no longer travels page -> app (the phone log:
+          20-80 ms of the 43-93 ms from tap to first frame), the unroll starts the moment the finger lifts. (The page still sends its own tap as a fallback until this
+          area knows where the date is.) */}
+      {anchor.rect ? (
+        <Pressable
+          testID="calendar-hit"
+          accessibilityLabel="Calendar"
+          onPress={() => { const t = Date.now(); selfRef.current?.toggle(null, t); }}
+          style={{ position: 'absolute', left: anchor.rect.left, top: anchor.rect.top, width: anchor.rect.width, height: anchor.rect.height }}
+        />
+      ) : null}
       <Animated.View
         testID="calendar-drop"
-        style={[s.pop, { top, left: SIDE, width: cardW, transform: [{ scale: sc }], transformOrigin: `${caretX}px 0px` } as any]}
+        pointerEvents={open ? 'auto' : 'none'}
+        style={[s.pop, { top, left: SIDE, width: cardW, transform: [{ scaleX: scX }, { scaleY: scY }], transformOrigin: `${cardW / 2}px 0px` } as any]}
       >
         <View shouldRasterizeIOS pointerEvents="none" style={s.popShadow} testID="calendar-shadow" />
         {/* the pointer: a small rounded diamond of the same glass, its top half standing out above the panel, centred under the arrow */}

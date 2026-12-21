@@ -55,7 +55,8 @@ function loadTs(src, file, extra = '') {
   const js = ts.transpileModule(src + extra, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, jsx: ts.JsxEmit.React, esModuleInterop: true }, fileName: file }).outputText;
   const m = new Module(file, module); m.filename = file; m.paths = Module._nodeModulePaths(path.dirname(file)); m._compile(js, file); return m.exports;
 }
-const git = (f) => execSync('git show HEAD:' + f, { cwd: ROOT, maxBuffer: 64 * 1024 * 1024 }).toString();
+// BEFORE = the camera screen as it was at the start of the 2026-12-19 round (commit 308eb79), so this keeps working after the new code is committed
+const git = (f) => execSync('git show 308eb79:' + f, { cwd: ROOT, maxBuffer: 64 * 1024 * 1024 }).toString();
 
 // ── the two versions ──
 const A_layout = require('../lib/cameraHudLayout.ts');
@@ -68,7 +69,7 @@ const B_fc = loadTs(B_src, path.join(ROOT, 'app', 'formcheck.before-sim.tsx'), '
 const BTN = 38, GAP = 8;
 
 const W = 393, H = 852, TOP = 59, PEEK = 56;
-function tree(version, state) {   // state: 'tracking' | 'menu' | 'setup'
+function tree(version, state, shownPct = 92) {   // state: 'tracking' | 'menu' | 'setup' | 'low'
   const after = version === 'after', P = after ? A_fc : B_fc, L = (after ? A_layout : B_layout).hudLayout({ width: W, height: H, insetTop: TOP, peekHeight: PEEK, solo: false });
   const counter = { seen: () => true, score: () => 92 }, confidence = { current: 92 }, guideProblem = { current: false };
   const tracking = state !== 'setup';
@@ -79,6 +80,7 @@ function tree(version, state) {   // state: 'tracking' | 'menu' | 'setup'
         topBtn('chevron.left'), h(RNW.View, { style: { flexDirection: 'row', gap: GAP } }, topBtn('speaker.wave.2.fill'), topBtn('bolt.slash.fill'), topBtn('arrow.triangle.2.circlepath.camera.fill')));
   const menu = state === 'menu' ? h(RNW.View, { style: { position: 'absolute', right: 16, top: L.buttons.top + BTN + GAP + BTN + GAP, gap: GAP } }, topBtn('speaker.wave.2.fill'), topBtn('bolt.slash.fill'), topBtn('arrow.triangle.2.circlepath.camera.fill')) : null;
   const finish = h(RNW.View, { style: { position: 'absolute', right: L.stop.right, bottom: L.stop.bottom } }, h(LiquidGlassButton, { radius: L.stop.height / 2, style: { width: L.stop.width, height: L.stop.height, alignItems: 'center', justifyContent: 'center' } }, h(RNW.Text, { style: { fontSize: 16, fontWeight: '600', color: '#fff' } }, 'Finish')));
+  const demoPill = h(RNW.View, { style: { position: 'absolute', left: L.stop.right, bottom: L.stop.bottom }, testID: 'demo-pill' }, h(LiquidGlassButton, { radius: L.stop.height / 2, style: { width: L.stop.width, height: L.stop.height, alignItems: 'center', justifyContent: 'center', flexDirection: 'row' } }, h(RNW.Text, { style: { fontSize: 16, fontWeight: '600', color: '#fff' } }, 'Demo')));
   const peek = h(RNW.View, { style: { position: 'absolute', left: 0, right: 0, bottom: 0, height: PEEK, borderTopLeftRadius: 30, borderTopRightRadius: 30, backgroundColor: '#111114', alignItems: 'center' } },
     h(RNW.View, { style: { width: 38, height: 5, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.3)', marginTop: 8 } }), h(RNW.Text, { style: { color: '#fff', fontWeight: '600', fontSize: 14, marginTop: 8 } }, 'Demo video'));
   const camera = h(RNW.View, { style: { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, backgroundColor: '#8d9097' }, testID: 'camera' }, h('div', { style: { position: 'absolute', inset: 0, background: 'linear-gradient(180deg,#b9bcc3 0%,#8e9199 45%,#5d6068 100%)' } }),
@@ -86,11 +88,11 @@ function tree(version, state) {   // state: 'tracking' | 'menu' | 'setup'
     h('svg', { viewBox: '0 0 200 420', style: { position: 'absolute', left: 96, top: 250, width: 200, height: 420 } }, h('g', { fill: '#2b2d33' }, h('circle', { cx: 100, cy: 40, r: 26 }), h('path', { d: 'M62 78h76l14 118-26 6 4 90-20 100h-30l-14-110-14 110H20L0 292l4-90-26-6z', transform: 'translate(24 0) scale(.84 .92)' }))));
   return h(RNW.View, { style: { width: W, height: H, overflow: 'hidden', backgroundColor: '#000' }, testID: 'phone' },
     camera,
-    h(P.PositioningGuide, { ready: true, layout: L, ...(after ? { calm: tracking } : {}) }),
+    h(P.PositioningGuide, { ready: true, layout: L, ...(after ? { calm: tracking, gone: tracking } : {}) }),
     h(P.WorkoutHud, { repsIntoSet: 6, targetReps: 10, completedSets: 1, targetSets: 3, elapsedSec: 47, layout: L }),
     topBar, menu,
-    h(P.TrackingMeter, { target: 92, show: true, layout: L, guideText: 'Move phone back', onHighChange() {}, counter, counterActive: true, flags: { diag: false, cue: false }, confidence, guideProblem, ...(after ? { initialDisplay: 92 } : {}) }),
-    finish, peek);
+    h(P.TrackingMeter, { target: shownPct, show: true, layout: L, guideText: 'Move phone back', onHighChange() {}, counter, counterActive: true, flags: { diag: false, cue: false }, confidence, guideProblem, initialDisplay: shownPct }),
+    finish, after ? demoPill : peek);
 }
 function html(el) {
   const { AppRegistry } = RNW;
@@ -104,43 +106,43 @@ function html(el) {
   const dir = path.join(ROOT, '.scratch'); fs.mkdirSync(dir, { recursive: true });
   const shots = {};
   const measure = {};
-  for (const [ver, state, name] of [['before', 'tracking', 'camera-before'], ['after', 'tracking', 'camera-after'], ['after', 'menu', 'camera-after-menu'], ['before', 'setup', 'camera-before-setup'], ['after', 'setup', 'camera-after-setup']]) {
-    const file = path.join(dir, name + '.html'); fs.writeFileSync(file, html(tree(ver, state)));
+  for (const [ver, state, name, pct] of [['before', 'tracking', 'camera-before', 92], ['after', 'tracking', 'camera-after', 92], ['after', 'low', 'camera-after-low', 42], ['after', 'setup', 'camera-after-setup', 92], ['before', 'low', 'camera-before-low', 42]]) {
+    const file = path.join(dir, name + '.html'); fs.writeFileSync(file, html(tree(ver, state === 'low' ? 'tracking' : state, pct)));
     const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 2 });
     await page.goto('file:///' + file.split(path.sep).join('/')); await page.waitForTimeout(250);
     await page.screenshot({ path: path.join(dir, name + '.png') });
-    // what is on screen: every glass thing and every white line of the HUD, and how big the secondary ones are
     measure[name] = await page.evaluate(() => {
       const ph = document.querySelector('[data-testid="phone"]').getBoundingClientRect();
-      const glass = [...document.querySelectorAll('#root div')].filter((d) => /blur\(16px\)/.test(d.style.backdropFilter || getComputedStyle(d).backdropFilter || '') && d.getBoundingClientRect().width > 8);
-      const box = (d) => { const r = d.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), t: Math.round(r.top - ph.top), l: Math.round(r.left - ph.left) }; };
-      const topButtons = glass.map(box).filter((b) => b.t < 120 && b.w === 38 && b.h === 38).length;
-      const bars = glass.map(box).filter((b) => b.h <= 20 && b.w > 60 && b.t >= 110 && b.t < 140);
-      const timer = glass.map(box).find((b) => b.t >= 140 && b.t < 180 && b.w < 120 && b.w > 60 && b.h > 20 && b.h < 40);
-      const txt = (t) => [...document.querySelectorAll('#root div,#root span')].find((e) => !e.children.length && e.textContent.trim() === t);
-      const fs = (e) => e ? parseFloat(getComputedStyle(e).fontSize) : 0;
-      const pill = glass.map(box).find((b) => b.w === 240);
-      const count = [...document.querySelectorAll('#root div')].find((e) => !e.children.length && e.textContent.trim() === '6');
-      const corner = document.querySelector('#root div[style*="border-top-width"]');
-      return { topButtons, setBars: bars.length, barH: bars[0] && bars[0].h, timer, pillH: pill && pill.h, pctSize: fs([...document.querySelectorAll('#root div,#root span')].find((e) => !e.children.length && /^92%$/.test(e.textContent.trim()))), countSize: fs(count), guideSize: fs(txt('Move phone back')), glassCount: glass.length };
+      const leaves = [...document.querySelectorAll('#root div,#root span')].filter((e) => !e.children.length);
+      const has = (t) => leaves.some((e) => e.textContent.trim() === t);
+      const corner = [...document.querySelectorAll('#root div')].find((d) => /border-top-width/.test(d.getAttribute('style') || '') || getComputedStyle(d).borderTopWidth === '3px' || getComputedStyle(d).borderTopWidth === '2px');
+      let op = 1; for (let x = corner; x && x.id !== 'root'; x = x.parentElement) op *= parseFloat(getComputedStyle(x).opacity);
+      const pct = leaves.map((e) => e.textContent.trim()).find((t) => /^\d+%$/.test(t)) || null;
+      const demo = [...document.querySelectorAll('[data-testid="demo-pill"]')][0];
+      const dr = demo && demo.getBoundingClientRect();
+      const fin = leaves.find((e) => e.textContent.trim() === 'Finish');
+      const count = leaves.find((e) => e.textContent.trim() === '6');
+      const strip = leaves.find((e) => e.textContent.trim() === 'Demo video');
+      const sr = strip && strip.getBoundingClientRect();
+      return { bracketOpacity: Math.round(op * 100) / 100, pct, guide: has('Move phone back'), demoPill: !!demo, demoPillBox: dr && { l: Math.round(dr.left - ph.left), b: Math.round(dr.bottom - ph.top), w: Math.round(dr.width), h: Math.round(dr.height) }, demoText: has('Demo'), stripText: has('Demo video'), stripTop: sr ? Math.round(sr.top - ph.top) : null, finish: has('Finish'), countSize: count ? parseFloat(getComputedStyle(count).fontSize) : 0, guideSize: (leaves.find((e) => e.textContent.trim() === 'Move phone back') ? parseFloat(getComputedStyle(leaves.find((e) => e.textContent.trim() === 'Move phone back')).fontSize) : 0) };
     });
     await page.close();
   }
-  // a side by side picture
-  const sbs = `<body style="margin:0;background:#1a1a1d;display:flex;gap:30px;padding:24px;font:600 18px sans-serif;color:#fff"><div><div style="padding:0 0 10px">BEFORE</div><img src="file:///${path.join(dir, 'camera-before.png').split(path.sep).join('/')}" width="393"></div><div><div style="padding:0 0 10px">AFTER (calmer)</div><img src="file:///${path.join(dir, 'camera-after.png').split(path.sep).join('/')}" width="393"></div><div><div style="padding:0 0 10px">AFTER, "more" tapped</div><img src="file:///${path.join(dir, 'camera-after-menu.png').split(path.sep).join('/')}" width="393"></div></body>`;
+  const sbs = `<body style="margin:0;background:#1a1a1d;display:flex;gap:26px;padding:24px;font:600 18px sans-serif;color:#fff">` + [['BEFORE', 'camera-before'], ['AFTER: mid-set, confidence fine', 'camera-after'], ['AFTER: mid-set, confidence LOW (42%)', 'camera-after-low'], ['AFTER: setting up', 'camera-after-setup']].map(([t, f]) => `<div><div style="padding:0 0 10px">${t}</div><img src="file:///${path.join(dir, f + '.png').split(path.sep).join('/')}" width="393"></div>`).join('') + `</body>`;
   fs.writeFileSync(path.join(dir, 'camera-before-after.html'), sbs);
-  const pg = await browser.newPage({ viewport: { width: 393 * 3 + 30 * 2 + 48, height: 852 + 70 } });
+  const pg = await browser.newPage({ viewport: { width: 393 * 4 + 26 * 3 + 48, height: 852 + 70 } });
   await pg.goto('file:///' + path.join(dir, 'camera-before-after.html').split(path.sep).join('/')); await pg.waitForTimeout(300);
   await pg.screenshot({ path: path.join(dir, 'camera-before-after.png') });
   await browser.close();
-  const b = measure['camera-before'], a = measure['camera-after'], as = measure['camera-after-setup'];
-  console.log('      before:', JSON.stringify(b)); console.log('      after: ', JSON.stringify(a)); console.log('      after (setting up):', JSON.stringify(as));
-  check('mid-set, top corner: the old screen had 3 round buttons on the right (+ back); now there is ONE', b.topButtons === 4 && a.topButtons === 2, JSON.stringify([b.topButtons, a.topButtons]));
-  const lay = A_layout.hudLayout({ width: W, height: H, insetTop: TOP, peekHeight: PEEK, solo: false }), lay0 = B_layout.hudLayout({ width: W, height: H, insetTop: TOP, peekHeight: PEEK, solo: false });
-  check('set bars are thinner (18 pt -> 10 pt) and the timer pill smaller (91 x 31 -> 78 x 26); both are still drawn (3 set bars on screen)', lay0.bar.height === 18 && lay.bar.height === 10 && lay0.timer.width === 91 && lay0.timer.height === 31 && lay.timer.width === 78 && lay.timer.height === 26 && b.setBars === 3 && a.setBars === 3, JSON.stringify([lay0.bar, lay.bar, lay0.timer, lay.timer, b.setBars, a.setBars]));
-  check('the confidence number under the Guide is smaller (15 -> 13) while the Guide line itself keeps its size (17)', b.pctSize === 15 && a.pctSize === 13 && b.guideSize === 17 && a.guideSize === 17, JSON.stringify([b.pctSize, a.pctSize, b.guideSize, a.guideSize]));
-  check('the rep count is untouched: still the biggest thing on screen (92 pt)', b.countSize === 92 && a.countSize === 92, JSON.stringify([b.countSize, a.countSize]));
-  check('while SETTING UP nothing is folded away: the three buttons are still out in the open', as.topButtons === 4, JSON.stringify(as));
-  check('the brackets start higher (more room for the picture of you): top 134 under the safe area, was 164, so they are 30 pt taller', lay.frame.top === lay0.frame.top - 30 && lay.frame.height === lay0.frame.height + 30, JSON.stringify([lay0.frame, lay.frame]));
+  const b = measure['camera-before'], a = measure['camera-after'], al = measure['camera-after-low'], as = measure['camera-after-setup'], bl = measure['camera-before-low'];
+  console.log('      before:', JSON.stringify(b)); console.log('      after: ', JSON.stringify(a)); console.log('      after, low:', JSON.stringify(al)); console.log('      after, setup:', JSON.stringify(as));
+  const lay = A_layout.hudLayout({ width: W, height: H, insetTop: TOP, peekHeight: 52, solo: false }), lay0 = B_layout.hudLayout({ width: W, height: H, insetTop: TOP, peekHeight: PEEK, solo: false });
+  const mid = (r) => r.top + r.height / 2;
+  check('1. the timer is on the SAME ROW as the set bars: before it was a second row 31 pt lower; now centred on the same line, at the right end, the bars end before it', lay0.timer.top > lay0.bar.top + lay0.bar.height && Math.abs(mid(lay.bar) - mid(lay.timer)) <= 1 && lay.timer.left >= lay.bar.left + lay.bar.width + 8 && lay.timer.top + lay.timer.height <= lay.frame.top, JSON.stringify([lay0.bar, lay0.timer, lay.bar, lay.timer]));
+  check('2. the corner brackets are gone once the set runs (opacity 0) and fully there while setting up (1); before they stayed on screen all set', a.bracketOpacity === 0 && as.bracketOpacity === 1 && b.bracketOpacity > 0, JSON.stringify([b.bracketOpacity, a.bracketOpacity, as.bracketOpacity]));
+  check('3. the camera confidence row (info icon, %, bar) is NOT on screen when the number is fine (92%) and IS when it is low (42%); the Guide line stays in both', a.pct === null && al.pct === '42%' && a.guide && al.guide && b.pct === '92%', JSON.stringify([b.pct, a.pct, al.pct]));
+  check('4. the demo is a small "Demo" pill (about Finish-sized) at the left end of the rep count row, and the full-width "Demo video" bar along the bottom is gone', a.demoPill && a.demoText && !a.stripText && b.stripText && b.stripTop > H - 80 && a.demoPillBox.w === lay.stop.width && a.demoPillBox.h === lay.stop.height && a.demoPillBox.l === lay.stop.right, JSON.stringify([b.stripTop, a.demoPillBox]));
+  check('kept: the big rep count (92 pt), the Guide line (17 pt) and Finish are all still there and unchanged in size', a.countSize === 92 && b.countSize === 92 && a.guideSize === 17 && b.guideSize === 17 && a.finish && b.finish);
+  check('with the strip gone the rep count and the brackets get the room: the count row sits lower (the bottom reserve is 52, was 56 + the strip) and the brackets run taller', lay.count.top > lay0.count.top - 5 && lay.frame.height > lay0.frame.height, JSON.stringify([lay0.count.top, lay.count.top, lay0.frame.height, lay.frame.height]));
   console.log(failed ? `${failed} FAILED` : 'ALL PASSED'); process.exit(failed ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });

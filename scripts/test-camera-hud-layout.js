@@ -33,7 +33,8 @@ for (const p of PHONES) {
     const countHalfW = (2 * 0.62 * 92 + 12 + 46) / 2;
     check(tag + ': the buttons sit under the top safe area', l.buttons.top >= p.top);
     if (!solo) {
-      check(tag + ': buttons, set bar, timer and brackets stack top to bottom with no overlap', apart(btnBottom, l.bar.top) && apart(l.bar.top + l.bar.height, l.timer.top) && apart(l.timer.top + l.timer.height, l.frame.top), JSON.stringify({ btnBottom, bar: l.bar.top, timer: l.timer.top, frame: l.frame.top }));
+      const rowMidBar = l.bar.top + l.bar.height / 2, rowMidTimer = l.timer.top + l.timer.height / 2;
+      check(tag + ': (2026-12-19) the buttons are above ONE row: the set bars and the timer pill share it (centred on the same line, the timer at the right end, the bars end before it with a gap), and the brackets start under the row', apart(btnBottom, Math.min(l.bar.top, l.timer.top)) && Math.abs(rowMidBar - rowMidTimer) <= 1 && l.timer.left >= l.bar.left + l.bar.width + 8 && l.timer.left + l.timer.width <= p.w - 31 + 1 && apart(Math.max(l.bar.top + l.bar.height, l.timer.top + l.timer.height), l.frame.top), JSON.stringify({ btnBottom, bar: l.bar, timer: l.timer, frame: l.frame.top }));
     } else {
       check(tag + ': the brackets start under the buttons (no set bar or timer in a solo form check)', apart(btnBottom, l.frame.top));
     }

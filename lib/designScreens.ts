@@ -370,6 +370,8 @@ ${CATALOG_PAGE}
   var WD = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
   return class extends Orig {
     parseCue(text) { return useCatalog(this) ? parseCueReal(this, text) : []; }
+    // tapping Send before typing anything used to throw (the design reads cueText before it exists)
+    sendCue() { if (!this.state || typeof this.state.cueText !== 'string') return; return super.sendCue(); }
     renderVals() {
       if (!useCatalog(this)) return super.renderVals();
       var d = D(), self = this;

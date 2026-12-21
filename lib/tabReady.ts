@@ -9,7 +9,8 @@
 import { useSyncExternalStore } from 'react';
 
 export type TabName = 'index' | 'train' | 'progress' | 'profile';
-export const LAUNCH_COVER_MAX_MS = 2500;
+// (2026-12-19) was 2500: the pages need about 1.2 s EACH to load (dev build), and they are visited one after the other (components/GlassTabBar.tsx). The splash (app/_layout.tsx) waits for the same four pages.
+export const LAUNCH_COVER_MAX_MS = 7500;
 export const TAP_COVER_MAX_MS = 1500;
 
 const ready: Record<TabName, boolean> = { index: false, train: false, progress: false, profile: false };

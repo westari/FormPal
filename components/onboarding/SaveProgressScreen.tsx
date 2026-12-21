@@ -41,16 +41,19 @@ export default function SaveProgressScreen({
   answers,
   onAdvance,
   onBack,
+  startInEmail,
 }: {
   topInset: number;
   progress?: number;
   answers: Record<string, any>;
   onAdvance: () => void;
   onBack: () => void;
+  /** (only for a still picture of the e-mail form in a test) */
+  startInEmail?: boolean;
 }) {
   const insets = useSafeAreaInsets();
   const fade = useRef(new Animated.Value(0)).current;
-  const [emailMode, setEmailMode] = useState(false);
+  const [emailMode, setEmailMode] = useState(!!startInEmail);
   const [authMode, setAuthMode] = useState<'signup' | 'signin'>('signup');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -140,11 +143,13 @@ export default function SaveProgressScreen({
   return (
     // root carries the opaque white background and is NEVER animated (opacity on the same view as the background would fade it out and expose the
     // navigator's own dark colour behind it as a flash).
-    <View style={[s.root, { paddingTop: topInset }]}>
+    // (2026-12-19) A NEW SCREEN, built from nothing (Ari: "make a completely new screen: clean, white, the real FormPal logo, and big clear Apple and Email buttons"):
+    // the logo big and centred on a soft tile, the title and one friendly line under it, and two big buttons at the bottom: Apple (black) and Email (white with a
+    // clear outline). No gym, no gradient, no Google, no check boxes. The e-mail form is the same screen with the fields instead of the buttons.
+    <View style={[s.root, { paddingTop: topInset }]} testID="save-progress-screen">
       <Animated.View style={{ flex: 1, opacity: fade }}>
         <View style={s.headerRow}>
-          {/* (Ari 2026-11-25) No back button and no progress bar from "building your plan" onward. The ONE exception is the
-              e-mail form, which needs a way back to the sign-in choices. */}
+          {/* (Ari 2026-11-25) No back button and no progress bar from "building your plan" onward. The ONE exception is the e-mail form, which needs a way back. */}
           {emailMode ? <OnbBackButton scheme="light" onPress={() => { Haptics.selectionAsync(); setEmailMode(false); }} /> : null}
           <View style={{ flex: 1 }} />
           {/* TEMPORARY dev skip: goes past sign-in without an account. Remove before release. */}
@@ -153,25 +158,20 @@ export default function SaveProgressScreen({
           </Pressable>
         </View>
 
-        {/* (Ari 2026-11-27) the screen's title at the top */}
-        <Text style={s.title} accessibilityRole="header">Save your progress</Text>
-
-        {/* (Ari 2026-11-27) the word "FormPal" right next to the logo */}
-        <View style={s.logoWrap} pointerEvents="none">
-          <View style={s.logoRow}>
-            <FormPalLogo size={132} />
-            <Text style={s.wordmark} testID="formpal-wordmark">FormPal</Text>
-          </View>
+        <View style={s.hero}>
+          <View style={s.logoTile} testID="save-logo-tile"><FormPalLogo size={emailMode ? 76 : 112} tone="dark" /></View>
+          <Text style={s.title} accessibilityRole="header" testID="save-title">{emailMode ? (authMode === 'signup' ? 'Create your account' : 'Welcome back') : 'Save your progress'}</Text>
+          <Text style={s.sub} testID="save-sub">{emailMode ? 'Use your e-mail and a password.' : 'Create a free account so your plan, workouts and ranks are always safe, on any phone.'}</Text>
         </View>
 
         {!emailMode ? (
-          <View style={[s.body, { paddingBottom: Math.max(insets.bottom, 16) + 8 }]}>
+          <View style={[s.body, { paddingBottom: Math.max(insets.bottom, 16) + 10 }]}>
             <View>
-              <Pressable style={s.white} onPress={handleApple} disabled={loading} testID="save-apple">
+              <Pressable style={s.apple} onPress={handleApple} disabled={loading} testID="save-apple">
                 {loading ? <ActivityIndicator color="#ffffff" /> : (
                   <>
-                    <SymbolView name="apple.logo" size={26} tintColor="#ffffff" type="monochrome" style={{ width: 26, height: 26, marginRight: 10, marginTop: -2 }} />
-                    <Text style={s.whiteTxt}>Continue with Apple</Text>
+                    <SymbolView name="apple.logo" size={24} tintColor="#ffffff" type="monochrome" style={{ width: 24, height: 24, marginRight: 10, marginTop: -2 }} />
+                    <Text style={s.appleTxt}>Continue with Apple</Text>
                   </>
                 )}
               </Pressable>
@@ -179,8 +179,9 @@ export default function SaveProgressScreen({
             </View>
 
             <View style={{ marginTop: 14 }}>
-              <Pressable style={s.grey} onPress={() => { Haptics.selectionAsync(); setError(''); setEmailMode(true); }} testID="save-email">
-                <Text style={s.greyTxt}>Continue with Email</Text>
+              <Pressable style={s.email} onPress={() => { Haptics.selectionAsync(); setError(''); setEmailMode(true); }} testID="save-email">
+                <SymbolView name="envelope" size={22} weight="medium" tintColor="#111114" type="monochrome" style={{ width: 24, height: 20, marginRight: 10 }} />
+                <Text style={s.emailTxt}>Continue with Email</Text>
               </Pressable>
               {lastUsed === 'email' ? <View style={s.lastTag} pointerEvents="none"><Text style={s.lastTxt}>Last used</Text></View> : null}
             </View>
@@ -193,7 +194,7 @@ export default function SaveProgressScreen({
             </View>
           </View>
         ) : (
-          <View style={[s.body, { paddingBottom: Math.max(insets.bottom, 16) + 8 }]}>
+          <View style={[s.body, { paddingBottom: Math.max(insets.bottom, 16) + 10 }]}>
             <TextInput
               style={s.input}
               placeholder="Email"
@@ -217,9 +218,9 @@ export default function SaveProgressScreen({
 
             {error ? <Text style={s.error}>{error}</Text> : null}
 
-            <Pressable style={s.white} onPress={handleEmailSubmit} disabled={loading}>
+            <Pressable style={s.apple} onPress={handleEmailSubmit} disabled={loading}>
               {loading ? <ActivityIndicator color="#ffffff" /> : (
-                <Text style={s.whiteTxt}>{authMode === 'signup' ? 'Create account' : 'Sign in'}</Text>
+                <Text style={s.appleTxt}>{authMode === 'signup' ? 'Create account' : 'Sign in'}</Text>
               )}
             </Pressable>
 
@@ -242,31 +243,29 @@ const s = StyleSheet.create({
   headerRow: { paddingTop: 8, paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center' },
   skipBtn: { paddingHorizontal: 14, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: '#f1f1f4' },
   skipTxt: { fontFamily: PJS.bold, fontSize: 14, color: '#111114' },
-  progTrack: { height: 4, backgroundColor: 'rgba(17,24,39,0.08)', borderRadius: 2, overflow: 'hidden' },
-  progFill:  { height: 4, backgroundColor: '#111114', borderRadius: 2 },
 
-  // the real FormPal logo, a little above the buttons, over the dark floor of the gym
-  logoWrap: { position: 'absolute', left: 0, right: 0, top: '47%', alignItems: 'center' },
-  logoRow: { flexDirection: 'row', alignItems: 'center' },
-  wordmark: { fontFamily: PJS.extrabold, fontSize: 44, color: '#111114', letterSpacing: -1.2, marginLeft: 10 },
-  title: { fontFamily: PJS.extrabold, fontSize: 32, lineHeight: 38, color: '#111114', letterSpacing: -0.8, paddingHorizontal: 20, marginTop: 18 },
+  // the top part: the logo on a soft tile, the title, one friendly line, all centred
+  hero: { alignItems: 'center', paddingHorizontal: 32, paddingTop: 34 },
+  logoTile: { width: 168, height: 168, borderRadius: 44, backgroundColor: '#f4f4f7', alignItems: 'center', justifyContent: 'center', marginBottom: 28 },
+  title: { fontFamily: PJS.extrabold, fontSize: 32, lineHeight: 38, color: '#111114', letterSpacing: -0.9, textAlign: 'center' },
+  sub: { fontFamily: PJS.medium, fontSize: 16, lineHeight: 23, color: '#6e6e77', textAlign: 'center', marginTop: 10, maxWidth: 320 },
 
-  // everything below the logo is pushed to the bottom
+  // the buttons sit at the bottom
   body: { flex: 1, justifyContent: 'flex-end', paddingHorizontal: 20 },
 
-  white: { width: '100%', height: 60, borderRadius: 999, backgroundColor: '#111114', flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
-  whiteTxt: { fontFamily: PJS.bold, fontSize: 16, color: '#ffffff', letterSpacing: -0.2 },
-  grey: { width: '100%', height: 60, borderRadius: 999, backgroundColor: '#f1f1f4', flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
-  greyTxt: { fontFamily: PJS.bold, fontSize: 16, color: '#111114', letterSpacing: -0.2 },
+  apple: { width: '100%', height: 64, borderRadius: 999, backgroundColor: '#111114', flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
+  appleTxt: { fontFamily: PJS.bold, fontSize: 17, color: '#ffffff', letterSpacing: -0.2 },
+  email: { width: '100%', height: 64, borderRadius: 999, backgroundColor: '#ffffff', borderWidth: 1.5, borderColor: '#d6d6dc', flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
+  emailTxt: { fontFamily: PJS.bold, fontSize: 17, color: '#111114', letterSpacing: -0.2 },
   // the small dark tag on the corner of the button you used last
-  lastTag: { position: 'absolute', right: 18, top: -9, height: 20, paddingHorizontal: 9, borderRadius: 10, backgroundColor: '#1b1b1f', alignItems: 'center', justifyContent: 'center' },
+  lastTag: { position: 'absolute', right: 20, top: -9, height: 20, paddingHorizontal: 9, borderRadius: 10, backgroundColor: '#1b1b1f', alignItems: 'center', justifyContent: 'center' },
   lastTxt: { fontFamily: PJS.semibold, fontSize: 11, color: '#ffffff' },
 
-  footer: { flexDirection: 'row', justifyContent: 'center', gap: 26, marginTop: 26 },
+  footer: { flexDirection: 'row', justifyContent: 'center', gap: 26, marginTop: 24 },
   footTxt: { fontFamily: PJS.medium, fontSize: 13.5, color: '#8a8a94' },
 
   input: {
-    width: '100%', height: 56, borderRadius: 18, borderWidth: 1, borderColor: 'rgba(17,24,39,0.12)', backgroundColor: '#f7f7f9',
+    width: '100%', height: 58, borderRadius: 18, borderWidth: 1, borderColor: 'rgba(17,24,39,0.12)', backgroundColor: '#f7f7f9',
     paddingHorizontal: 18, fontFamily: PJS.medium, fontSize: 16, color: '#111114', marginBottom: 12,
   },
 

@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useRef, useEffect, useMemo, useCallback, forwardRef, useImperativeHandle } from 'react';
 import { CAMERA_TIPS_KEY, cameraTipsRoute } from '../lib/cameraTips';
 import {
   View, Text, StyleSheet, TouchableOpacity, Platform, ScrollView,
@@ -25,8 +25,12 @@ import LiquidGlass from '../components/LiquidGlass';
 import OnbBackButton from '../components/onboarding/OnbBackButton';
 import RankWheelScreen, { SHIELD_SIZES } from '../components/onboarding/RankWheelScreen';
 import SaveProgressScreen from '../components/onboarding/SaveProgressScreen';
+import ConnectHealthScreen from '../components/onboarding/ConnectHealthScreen';
 import TryForFreeScreen from '../components/onboarding/TryForFreeScreen';
 import { PUSHUP_ICON, PULLUP_ICON, SQUAT_ICON } from '../assets/onboarding/onbIcons';
+// (2026-12-19) the small answer icons and the rank shields are built into the app as data (constants/onbInline.generated.ts, made by scripts/make-inline-icons.js): showing them
+// needs no network. In a development build every picture came from the dev server over Wi-Fi: the first question's icons took ~10 s, the rank shields came in late.
+import { INLINE_ICONS as INL, INLINE_RANKS } from '../constants/onbInline.generated';
 import { FONT, W, Col, Elev } from '../constants/theme';
 import { computeGoalPlan } from '../lib/onboardingGoals';
 import { hasGiftOfferBeenShown, markGiftOfferShown } from '../lib/giftOffer';
@@ -64,72 +68,72 @@ export const ONBOARDING_KEY = 'formpal_onboarding_complete';
 // "30 streak" baked into the image itself (literal text pixels) — not
 // reusable as a generic icon, left out entirely.
 const ICON = {
-  heart: require('../assets/icons/heart.webp'), person: require('../assets/icons/person.webp'),
-  muscle: require('../assets/icons/muscle.webp'), calm: require('../assets/icons/calm.webp'),
-  days: require('../assets/icons/days.webp'), run: require('../assets/icons/run.webp'),
-  gym: require('../assets/icons/gym.webp'), scale: require('../assets/icons/scale.webp'),
-  camera: require('../assets/icons/camera.webp'), arm: require('../assets/icons/arm.webp'),
-  allGood: require('../assets/icons/allgood.webp'), hip: require('../assets/icons/hip.webp'),
-  wrist: require('../assets/icons/wrist.webp'), neck: require('../assets/icons/neck.webp'),
-  shoulder: require('../assets/icons/shoulder.webp'), knee: require('../assets/icons/knee.webp'),
-  notSure: require('../assets/icons/notsure.webp'), fire: require('../assets/icons/fire.webp'),
-  scared: require('../assets/icons/scared.webp'), noResults: require('../assets/icons/progressquestion.webp'),
-  date: require('../assets/icons/date.webp'), good: require('../assets/icons/good.webp'),
-  bodyweight: require('../assets/icons/bodyweight.webp'), bench: require('../assets/icons/bench.webp'),
-  pullupBar: require('../assets/icons/pullupbar.webp'), kettlebell: require('../assets/icons/kettlebell.webp'),
-  bands: require('../assets/icons/bands.webp'), dumbbell: require('../assets/icons/dumbell.webp'),
-  barbell: require('../assets/icons/barbellandplates.webp'), expertGym: require('../assets/icons/gymexpert.webp'),
-  intermediateGym: require('../assets/icons/gymintermediate.webp'), someExpGym: require('../assets/icons/gymsomeexperience.webp'),
-  beginnerGym: require('../assets/icons/gymbeginner.webp'), home: require('../assets/icons/home.webp'),
-  female: require('../assets/icons/female.webp'), male: require('../assets/icons/male.webp'),
-  mixOfBoth: require('../assets/icons/mixofboth.webp'), back: require('../assets/icons/back.webp'),
-  squatMachine: require('../assets/icons/squatmachine.webp'), backMachine: require('../assets/icons/backmachine.webp'),
-  chestMachine: require('../assets/icons/chestmachine.webp'), legMachine: require('../assets/icons/legmachine.webp'),
-  cableMachine: require('../assets/icons/cablemachine.webp'),
+  heart: INL['heart.webp'] ?? require('../assets/icons/heart.webp'), person: INL['person.webp'] ?? require('../assets/icons/person.webp'),
+  muscle: INL['muscle.webp'] ?? require('../assets/icons/muscle.webp'), calm: INL['calm.webp'] ?? require('../assets/icons/calm.webp'),
+  days: INL['days.webp'] ?? require('../assets/icons/days.webp'), run: INL['run.webp'] ?? require('../assets/icons/run.webp'),
+  gym: INL['gym.webp'] ?? require('../assets/icons/gym.webp'), scale: INL['scale.webp'] ?? require('../assets/icons/scale.webp'),
+  camera: INL['camera.webp'] ?? require('../assets/icons/camera.webp'), arm: INL['arm.webp'] ?? require('../assets/icons/arm.webp'),
+  allGood: INL['allgood.webp'] ?? require('../assets/icons/allgood.webp'), hip: INL['hip.webp'] ?? require('../assets/icons/hip.webp'),
+  wrist: INL['wrist.webp'] ?? require('../assets/icons/wrist.webp'), neck: INL['neck.webp'] ?? require('../assets/icons/neck.webp'),
+  shoulder: INL['shoulder.webp'] ?? require('../assets/icons/shoulder.webp'), knee: INL['knee.webp'] ?? require('../assets/icons/knee.webp'),
+  notSure: INL['notsure.webp'] ?? require('../assets/icons/notsure.webp'), fire: INL['fire.webp'] ?? require('../assets/icons/fire.webp'),
+  scared: INL['scared.webp'] ?? require('../assets/icons/scared.webp'), noResults: INL['progressquestion.webp'] ?? require('../assets/icons/progressquestion.webp'),
+  date: INL['date.webp'] ?? require('../assets/icons/date.webp'), good: INL['good.webp'] ?? require('../assets/icons/good.webp'),
+  bodyweight: INL['bodyweight.webp'] ?? require('../assets/icons/bodyweight.webp'), bench: INL['bench.webp'] ?? require('../assets/icons/bench.webp'),
+  pullupBar: INL['pullupbar.webp'] ?? require('../assets/icons/pullupbar.webp'), kettlebell: INL['kettlebell.webp'] ?? require('../assets/icons/kettlebell.webp'),
+  bands: INL['bands.webp'] ?? require('../assets/icons/bands.webp'), dumbbell: INL['dumbell.webp'] ?? require('../assets/icons/dumbell.webp'),
+  barbell: INL['barbellandplates.webp'] ?? require('../assets/icons/barbellandplates.webp'), expertGym: INL['gymexpert.webp'] ?? require('../assets/icons/gymexpert.webp'),
+  intermediateGym: INL['gymintermediate.webp'] ?? require('../assets/icons/gymintermediate.webp'), someExpGym: INL['gymsomeexperience.webp'] ?? require('../assets/icons/gymsomeexperience.webp'),
+  beginnerGym: INL['gymbeginner.webp'] ?? require('../assets/icons/gymbeginner.webp'), home: INL['home.webp'] ?? require('../assets/icons/home.webp'),
+  female: INL['female.webp'] ?? require('../assets/icons/female.webp'), male: INL['male.webp'] ?? require('../assets/icons/male.webp'),
+  mixOfBoth: INL['mixofboth.webp'] ?? require('../assets/icons/mixofboth.webp'), back: INL['back.webp'] ?? require('../assets/icons/back.webp'),
+  squatMachine: INL['squatmachine.webp'] ?? require('../assets/icons/squatmachine.webp'), backMachine: INL['backmachine.webp'] ?? require('../assets/icons/backmachine.webp'),
+  chestMachine: INL['chestmachine.webp'] ?? require('../assets/icons/chestmachine.webp'), legMachine: INL['legmachine.webp'] ?? require('../assets/icons/legmachine.webp'),
+  cableMachine: INL['cablemachine.webp'] ?? require('../assets/icons/cablemachine.webp'),
   // trainDuration — one per option, ascending
-  justStarting: require('../assets/icons/juststarting.webp'), lessThan6mo: require('../assets/icons/6months.webp'),
-  sixTo12mo: require('../assets/icons/12months.webp'), oneToTwoYr: require('../assets/icons/1year.webp'),
-  twoToFiveYr: require('../assets/icons/2years.webp'), fiveToTenYr: require('../assets/icons/5years.webp'),
-  tenPlusYr: require('../assets/icons/10years.webp'),
+  justStarting: INL['juststarting.webp'] ?? require('../assets/icons/juststarting.webp'), lessThan6mo: INL['6months.webp'] ?? require('../assets/icons/6months.webp'),
+  sixTo12mo: INL['12months.webp'] ?? require('../assets/icons/12months.webp'), oneToTwoYr: INL['1year.webp'] ?? require('../assets/icons/1year.webp'),
+  twoToFiveYr: INL['2years.webp'] ?? require('../assets/icons/2years.webp'), fiveToTenYr: INL['5years.webp'] ?? require('../assets/icons/5years.webp'),
+  tenPlusYr: INL['10years.webp'] ?? require('../assets/icons/10years.webp'),
   // cardioTypes
-  running: require('../assets/icons/running.webp'), cycling: require('../assets/icons/cycling.webp'),
-  swimming: require('../assets/icons/swimming.webp'), rowing: require('../assets/icons/rowing.webp'),
-  hiit: require('../assets/icons/hiit.webp'), walking: require('../assets/icons/walking.webp'),
-  sports: require('../assets/icons/sports.webp'),
+  running: INL['running.webp'] ?? require('../assets/icons/running.webp'), cycling: INL['cycling.webp'] ?? require('../assets/icons/cycling.webp'),
+  swimming: INL['swimming.webp'] ?? require('../assets/icons/swimming.webp'), rowing: INL['rowing.webp'] ?? require('../assets/icons/rowing.webp'),
+  hiit: INL['hiit.webp'] ?? require('../assets/icons/hiit.webp'), walking: INL['walking.webp'] ?? require('../assets/icons/walking.webp'),
+  sports: INL['sports.webp'] ?? require('../assets/icons/sports.webp'),
   // startReason + successVision
-  moreMuscle: require('../assets/icons/moremuscle.webp'), trainProperly: require('../assets/icons/trainproperly.webp'),
-  getStronger: require('../assets/icons/getstronger.webp'), lookBetter: require('../assets/icons/lookbetter.webp'),
-  seeingResults: require('../assets/icons/seeingreusults.webp'), betterForm: require('../assets/icons/betterform.webp'),
-  backOnTrack: require('../assets/icons/backontrack.webp'), stayConsistentIcon: require('../assets/icons/stayconsistent.webp'),
-  shirtOff: require('../assets/icons/shirtoff.webp'), leanerIcon: require('../assets/icons/leaner.webp'),
+  moreMuscle: INL['moremuscle.webp'] ?? require('../assets/icons/moremuscle.webp'), trainProperly: INL['trainproperly.webp'] ?? require('../assets/icons/trainproperly.webp'),
+  getStronger: INL['getstronger.webp'] ?? require('../assets/icons/getstronger.webp'), lookBetter: INL['lookbetter.webp'] ?? require('../assets/icons/lookbetter.webp'),
+  seeingResults: INL['seeingreusults.webp'] ?? require('../assets/icons/seeingreusults.webp'), betterForm: INL['betterform.webp'] ?? require('../assets/icons/betterform.webp'),
+  backOnTrack: INL['backontrack.webp'] ?? require('../assets/icons/backontrack.webp'), stayConsistentIcon: INL['stayconsistent.webp'] ?? require('../assets/icons/stayconsistent.webp'),
+  shirtOff: INL['shirtoff.webp'] ?? require('../assets/icons/shirtoff.webp'), leanerIcon: INL['leaner.webp'] ?? require('../assets/icons/leaner.webp'),
   // days 1-7
-  oneDay: require('../assets/icons/1day.webp'), twoDays: require('../assets/icons/2days.webp'),
-  threeDays: require('../assets/icons/3days.webp'), fourDays: require('../assets/icons/4days.webp'),
-  fiveDays: require('../assets/icons/5days.webp'), sixDays: require('../assets/icons/6days.webp'),
-  sevenDays: require('../assets/icons/7days.webp'),
+  oneDay: INL['1day.webp'] ?? require('../assets/icons/1day.webp'), twoDays: INL['2days.webp'] ?? require('../assets/icons/2days.webp'),
+  threeDays: INL['3days.webp'] ?? require('../assets/icons/3days.webp'), fourDays: INL['4days.webp'] ?? require('../assets/icons/4days.webp'),
+  fiveDays: INL['5days.webp'] ?? require('../assets/icons/5days.webp'), sixDays: INL['6days.webp'] ?? require('../assets/icons/6days.webp'),
+  sevenDays: INL['7days.webp'] ?? require('../assets/icons/7days.webp'),
   // duration
-  fifteenMin: require('../assets/icons/15mins.webp'), thirtyMin: require('../assets/icons/30mins.webp'),
-  fortyFiveMin: require('../assets/icons/45mins.webp'), sixtyMin: require('../assets/icons/60mins.webp'),
-  seventyFiveMin: require('../assets/icons/75mins.webp'),
+  fifteenMin: INL['15mins.webp'] ?? require('../assets/icons/15mins.webp'), thirtyMin: INL['30mins.webp'] ?? require('../assets/icons/30mins.webp'),
+  fortyFiveMin: INL['45mins.webp'] ?? require('../assets/icons/45mins.webp'), sixtyMin: INL['60mins.webp'] ?? require('../assets/icons/60mins.webp'),
+  seventyFiveMin: INL['75mins.webp'] ?? require('../assets/icons/75mins.webp'),
   // trainTime
-  morning: require('../assets/icons/morning.webp'), afternoon: require('../assets/icons/afternoon.webp'),
-  night: require('../assets/icons/night.webp'),
+  morning: INL['morning.webp'] ?? require('../assets/icons/morning.webp'), afternoon: INL['afternoon.webp'] ?? require('../assets/icons/afternoon.webp'),
+  night: INL['night.webp'] ?? require('../assets/icons/night.webp'),
   // howHeard
-  socialMedia: require('../assets/icons/socialmedia.webp'), shareLink: require('../assets/icons/sharelink.webp'),
-  appStore: require('../assets/icons/appstore.webp'), search: require('../assets/icons/search.webp'),
-  other: require('../assets/icons/other.webp'),
+  socialMedia: INL['socialmedia.webp'] ?? require('../assets/icons/socialmedia.webp'), shareLink: INL['sharelink.webp'] ?? require('../assets/icons/sharelink.webp'),
+  appStore: INL['appstore.webp'] ?? require('../assets/icons/appstore.webp'), search: INL['search.webp'] ?? require('../assets/icons/search.webp'),
+  other: INL['other.webp'] ?? require('../assets/icons/other.webp'),
   // followPlan / formConfidence
-  yes: require('../assets/icons/yes.webp'), no: require('../assets/icons/no.webp'),
-  onAndOff: require('../assets/icons/onandoff.webp'),
+  yes: INL['yes.webp'] ?? require('../assets/icons/yes.webp'), no: INL['no.webp'] ?? require('../assets/icons/no.webp'),
+  onAndOff: INL['onandoff.webp'] ?? require('../assets/icons/onandoff.webp'),
   // (Ari 2026-12-16) the main-goal icons: gain = up arrow, lose = down arrow, lose fat & build muscle = recomp (96 x 96 copies of his uparrow / downarrow / recomp.webp)
-  goalUp: require('../assets/icons/uparrow-96.png'), goalDown: require('../assets/icons/downarrow-96.png'), goalRecomp: require('../assets/icons/recomp-96.png'),
+  goalUp: INL['uparrow-96.png'] ?? require('../assets/icons/uparrow-96.png'), goalDown: INL['downarrow-96.png'] ?? require('../assets/icons/downarrow-96.png'), goalRecomp: INL['recomp-96.png'] ?? require('../assets/icons/recomp-96.png'),
   // trainingLocation bubbles — transparent-bg variants for the gradient art
   // (Ari 2026-11-28: these came in 5 s late) the originals are 1024 x 1024 lossless webp (114-171 KB) shown at 28 px: decoding three of them is what was slow.
   // 96 x 96 copies (8-10 KB, 3x the 28 px they are drawn at), made from the originals.
-  homeNoBg: require('../assets/icons/homenobg-96.png'), gymNoBg: require('../assets/icons/gymnobg-96.png'),
-  mixNoBg: require('../assets/icons/homeandgymnobg-96.png'),
+  homeNoBg: INL['homenobg-96.png'] ?? require('../assets/icons/homenobg-96.png'), gymNoBg: INL['gymnobg-96.png'] ?? require('../assets/icons/gymnobg-96.png'),
+  mixNoBg: INL['homeandgymnobg-96.png'] ?? require('../assets/icons/homeandgymnobg-96.png'),
   // notifications
-  notifOn: require('../assets/icons/notison.webp'), notifOff: require('../assets/icons/notisoff.webp'),
+  notifOn: INL['notison.webp'] ?? require('../assets/icons/notison.webp'), notifOff: INL['notisoff.webp'] ?? require('../assets/icons/notisoff.webp'),
 } as const;
 
 // ── Light theme palette ────────────────────────────────────────────────────────
@@ -442,13 +446,13 @@ const ONB_HTML = {
 const FORMPAL_LOGO = require('../assets/images/formpal-logo.png');
 const RANK_SHIELD_LIST = ['bronze', 'silver', 'gold', 'platinum', 'diamond', 'master', 'champion'];
 const RANK_SHIELD_ASSETS: Record<string, any> = {
-  bronze:   require('../assets/ranks/bronze.png'),
-  silver:   require('../assets/ranks/silver.png'),
-  gold:     require('../assets/ranks/gold.png'),
-  platinum: require('../assets/ranks/platinum.png'),
-  diamond:  require('../assets/ranks/diamond.png'),
-  master:   require('../assets/ranks/master.png'),
-  champion: require('../assets/ranks/champion.png'),
+  bronze:   INLINE_RANKS.bronze   ?? require('../assets/ranks/bronze.png'),
+  silver:   INLINE_RANKS.silver   ?? require('../assets/ranks/silver.png'),
+  gold:     INLINE_RANKS.gold     ?? require('../assets/ranks/gold.png'),
+  platinum: INLINE_RANKS.platinum ?? require('../assets/ranks/platinum.png'),
+  diamond:  INLINE_RANKS.diamond  ?? require('../assets/ranks/diamond.png'),
+  master:   INLINE_RANKS.master   ?? require('../assets/ranks/master.png'),
+  champion: INLINE_RANKS.champion ?? require('../assets/ranks/champion.png'),
 };
 RANK_SHIELD_LIST.forEach((k, i) => { (RANK_SHIELD_LIST as any)[i] = RANK_SHIELD_ASSETS[k]; });
 
@@ -1045,6 +1049,8 @@ function planInfoTilesJs(a: Record<string, any>): string {
     }
     return found === 4;
   }
+  // a tap on a pencil shows no black border: no outline, no tap highlight (the page's svg buttons showed the system focus ring)
+  try { var st = document.createElement('style'); st.textContent = '#dc-root svg,#dc-root svg *{outline:none!important;-webkit-tap-highlight-color:transparent!important;-webkit-user-select:none!important;user-select:none!important;} #dc-root svg:focus,#dc-root svg:active,#dc-root *:focus{outline:none!important;box-shadow:none!important;}'; (document.head || document.documentElement).appendChild(st); } catch (e) {}
   window.__prInfo = function(v){ V = v; tiles(); };
   if (!tiles()) { var n = 0, iv = setInterval(function(){ if (tiles() || ++n > 60) clearInterval(iv); }, 50); }
   try { new MutationObserver(function(){ tiles(); }).observe(document.getElementById('dc-root') || document.body, { childList: true, subtree: true }); } catch (e) {}
@@ -3244,7 +3250,7 @@ function RollingWeightValue({ value }: { value: number }) {
   );
 }
 
-function WeightRulerSlider({ value, onChange, min, max }: {
+export function WeightRulerSlider({ value, onChange, min, max }: {
   value: number; onChange: (v: number) => void;
   // Optional drag clamp — narrower than the full WEIGHT_MIN-WEIGHT_MAX
   // track (which still renders/scrolls its full normal range; only how
@@ -3260,6 +3266,14 @@ function WeightRulerSlider({ value, onChange, min, max }: {
   const maxPx = max != null ? pxFromValue(max) : trackWidth;
 
   const [displayVal, setDisplayVal] = useState(value);
+  // (2026-12-19) pushing against the limit shows a small red cross and a line saying why: the ruler stops AT the current weight (lose: not above it, gain: not below it)
+  const [limitHint, setLimitHint] = useState<null | 'above' | 'below'>(null);
+  const hintTimer = useRef<any>(null);
+  const showLimit = (side: 'above' | 'below') => {
+    setLimitHint((cur) => { if (cur !== side) void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning); return side; });
+    if (hintTimer.current) clearTimeout(hintTimer.current);
+    hintTimer.current = setTimeout(() => setLimitHint(null), 1800);
+  };
   const [viewportWidth, setViewportWidth] = useState(340); // real value lands via onLayout below
 
   const valuePx  = useRef(new Animated.Value(pxFromValue(value))).current;
@@ -3297,6 +3311,7 @@ function WeightRulerSlider({ value, onChange, min, max }: {
         // scrolling a horizontal picker) — subtract dx, not add it.
         const raw  = startRef.current - gs.dx;
         const next = Math.max(minPx, Math.min(maxPx, raw));
+        if (max != null && raw > maxPx + 2) showLimit('above'); else if (min != null && raw < minPx - 2) showLimit('below'); else if (limitHint && raw <= maxPx && raw >= minPx) setLimitHint(null);
         valuePx.setValue(next);
         const v = Math.round(valueFromPx(next) * 10) / 10;
         onChange(v);
@@ -3343,6 +3358,11 @@ function WeightRulerSlider({ value, onChange, min, max }: {
   return (
     <View style={{ alignItems: 'center', marginTop: 20 }}>
       <RollingWeightValue value={displayVal} />
+      {/* the limit hint: a small red cross + one line, only while you push against the end of the ruler */}
+      <View style={{ height: 22, marginTop: 6, flexDirection: 'row', alignItems: 'center', gap: 6, opacity: limitHint ? 1 : 0 }} testID="ruler-limit-hint" accessibilityLiveRegion="polite">
+        <View style={{ width: 16, height: 16, borderRadius: 8, backgroundColor: '#FF3B30', alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: '#fff', fontSize: 10, lineHeight: 12, fontWeight: '800' }}>{'✕'}</Text></View>
+        <Text style={{ fontSize: 13, fontWeight: '600', color: '#c4271d' }}>{limitHint === 'below' ? "Can't go below your current weight" : "Can't go above your current weight"}</Text>
+      </View>
 
       <View
         style={{ width: '100%', height: TICK_TRACK_H, overflow: 'hidden' }}
@@ -3846,7 +3866,10 @@ export default function OnboardingScreen() {
   const [plan,      setPlan]      = useState<{ focus: string; exercises: WorkoutExercise[] } | null>(null);
   // Which single info field the plan-ready page's pencil opened for editing
   // (null = not editing). Rendered as an overlay so the WebView stays put.
-  const [editField, setEditField] = useState<EditField | null>(null);
+  // (2026-12-19) the edit sheet has its OWN small host: opening it changes only that host's state, never this big screen's (a pencil tap used to re-render the whole
+  // onboarding screen before the sheet could appear). setEditField keeps its name for the callers below.
+  const editHost = useRef<PlanEditHandle>(null);
+  const setEditField = useCallback((f: EditField | null) => { editHost.current?.open(f); }, []);
   // The real generated plan's next workout, for readyToTrain's card — loaded
   // once the user is actually approaching that screen (no need any earlier).
   const [planForReadyScreen, setPlanForReadyScreen] = useState<PlanT | null>(null);
@@ -3968,8 +3991,9 @@ export default function OnboardingScreen() {
   // "black screen" during that transition. Warming them here, well before
   // the user can possibly reach that screen, removes the stall.
   useEffect(() => {
-    Asset.loadAsync(Object.values(ICON)).catch(() => {});
-    Asset.loadAsync(Object.values(RANK_SHIELD_ASSETS)).catch(() => {});
+    // (inline pictures are objects, already in the app: only real asset ids go through loadAsync)
+    try { Asset.loadAsync(Object.values(ICON).filter((v) => typeof v === 'number') as number[]).catch(() => {}); } catch { /* nothing to load */ }
+    try { Asset.loadAsync(Object.values(RANK_SHIELD_ASSETS).filter((v) => typeof v === 'number') as number[]).catch(() => {}); } catch { /* nothing to load */ }
   }, []);
 
   // Direction of the transition currently in flight — read by the fade-in
@@ -4656,22 +4680,15 @@ export default function OnboardingScreen() {
     || appState === 'giftOffer' || appState === 'welcomeToFormPal' || appState === 'howFormPalWorks' || appState === 'allowCamera' || appState === 'readyToTrain'
     || appState === 'generatePlan' || appState === 'planReady' || appState === 'trialTimeline' || appState === 'webPaywall') return null;
 
+  // (2026-12-19) the real "Connect to Apple Health" screen (components/onboarding/ConnectHealthScreen.tsx) replaces the placeholder that was here
   if (appState === 'connectHealth') {
     return (
-      <OnboardingBackground>
-        <View style={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom }}>
-          <SimpleProgressHeader progress={progress} onBack={() => setAppState('thankYou')} />
-          <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32 }}>
-            <Text style={s.placeholderTag}>PLACEHOLDER. DESIGN COMING</Text>
-            <Text style={s.placeholderTitle}>Connect Apple Health</Text>
-          </View>
-          <View style={s.bn}>
-            <TouchableOpacity style={s.cb} onPress={() => setAppState('readyToBuild')} activeOpacity={0.85}>
-              <Text style={s.ct}>Continue</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </OnboardingBackground>
+      <ConnectHealthScreen
+        topInset={insets.top}
+        progress={progress}
+        onAdvance={() => setAppState('readyToBuild')}
+        onBack={() => setAppState('thankYou')}
+      />
     );
   }
 
@@ -4813,18 +4830,19 @@ export default function OnboardingScreen() {
         </View>
       )}
       {rankCalcOverlay && <ProgressOverlay label="Reading your answers" bottomInset={insets.bottom} />}
-      {editField && appState === 'planReady' && (
-        <EditFieldOverlay
-          field={editField}
-          answers={answers}
-          topInset={insets.top}
-          onSave={(patch) => { setAnswers(a => ({ ...a, ...patch })); setEditField(null); }}
-          onClose={() => setEditField(null)}
-        />
-      )}
+      <PlanEditHost ref={editHost} active={appState === 'planReady'} answers={answers} topInset={insets.top} onSave={(patch) => setAnswers(a => ({ ...a, ...patch }))} />
     </View>
   );
 }
+
+export interface PlanEditHandle { open: (f: EditField | null) => void }
+export const PlanEditHost = React.memo(forwardRef<PlanEditHandle, { active: boolean; answers: Record<string, any>; topInset: number; onSave: (patch: Record<string, any>) => void }>(function PlanEditHost({ active, answers, topInset, onSave }, ref) {
+  const [field, setField] = useState<EditField | null>(null);
+  useImperativeHandle(ref, () => ({ open: setField }), []);
+  useEffect(() => { if (!active) setField(null); }, [active]);
+  if (!field || !active) return null;
+  return <EditFieldOverlay field={field} answers={answers} topInset={topInset} onSave={(patch) => { onSave(patch); setField(null); }} onClose={() => setField(null)} />;
+}));
 
 // ── EditFieldOverlay — a pencil on the plan-ready page opens ONE field
 // here, over the still-mounted page. Number fields get a keyboard; the

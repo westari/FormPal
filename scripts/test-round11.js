@@ -30,7 +30,7 @@ const sh = read('components/onboarding/RankShield.tsx');
 check('round 12: RankShield gives the view the fitted size (fitInBox from the real pixel size) and the plain Image fills it with contain', /fitInBox\(a\?\.width \?\? 320, a\?\.height \?\? 320, boxW, boxH\)/.test(sh) && /<Image source=\{src\} resizeMode="contain"/.test(sh) && !/Animated/.test(sh));
 const reel = ['bronze', 'champion'].map((n) => ({ n, ...fitInBox(png('assets/ranks/' + n + '.png').w, png('assets/ranks/' + n + '.png').h, 76, 76) }));
 check('round 12: in the reel (a 76 x 76 box) Bronze is 76 x 76 and Champion keeps its shape (54 x 76), not squished into a square', reel[0].width === 76 && reel[0].height === 76 && reel[1].height === 76 && reel[1].width === 54, JSON.stringify(reel));
-const rankRows = [...rw.matchAll(/\{ name: '(\w+)',[^}]*img: require\('\.\.\/\.\.\/assets\/ranks\/(\w+)\.png'\)/g)].map((m) => [m[1].toLowerCase(), m[2]]);
+const rankRows = [...rw.matchAll(/\{ name: '(\w+)',[^}]*img: \(INLINE_RANKS\.(\w+) \?\? require\('\.\.\/\.\.\/assets\/ranks\/(\w+)\.png'\)\)/g)].map((m) => [m[1].toLowerCase(), m[3]]);
 check('each rank name shows its OWN picture file (Bronze -> bronze.png ... Champion -> champion.png), Bronze first', rankRows.length === 7 && rankRows.every(([a, b]) => a === b) && rankRows[0][0] === 'bronze', JSON.stringify(rankRows));
 check('each shield is its own view with its own key and a test id, and the wheel opens at the start (Bronze in the middle)', /key=\{r\.name\}/.test(rw) && /testID=\{'rank-shield-' \+ r\.name\}/.test(rw) && /contentOffset=\{\{ x: 0, y: 0 \}\}/.test(rw));
 
@@ -40,7 +40,7 @@ check('the REAL FormPal logo file is in the project (white viewfinder corners + 
 const fl = read('components/onboarding/FormPalLogo.tsx');
 check('the logo component shows that file and nothing drawn: no wordmark text, no drawn disc', /require\('\.\.\/\.\.\/assets\/images\/formpal-logo\.png'\)/.test(fl) && !/<Svg|<Circle|<Text/.test(fl));
 const sp = read('components/onboarding/SaveProgressScreen.tsx');
-check('the Save your progress screen: plain white background (2026-12-16), the real logo, Apple logo 26 (was 18), no back button except on the e-mail form', !/LinearGradient/.test(sp) && /backgroundColor: BG/.test(sp) && !/SpaceBackground|GymBackground/.test(sp) && /<FormPalLogo size=\{132\}/.test(sp) && /name="apple\.logo" size=\{26\}/.test(sp) && /\{emailMode \? <OnbBackButton/.test(sp) && (sp.match(/<OnbBackButton/g) || []).length === 1);
+check('the Save your progress screen: plain white background (rebuilt 2026-12-19), the real logo, Apple logo 24, no back button except on the e-mail form', !/LinearGradient/.test(sp) && /backgroundColor: BG/.test(sp) && !/SpaceBackground|GymBackground/.test(sp) && /<FormPalLogo size=\{emailMode \? 76 : 112\}/.test(sp) && /name="apple\.logo" size=\{24\}/.test(sp) && /\{emailMode \? <OnbBackButton/.test(sp) && (sp.match(/<OnbBackButton/g) || []).length === 1);
 // ── 4 ──
 const I = require('../lib/doneInfo.ts');
 check('the done screen titles: "Form check complete!" and "Weight logged!" carry the exclamation mark', I.DONE_TITLES.formCheck === 'Form check complete!' && I.DONE_TITLES.weight === 'Weight logged!');

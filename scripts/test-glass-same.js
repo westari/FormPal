@@ -66,7 +66,7 @@ check('the fallback fill (only used where there is no real glass) is the light o
 // what sits above the glass could flatten it: nothing may (no opacity, no overflow, no mask on any parent of the native view)
 const csrc = read('components/CalendarSheet.tsx');
 const panelStyle = /pop: \{.*\}/.exec(csrc)[0];
-check('no parent of the calendar glass fades, clips or masks it: no opacity, no overflow, no mask on the popover wrapper, and its animated style is only a move (translate and scale)', !/opacity|overflow|mask/.test(panelStyle) && /transform: \[\{ scale: sc \}\]/.test(csrc));
+check('no parent of the calendar glass fades, clips or masks it: no opacity, no overflow, no mask on the popover wrapper, and its animated style is only a move (translate and scale)', !/opacity|overflow|mask/.test(panelStyle) && /transform: \[\{ scaleX: scX \}, \{ scaleY: scY \}\]/.test(csrc));
 check('the month is INSIDE the glass view (as the word is inside the Finish pill): the native glass view contains the title and the days', /<LiquidGlass radius=\{RADIUS\}[^>]*style=\{s\.inner\}/.test(csrc) && /<\/LiquidGlass>/.test(csrc) && /native-glass[^]*November|native-glass[^]*Nov|native-glass[^]*January|native-glass[^]*December/.test(html.replace(/<[^>]+>/g, (m) => (/data-testid="native-glass"/.test(m) ? m : ''))));
 check('it is not a blur or an imitation: no BlurView, no backdropFilter, no hand-painted gradient glass in the calendar', !/BlurView|backdropFilter|GlassSurface|expo-blur|LinearGradient/.test(csrc));
 console.log(failed ? `\n${failed} FAILED` : '\nall passed'); process.exit(failed ? 1 : 0);

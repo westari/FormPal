@@ -124,8 +124,8 @@ async function runFlow(variant) {
   await rank('rank wheel ("FormPal has ranks")', () => S.press(C, 'Continue'), (n) => n.pages[0] === 'strengthAssessment');
   await rank('strengthAssessment ("Reading your answers" bar taken out)', () => webAdvance('strengthAssessment'), (n) => n.pages[0] === 'rankReveal');
   await rank('rankReveal', () => webAdvance('rankReveal'), (n) => n.pages[0] === 'thankYou');
-  await rank('thankYou', () => webAdvance('thankYou'), (n) => n.text.some((t) => /Connect Apple Health/.test(t)) && !n.pages.length);
-  await rank('connect Apple Health', () => S.press(C, 'Continue'), (n) => n.pages[0] === 'readyToBuild');
+  await rank('thankYou', () => webAdvance('thankYou'), (n) => n.text.some((t) => /Connect(?: Apple Health|\s+to\s+Apple Health)/.test(t) || /Apple\s+Health/.test(t)) && !n.pages.length);
+  await rank('connect Apple Health', () => S.press(C, S.pressables(C).some((n) => S.visible(n) && S.textOf(n).trim() === 'Not now') ? 'Not now' : 'Continue'), (n) => n.pages[0] === 'readyToBuild');
   await rank('readyToBuild', () => webAdvance('readyToBuild'), (n) => n.pages[0] === 'generatePlan');
   await rank('generatePlan', () => webAdvance('generatePlan'), (n) => n.pages[0] === 'planReady');
   await rank('planReady', () => webAdvance('planReady'), (n) => !n.pages.length && n.text.length > 0);

@@ -23,6 +23,7 @@ import { CUE_ORB_CSS } from './cueOrb';
 export const PROGRESS_LOGIC_EXT = String.raw`function (Orig) {
   var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   var RANGE_DAYS = [61, 183, 365, 0];
+  var WEIGH_SHOWN = 8;   // the weight chart draws the newest 8 weigh-ins
   var DAY = 86400000;
   // PLACEHOLDER RULE (Ari to confirm the numbers): a new weight asks "Are you sure?" when it is further from the last logged one
   // than the allowed change: 2.5% of that weight, plus 1% of it for every week since that entry, never more than 20%.
@@ -127,7 +128,9 @@ export const PROGRESS_LOGIC_EXT = String.raw`function (Orig) {
       var ri = s.wRange == null ? 1 : s.wRange;
       var days = RANGE_DAYS[ri];
       var cutoff = days ? Date.now() - days * DAY : 0;
-      var series = all.filter(function (e) { return parseKey(e.d).getTime() >= cutoff; });
+      // (2026-12-19, Ari: "the data is squashed and messy") only the most recent WEIGH_SHOWN entries are drawn, evenly spaced (not by date, which bunched
+      // a busy week into one smear), each with its own dot. Only the tapped one (the newest until something is tapped) carries its weight and date.
+      var series = all.filter(function (e) { return parseKey(e.d).getTime() >= cutoff; }).slice(-WEIGH_SHOWN);
       var last = all.length ? all[all.length - 1] : null;
 
       var line = '', area = '', ticks = [], lastPt = { x: 0, y: 0, left: '50%', top: '0px' };
@@ -150,7 +153,7 @@ export const PROGRESS_LOGIC_EXT = String.raw`function (Orig) {
         var yOf = function (w) { return 170 - ((w - lo) / (hi - lo)) * 140; };
         var t0 = parseKey(series[0].d).getTime(), t1 = parseKey(series[series.length - 1].d).getTime();
         var pts = series.map(function (e, i) {
-          var f = t1 > t0 ? (parseKey(e.d).getTime() - t0) / (t1 - t0) : 0.5;
+          var f = series.length > 1 ? i / (series.length - 1) : 0.5;
           return { x: Math.round(8 + (VW - 16) * f), y: yOf(e.w) };
         });
         // every logged weight gets its own dot on the line (drawn by the DOM pass); the last one is the design's own
@@ -166,7 +169,9 @@ export const PROGRESS_LOGIC_EXT = String.raw`function (Orig) {
         }
         for (var ti = 0; ti < 5; ti++) { var tv = hi - ti * tick; ticks.push({ top: (yOf(tv) - 6.5) + 'px', label: String(tv) }); }
         lastPt = { x: lp.x, y: lp.y, left: tipLeft(lp.x), top: (lp.y - 12) + 'px' }; // (the single pill is hidden on this chart; every weight carries its own label)
-        months = axisLabels(t0, t1);
+        // the four labels under the chart are the dates of the entries drawn at those places (first, a third, two thirds, newest)
+        months = [0, 1, 2, 3].map(function (k) { var ix = Math.round(k * (series.length - 1) / 3), dt = parseKey(series[ix].d); return MON[dt.getMonth()] + ' ' + dt.getDate(); });
+        if (series.length === 1) months = ['', months[0], '', ''];
       }
 
       // One-line summary under the chart (replaces "You're X% of the way to your goal" —
@@ -904,8 +909,8 @@ export const PROGRESS_DOM_JS = String.raw`
         if (!smp.length) smp = wp.map(function (q) { return [q.x, q.y]; });
         var LW = 34, LH = 24, placed = [];
         var order = [];
+        // (2026-12-19) only the tapped / newest weigh-in carries a label (weight over date); the others are plain dots, so 8 points stay readable
         if (wsel >= 0) order.push(wsel);
-        for (var oi = wp.length - 1; oi >= 0; oi--) if (oi !== wsel) order.push(oi);
         for (var oj = 0; oj < order.length; oj++) {
           var li = order[oj], q = wp[li], isSel = li === wsel;
           // Centred on its dot; if that touches a label already placed, slide it sideways in small steps (the dot

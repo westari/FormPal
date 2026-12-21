@@ -76,3 +76,16 @@ export async function addProgressPhoto(srcUri: string, pose: PhotoPose = 'front'
   await AsyncStorage.setItem(PROGRESS_PHOTOS_KEY, JSON.stringify([photo, ...all]));
   return photo;
 }
+
+/**
+ * Removes one progress photo (the user's own picture, from inside the app): out of the index first (so it is gone from the Progress tab at once, even if removing
+ * the file fails), then the picture file from the phone. Returns false only if the photo was not in the index.
+ */
+export async function removeProgressPhoto(id: string): Promise<boolean> {
+  const all = await listProgressPhotos();
+  const hit = all.find((p) => p.id === id);
+  if (!hit) return false;
+  await AsyncStorage.setItem(PROGRESS_PHOTOS_KEY, JSON.stringify(all.filter((p) => p.id !== id)));
+  try { const f = new File(hit.uri); if (f.exists) f.delete(); } catch { /* the entry is gone from the list; a leftover file is harmless */ }
+  return true;
+}

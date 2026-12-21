@@ -448,6 +448,8 @@ export function buildHomeInjectJs(plan: Plan | null, allSessions: SessionEntry[]
         if (href === 'Cue.dc.html') { ev.preventDefault(); post({type:'cue'}); return; }
         if (href === 'Progress.dc.html') { ev.preventDefault(); post({type:'progress'}); return; }
         if (href === 'Train.dc.html' && /Learn/i.test(el.textContent || '')) { ev.preventDefault(); post({type:'moves'}); return; }
+        // The Learn cards link to a design page that is not in the app: send them to Learn moves instead of a blank page.
+        if (href === 'Demo.dc.html') { ev.preventDefault(); post({type:'moves'}); return; }
       }
     }, true);
     }
@@ -633,7 +635,7 @@ export default function HomeScreen() {
           if (msg.type === 'start') { router.push('/workout' as any); return; }
           if (msg.type === 'cue') { router.push('/cue' as any); return; }
           if (msg.type === 'calendar') { calRef.current?.toggle(typeof (msg as any).top === 'number' ? { top: (msg as any).top, cx: typeof (msg as any).cx === 'number' ? (msg as any).cx : 250 } : null, (msg as any).tapAt); return; }
-          if (msg.type === 'calendarAnchor' && typeof (msg as any).top === 'number') { calRef.current?.prime({ top: (msg as any).top, cx: (msg as any).cx }); return; }
+          if (msg.type === 'calendarAnchor' && typeof (msg as any).top === 'number') { calRef.current?.prime({ top: (msg as any).top, cx: (msg as any).cx, rect: typeof (msg as any).w === 'number' ? { left: (msg as any).l, top: (msg as any).t, width: (msg as any).w, height: (msg as any).h } : undefined }); return; }
           if (msg.type === 'streak') { router.push({ pathname: '/streak-screen', params: { from: 'tab', dest: '/(tabs)' } } as any); return; }
           if (msg.type === 'ring' && (msg as any).id) { router.push(`/goal/${encodeURIComponent(String((msg as any).id))}` as any); return; }
           if (msg.type === 'moves') { router.push('/learn-moves' as any); return; }

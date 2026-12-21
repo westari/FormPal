@@ -19,11 +19,11 @@ const mk = (t) => { const o = {}; ['chest', 'shoulders', 'biceps', 'triceps', 'q
     const svg = B.bodyMapOutlinedSvg(mk(t), 'front');
     const stops = B.tierGradientStops(t);
     const distinct = new Set(stops.map((s) => s.color)).size;
-    check(`${t}: the ranked muscles are filled with a metal gradient (url(#mg-${t})) defined once with ${stops.length} stops, ${distinct} different colours, bright to dark`, svg.includes(`<linearGradient id="mg-${t}"`) && /fill="url\(#mg-/.test(svg) && stops.length === 5 && distinct >= 4 && !/fill="#[0-9a-f]{6}" data-m=/.test(svg), JSON.stringify(stops.map((s) => s.color)));
+    check(`${t}: the ranked muscles are filled with a metal gradient (url(#mg-${t})) defined once with ${stops.length} stops, ${distinct} different colours, bright to dark`, svg.includes(`<linearGradient id="mg-${t}"`) && /fill="url\(#mg-/.test(svg) && stops.length === 6 && distinct >= 5 && !/fill="#[0-9a-f]{6}" data-m=/.test(svg), JSON.stringify(stops.map((s) => s.color)));
   }
   const lum = (h) => { const p = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); return 0.2126 * p[0] + 0.7152 * p[1] + 0.0722 * p[2]; };
-  check('Silver really sweeps from bright to dark (not flat grey): the lightest stop is at least 60 lighter than the darkest', (() => { const l = B.tierGradientStops('silver').map((s) => lum(s.color)); return Math.max(...l) - Math.min(...l) >= 60; })());
-  check('Bronze too (not flat brown): a clear light-to-dark sweep', (() => { const l = B.tierGradientStops('bronze').map((s) => lum(s.color)); return Math.max(...l) - Math.min(...l) >= 45; })());
+  check('Silver really sweeps from bright to dark (not flat grey): the lightest stop is at least 60 lighter than the darkest', (() => { const l = B.tierGradientStops('silver').map((s) => lum(s.color)); return Math.max(...l) - Math.min(...l) >= 110; })());
+  check('Bronze too (not flat brown): a clear light-to-dark sweep', (() => { const l = B.tierGradientStops('bronze').map((s) => lum(s.color)); return Math.max(...l) - Math.min(...l) >= 90; })());
   check('unranked muscles stay the plain light grey (no gradient)', /fill="#E3E4EA"/.test(B.bodyMapOutlinedSvg({ chest: { tier: 'gold' } }, 'front')) && !B.bodyMapOutlinedSvg({}, 'front').includes('<defs>'));
   const pair = B.bodyMapPairSvg(['chest', 'quads'], { chest: { tier: 'silver' }, quads: { tier: 'silver' } });
   check('the after-workout pair picture uses the gradients too (one shared drawing)', pair.includes('id="mg-silver"') && /fill="url\(#mg-silver\)"/.test(pair));

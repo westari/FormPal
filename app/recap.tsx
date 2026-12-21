@@ -54,6 +54,7 @@ import { useLocalSearchParams, useRouter, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { useVideoPlayer, VideoView, type VideoThumbnail } from 'expo-video';
+import { fetchThumbWithRetry } from '../lib/thumbRetry';
 import * as Sharing from 'expo-sharing';
 import { File } from 'expo-file-system';
 import { repFeedbackText } from '../lib/repFeedbackSentences';
@@ -688,18 +689,9 @@ export default function RecapScreen() {
   const [thumb, setThumb] = useState<VideoThumbnail | null>(null);
   useEffect(() => {
     if (!hasVideo || thumb) return;
-    let cancelled = false;
-    const t0 = Date.now();
     const at = Math.max(0.3, repEvents[0]?.timeSec ?? 1);
-    (async () => {
-      try {
-        const [frame] = await videoPlayer.generateThumbnailsAsync([at], { maxWidth: 640 });
-        if (cancelled) return;
-        if (__DEV__) console.log(`[recap] all-sets thumbnail OK at ${at}s in ${Date.now() - t0}ms`, frame ? `${(frame as any).width}x${(frame as any).height}` : 'none');
-        if (frame) setThumb(frame);
-      } catch (err) { if (__DEV__) console.warn('[recap] all-sets thumbnail FAILED', err); }
-    })();
-    return () => { cancelled = true; };
+    // (2026-12-19, Ari: "the video thumbnail shows black") the first ask comes back EMPTY when the clip has not loaded yet: ask again until a frame comes (lib/thumbRetry.ts)
+    return fetchThumbWithRetry<VideoThumbnail>(videoPlayer as any, at, (frame) => setThumb(frame), { log: __DEV__ ? (m) => console.log('[recap] ' + m) : undefined });
   }, [hasVideo, thumb, videoPlayer, repEvents]);
 
   // Behind the (transparent) All sets page: a white base, and — behind the video

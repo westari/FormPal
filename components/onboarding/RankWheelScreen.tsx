@@ -11,6 +11,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, StyleSheet, Pressable, Animated, Dimensions, Platform, ScrollView, Image } from 'react-native';
 import RankShield, { shieldSize } from './RankShield';
+// (2026-12-19) the 7 shields are built into the app (constants/onbInline.generated.ts), so they are there the moment the wheel is: nothing to fetch
+import { INLINE_RANKS } from '../../constants/onbInline.generated';
 import * as Haptics from '../../lib/haptics';
 import { SymbolView } from 'expo-symbols';
 import { LiquidGlassButton } from '../LiquidGlass';
@@ -20,13 +22,13 @@ import { PJS } from '../../constants/theme';
 const ACCENT = '#2E7DFF';
 
 const RANKS = [
-  { name: 'Bronze',   blurb: 'Where everyone starts.',      pct: 'Top 100%', img: require('../../assets/ranks/bronze.png') },
-  { name: 'Silver',   blurb: 'Consistent reps, clean form.', pct: 'Top 60%',  img: require('../../assets/ranks/silver.png') },
-  { name: 'Gold',     blurb: 'Strong lifts, dialled technique.', pct: 'Top 35%', img: require('../../assets/ranks/gold.png') },
-  { name: 'Platinum', blurb: 'Real strength, real control.', pct: 'Top 15%',  img: require('../../assets/ranks/platinum.png') },
-  { name: 'Diamond',  blurb: 'Near-perfect form, every set.', pct: 'Top 5%',   img: require('../../assets/ranks/diamond.png') },
-  { name: 'Master',   blurb: 'Coaching-level technique.',    pct: 'Top 1%',   img: require('../../assets/ranks/master.png') },
-  { name: 'Champion', blurb: 'The top of FormPal.',          pct: 'Top 0.1%', img: require('../../assets/ranks/champion.png') },
+  { name: 'Bronze',   blurb: 'Where everyone starts.',      pct: 'Top 100%', img: (INLINE_RANKS.bronze ?? require('../../assets/ranks/bronze.png')) },
+  { name: 'Silver',   blurb: 'Consistent reps, clean form.', pct: 'Top 60%',  img: (INLINE_RANKS.silver ?? require('../../assets/ranks/silver.png')) },
+  { name: 'Gold',     blurb: 'Strong lifts, dialled technique.', pct: 'Top 35%', img: (INLINE_RANKS.gold ?? require('../../assets/ranks/gold.png')) },
+  { name: 'Platinum', blurb: 'Real strength, real control.', pct: 'Top 15%',  img: (INLINE_RANKS.platinum ?? require('../../assets/ranks/platinum.png')) },
+  { name: 'Diamond',  blurb: 'Near-perfect form, every set.', pct: 'Top 5%',   img: (INLINE_RANKS.diamond ?? require('../../assets/ranks/diamond.png')) },
+  { name: 'Master',   blurb: 'Coaching-level technique.',    pct: 'Top 1%',   img: (INLINE_RANKS.master ?? require('../../assets/ranks/master.png')) },
+  { name: 'Champion', blurb: 'The top of FormPal.',          pct: 'Top 0.1%', img: (INLINE_RANKS.champion ?? require('../../assets/ranks/champion.png')) },
 ];
 
 const W = Dimensions.get('window').width;

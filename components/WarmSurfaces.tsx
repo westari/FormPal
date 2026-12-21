@@ -315,7 +315,10 @@ function Layer({ k }: { k: WarmKind }) {
   const noShift = useRef(new Animated.Value(0)).current;
   const coverTx = coverKind ? TX[coverKind] : undefined;
   // follows the covering page: 0 while it is parked off to the right, -PARALLAX of a screen once it has fully slid in
-  const underShift = coverTx ? coverTx.interpolate({ inputRange: [0, screenW], outputRange: [-screenW * PARALLAX, 0], extrapolate: 'clamp' }) : noShift;
+  // (2026-12-19, All sets "still laggy to open") the recap and rep feedback pages are TRANSPARENT web pages over a native video. When All sets slid in over
+  // them they slid a third of a screen to the left as well (the iOS push look), so two full-screen layers moved at once and the video behind the moving page was
+  // re-drawn every frame. They now stay still; only All sets moves.
+  const underShift = coverTx && k !== 'recap' && k !== 'repfeedback' ? coverTx.interpolate({ inputRange: [0, screenW], outputRange: [-screenW * PARALLAX, 0], extrapolate: 'clamp' }) : noShift;
   const [shown, setShown] = useState(false);
   const wasShown = useRef(false);
   const wanted = layerShouldShow(visible, coveredByHigher, wasShown.current);

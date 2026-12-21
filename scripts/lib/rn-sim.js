@@ -32,6 +32,7 @@ const Animated = {
   parallel: (list) => ({ start(cb) { let n = list.length; if (!n) { cb && cb({ finished: true }); return; } list.forEach((a) => a.start(() => { if (--n === 0) cb && cb({ finished: true }); })); }, stop() {} }),
   sequence: (list) => ({ start(cb) { let i = 0; const nx = () => { if (i >= list.length) { cb && cb({ finished: true }); return; } list[i++].start(nx); }; nx(); }, stop() {} }),
   loop: () => ({ start() {}, stop() {} }), delay: () => ({ start(cb) { cb && cb({ finished: true }); }, stop() {} }), stagger: (d, list) => Animated.parallel(list),
+  subtract: (a, b) => ({ get value() { return num(a) - num(b); }, interpolate: AValue.prototype.interpolate }), divide: (a, b) => ({ get value() { return num(a) / num(b); }, interpolate: AValue.prototype.interpolate }), modulo: (a) => a, diffClamp: (a) => a,
   multiply: (a, b) => ({ get value() { return num(a) * num(b); } }), add: (a, b) => ({ get value() { return num(a) + num(b); } }),
   event: () => () => {}, createAnimatedComponent: (c) => c,
 };
@@ -49,7 +50,7 @@ const RN = {
   View, Text, ScrollView, Image, TextInput, Pressable, TouchableOpacity, TouchableWithoutFeedback: Pressable, KeyboardAvoidingView: View, Modal: View, ActivityIndicator: View, FlatList: View, SafeAreaView: View,
   StyleSheet: { create: (o) => o, absoluteFill: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }, absoluteFillObject: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }, hairlineWidth: 0.5, flatten: flat },
   Animated, Easing: new Proxy({}, { get: () => (...a) => (x) => x }), Dimensions: { get: () => ({ width: 390, height: 844, scale: 3, fontScale: 1 }), addEventListener: () => ({ remove() {} }) },
-  Platform: { OS: 'ios', select: (o) => o.ios ?? o.default }, Alert: { alert() {} }, PanResponder: { create: () => ({ panHandlers: {} }) },
+  Platform: { OS: 'ios', select: (o) => o.ios ?? o.default }, Alert: { alert() {} }, PanResponder: { create: (cfg) => { (SIM.pans = SIM.pans || []).push(cfg); return { panHandlers: {} }; } },
   InteractionManager: { runAfterInteractions: (f) => { const t = setTimeout(f, 0); return { cancel: () => clearTimeout(t) }; } },
   unstable_batchedUpdates: (f) => f(), useWindowDimensions: () => ({ width: 390, height: 844, scale: 3, fontScale: 1 }), Keyboard: { addListener: () => ({ remove() {} }), dismiss() {} },
   AppState: { addEventListener: () => ({ remove() {} }), currentState: 'active' }, Linking: { openURL() {} }, Vibration: { vibrate() {} }, StatusBar: View, I18nManager: { isRTL: false },

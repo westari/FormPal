@@ -101,14 +101,16 @@ const mix = (a: string, b: string, t: number): string => {
 };
 export const tierGradientId = (tier: string) => `mg-${tier}`;
 export function tierGradientStops(tier: keyof typeof TIER_META): { at: number; color: string }[] {
+  // (round 15) brushed metal: a bright edge, the tier colour, a DEEP dark turn, a sharp specular band, the colour again and a soft glow. The dark turn and the band
+  // are what make it read as metal and not as a flat colour (round 14's softer sweep was too gentle on Bronze and Silver).
   const m = TIER_META[tier];
-  const base = mix(m.lo, m.ink, 0.16);
   return [
-    { at: 0, color: mix(m.hi, m.lo, 0.20) },
-    { at: 0.24, color: m.lo },
-    { at: 0.5, color: mix(m.lo, m.ink, 0.58) },
-    { at: 0.74, color: base },
-    { at: 1, color: mix(m.hi, m.lo, 0.38) },
+    { at: 0, color: mix(m.hi, m.lo, 0.12) },
+    { at: 0.2, color: m.lo },
+    { at: 0.42, color: mix(m.lo, m.ink, 0.78) },
+    { at: 0.56, color: mix(m.hi, m.lo, 0.08) },
+    { at: 0.7, color: mix(m.lo, m.ink, 0.3) },
+    { at: 1, color: mix(m.hi, m.lo, 0.3) },
   ];
 }
 function tierGradientDef(tier: keyof typeof TIER_META): string {

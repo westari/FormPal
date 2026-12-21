@@ -46,8 +46,12 @@ const ITEMS_PAD = 6;
 const PILL_H = TAB_BAR_H - 12;
 const MUTED = '#6e6e77';
 
-const WARM_STEP_MS = 90;
-const WARM_FIRST_MS = 60;
+// (2026-12-19, Ari: "Train takes about 3 seconds to show") The visits used to be planned on timers (60 ms, then 90 ms apart). The phone's log shows what really
+// happened: "[TRAIN] focused" never appeared at launch, only on his first tap, three minutes later. The JS thread was busy at launch, the timers fired in one go, the
+// navigations were merged into one and only the LAST one (back to Home) happened, so Train / Progress / Profile were never on screen and never started loading.
+// Now each visit WAITS: go to the tab, stay until its page says it is drawn (at most VISIT_MAX_MS), then the next one. The splash and the cover wait for it.
+const VISIT_MAX_MS = 2600;
+const VISIT_HOLD_MS = 60;     // a page that is already drawn (after a workout the tabs are rebuilt, but the pages were kept) is left again at once
 const SETTLE_AFTER_MS = 1000; // the hidden pages (recap, design warm-ups) may start this long after the tabs were visited
 
 export default function GlassTabBar({ state, navigation }: BottomTabBarProps) {
@@ -147,21 +151,40 @@ export default function GlassTabBar({ state, navigation }: BottomTabBarProps) {
   // ready 1656ms"). The cover is up for well under a second; the pages finish loading behind it.
   const [warming, setWarming] = useState(true);
   const [roundDone, setRoundDone] = useState(false);
+  const [visitStep, setVisitStep] = useState(0);
+  const visitSeq = useRef<string[]>([]);
   const mountedAt = useRef(Date.now());
-  useTabReadyVersion(); // re-render when a tab's page becomes ready
+  const readyVersion = useTabReadyVersion(); // re-render when a tab's page becomes ready
   useEffect(() => {
     startLaunchBackstop();
     const start = state.routes[state.index]?.name;
-    const others = TABS.map(t => t.name as string).filter(n => n !== start);
-    const timers: ReturnType<typeof setTimeout>[] = [];
-    let t = WARM_FIRST_MS;
-    others.forEach((n) => { const at = t; timers.push(setTimeout(() => { navigation.navigate(n as never); }, at)); t += WARM_STEP_MS; });
-    timers.push(setTimeout(() => { if (start) navigation.navigate(start as never); }, t)); t += 60;
-    timers.push(setTimeout(() => setRoundDone(true), t));
+    visitSeq.current = [...TABS.map(t => t.name as string).filter(n => n !== start), ...(start ? [start] : [])];
     // HARD STOP: whatever happens (a page that never says ready, a busy JS thread) the cover is gone this long after the bar mounted
-    timers.push(setTimeout(() => setWarming(false), LAUNCH_COVER_MAX_MS));
-    return () => { timers.forEach(clearTimeout); };
+    const hard = setTimeout(() => setWarming(false), LAUNCH_COVER_MAX_MS);
+    setVisitStep(0);
+    return () => { clearTimeout(hard); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // one visit: go to the tab (once), and leave it when its page is drawn (or after VISIT_MAX_MS)
+  useEffect(() => {
+    const seq = visitSeq.current;
+    if (!seq.length) return;
+    if (visitStep >= seq.length) { setRoundDone(true); return; }
+    const n = seq[visitStep], last = visitStep === seq.length - 1;
+    if (state.routes[state.index]?.name !== n) navigation.navigate(n as never);
+    if (__DEV__) console.log('[TAB-LAG] launch visit ' + (visitStep + 1) + '/' + seq.length + ': ' + n + (last ? ' (back to where we started)' : ''));
+    const t = setTimeout(() => setVisitStep((v) => (v === visitStep ? v + 1 : v)), last ? VISIT_HOLD_MS : VISIT_MAX_MS);
+    return () => clearTimeout(t);
+  }, [visitStep]); // eslint-disable-line react-hooks/exhaustive-deps
+  // leave a tab as soon as it is drawn and we are on it
+  useEffect(() => {
+    const seq = visitSeq.current;
+    if (!seq.length || visitStep >= seq.length - 1) return;
+    const n = seq[visitStep];
+    if (focusedName !== n || !isTabReady(n)) return;
+    if (__DEV__) console.log('[TAB-LAG] ' + n + ' is drawn ' + (Date.now() - mountedAt.current) + 'ms after the tab bar mounted');
+    const t = setTimeout(() => setVisitStep((v) => (v === visitStep ? v + 1 : v)), VISIT_HOLD_MS);
+    return () => clearTimeout(t);
+  }, [visitStep, focusedName, readyVersion]);
   // The cover lifts as soon as the tab visits are done AND all four pages are drawn (so nothing is ever shown half-loaded).
   const everyReady = allTabsReady();
   useEffect(() => {

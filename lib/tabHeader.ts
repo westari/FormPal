@@ -122,8 +122,8 @@ export const TAB_HEADER_JS = `
       // (round 13) tell the app where the arrow is BEFORE the first tap, so the calendar is already in place and the first open starts at once
       var icn = block.querySelector('[data-fp-cal]');
       if (icn) {
-        var rb = block.getBoundingClientRect(), rc = icn.getBoundingClientRect(), key = Math.round(rb.bottom) + ',' + Math.round(rc.left + rc.width / 2);
-        if (rb.height > 0 && window.__fpCalAt !== key) { window.__fpCalAt = key; try { window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'calendarAnchor', top: rb.bottom, cx: rc.left + rc.width / 2 })); } catch (e) {} }
+        var rb = block.getBoundingClientRect(), rc = icn.getBoundingClientRect(), key = Math.round(rb.bottom) + ',' + Math.round(rc.left + rc.width / 2) + ',' + Math.round(rb.left) + ',' + Math.round(rb.width);
+        if (rb.height > 0 && window.__fpCalAt !== key) { window.__fpCalAt = key; try { window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'calendarAnchor', top: rb.bottom, cx: rc.left + rc.width / 2, l: rb.left, t: rb.top, w: rb.width, h: rb.height })); } catch (e) {} }
       }
     }
     if (!h.__fpObs && window.MutationObserver) {

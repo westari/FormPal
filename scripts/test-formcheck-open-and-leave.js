@@ -22,7 +22,7 @@ const dStart = fc.indexOf("{phase !== 'review' && (\n        <Animated.View\n   
 const dEnd = fc.indexOf('{/* ── Post-session debug log review', dStart);
 const drawer = dStart > 0 ? fc.slice(dStart, dEnd) : '';
 check('the drawer is mounted from the first frame (any phase but the review), not only once setup has started', dStart > 0 && !/stopButtonActive &&/.test(fc.slice(Math.max(0, dStart - 60), dStart + 20)));
-check('a native strip (DrawerPeekPlaceholder: dark card, handle, "Demo video", exercise chip) is drawn under the page', drawer.includes('<DrawerPeekPlaceholder') && fc.includes('Demo video</Text>') && fc.includes("backgroundColor: '#111114'"));
+check('(2026-12-19) no strip along the bottom: the demo drawer waits fully off-screen (peek height 0) and is opened by a small "Demo" pill (the drawer\'s own top 56 pt is its drag handle)', !drawer.includes('<DrawerPeekPlaceholder') && /const DRAWER_PEEK_HEIGHT = 0;/.test(fc) && /DRAWER_HANDLE_H = 56/.test(fc) && /testID="demo-pill"/.test(fc) && /setDemoOpenBoth\(true\)/.test(fc));
 check('the page is HIDDEN (opacity 0) until it has loaded, so its white loading screen never shows', drawer.includes("opacity: drawerReady ? 1 : 0") && drawer.includes('onLoadEnd') && !/backgroundColor: '#ffffff'/.test(drawer));
 check('the page is cached (a changed design file is a new asset URL with a new hash)', /cacheEnabled\s*\n\s*\/>/.test(drawer) && !/cacheEnabled=\{false\}/.test(drawer));
 check('a log line tells how long the page took: [DRAWER] demo page loaded N ms after the screen opened', fc.includes("[DRAWER] demo page loaded '"));

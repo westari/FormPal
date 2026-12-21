@@ -45,12 +45,13 @@ import { openRecap } from '../../lib/openRecap';
 import { LOGGED_TILE_JS } from '../../lib/loggedTile';
 import { WORKOUT_LONGPRESS_JS, askRemoveWorkout } from '../../lib/workoutMenu';
 import { HAPTIC_PAGE_JS, hapticKind } from '../../lib/haptics';
-import { listProgressPhotos, addProgressPhoto, type PhotoPose } from '../../lib/progressPhotos';
+import { listProgressPhotos, addProgressPhoto, removeProgressPhoto, type PhotoPose } from '../../lib/progressPhotos';
 import { uploadProgressPhotoToCloud } from '../../lib/formpalSync';
 import * as ImagePicker from 'expo-image-picker';
 import { File } from 'expo-file-system';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Alert, Share } from 'react-native';
+import { SymbolView } from 'expo-symbols';
 import type { Muscle } from '../../constants/exercises';
 import type { Tier } from '../../lib/sessionLog';
 
@@ -71,7 +72,7 @@ export default function ProgressScreen() {
   const inflight = useRef<Promise<void> | null>(null);
   const firstShown = useRef(true);
   const photosRef = useRef<{ id: string; uri: string }[]>([]);
-  const [viewing, setViewing] = useState<string | null>(null); // file uri of the photo shown full screen
+  const [viewing, setViewing] = useState<{ id: string; uri: string } | null>(null); // the photo shown full screen
 
   // The page is only given data that is DIFFERENT from what it already shows. Handing it the same data again on every tab visit
   // made the page redraw (the small glitch when opening this tab); a page that has just (re)loaded is always given it (force).
@@ -139,6 +140,13 @@ export default function ProgressScreen() {
 
   // Take a photo, save it ON THE DEVICE (never fails just because the network or sign-in does),
   // then try the cloud copy quietly in the background.
+  const confirmRemovePhoto = useCallback((id: string) => {
+    Haptics.selectionAsync();
+    Alert.alert('Remove this photo?', "It is taken off your phone and out of your progress. This can't be undone.", [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Remove', style: 'destructive', onPress: () => { void (async () => { try { await removeProgressPhoto(id); } catch { /* the list reloads below either way */ } setViewing(null); await load(); })(); } },
+    ]);
+  }, [load]);
   const addPhoto = useCallback(async (pose: PhotoPose) => {
     try {
       const perm = await ImagePicker.requestCameraPermissionsAsync();
@@ -207,7 +215,7 @@ export default function ProgressScreen() {
         Share.share({ message }).catch(() => {});
         break;
       }
-      case 'viewPhoto': { const hit = photosRef.current.find(p => p.id === (msg as any).id); if (hit) setViewing(hit.uri); break; }
+      case 'viewPhoto': { const hit = photosRef.current.find(p => p.id === (msg as any).id); if (hit) setViewing({ id: hit.id, uri: hit.uri }); break; }
       case 'addPhoto': void addPhoto((msg.pose as PhotoPose) || 'front'); break;
     }
   }, [push, load, router, addPhoto, lag]);
@@ -247,8 +255,20 @@ export default function ProgressScreen() {
       )}
       <Modal visible={viewing != null} transparent animationType="fade" onRequestClose={() => setViewing(null)}>
         <Pressable style={styles.viewer} onPress={() => setViewing(null)}>
-          {viewing ? <Image source={{ uri: viewing }} style={styles.viewerImg} resizeMode="contain" /> : null}
+          {viewing ? <Image source={{ uri: viewing.uri }} style={styles.viewerImg} resizeMode="contain" /> : null}
         </Pressable>
+        {/* (2026-12-19) remove a photo: the trash button asks first, then takes the picture off the phone and off the Progress tab */}
+        {viewing ? (
+          <Pressable
+            testID="photo-remove"
+            accessibilityLabel="Remove photo"
+            onPress={() => confirmRemovePhoto(viewing.id)}
+            hitSlop={10}
+            style={[styles.viewerTrash, { top: insets.top + 10 }]}
+          >
+            <SymbolView name="trash" size={18} tintColor="#ffffff" type="monochrome" style={{ width: 18, height: 18 }} />
+          </Pressable>
+        ) : null}
       </Modal>
     </View>
   );
@@ -259,4 +279,5 @@ const styles = StyleSheet.create({
   web:  { flex: 1, backgroundColor: '#eeeef1' },
   viewer: { flex: 1, backgroundColor: 'rgba(0,0,0,0.92)', alignItems: 'center', justifyContent: 'center' },
   viewerImg: { width: '100%', height: '100%' },
+  viewerTrash: { position: 'absolute', right: 18, width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,59,48,0.92)', alignItems: 'center', justifyContent: 'center' },
 });

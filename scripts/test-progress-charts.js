@@ -85,8 +85,14 @@ window.__measure = function (which) {
     });
     const expect = makeData().weight;
     const MONS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    const missing = expect.filter((e) => { const [y, m, d] = e.d.split('-').map(Number); return !(info.texts.includes(String(e.w)) && info.texts.includes(`${MONS[m - 1]} ${d}`)); });
-    check('Weight: all 8 weigh-ins show their weight AND date on the graph without a tap', missing.length === 0, `missing ${JSON.stringify(missing)}`);
+    // (2026-12-19) only the TAPPED weigh-in (here the 4th) is labelled with its weight and date; the others are plain dots
+    const e3 = expect[3], [y3, m3, d3] = e3.d.split('-').map(Number);
+    check('Weight (2026-12-19): the tapped weigh-in shows its weight AND date on the graph', info.texts.includes(String(e3.w)) && info.texts.includes(`${MONS[m3 - 1]} ${d3}`), JSON.stringify(info.texts));
+    check('Weight: only that one is labelled (the others are plain dots: readable, not messy)', info.texts.length === 2, JSON.stringify(info.texts));
+    await page.evaluate(() => { const s = window.__chart('weight'); s.querySelectorAll('rect[data-athlt-pt]')[6].dispatchEvent(new MouseEvent('click', { bubbles: true })); });
+    const t2 = await page.evaluate(() => [...window.__chart('weight').querySelectorAll('text')].map((t) => t.textContent));
+    const e6 = expect[6], [, m6, d6] = e6.d.split('-').map(Number);
+    check('Weight: tapping another point moves the label to it (its own weight and date)', t2.includes(String(e6.w)) && t2.includes(`${MONS[m6 - 1]} ${d6}`) && t2.length === 2, JSON.stringify(t2));
     check('Weight: every weigh-in has a dot on the line (the tapped one has the ring)', info.dots >= expect.length, `${info.dots} circles`);
     const pill = await page.evaluate(() => { const s = window.__chart('weight'); const t = [...s.parentElement.querySelectorAll('div')].filter((d) => /translate[(]-50%, -100%[)]/.test(d.getAttribute('style') || ''))[0]; return t ? getComputedStyle(t).display : 'none'; });
     check('Weight: the single black "latest" pill is gone (the labels replace it)', pill === 'none', pill);
@@ -99,14 +105,8 @@ window.__measure = function (which) {
     await b2.page.evaluate(PAGE_FNS);
     await b2.page.evaluate(() => { const r = [...document.querySelectorAll('div')].filter((d) => d.textContent.trim() === 'All' && d.children.length === 0 && d.parentElement.children.length === 4); const w = r[0]; if (w) w.click(); });
     await b2.page.waitForTimeout(400);
-    const boxes = await b2.page.evaluate(() => { const s = window.__chart('weight'); return [...s.querySelectorAll('text')].map((t) => { const b = t.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; }); });
-    let overlap = 0;
-    for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
-      if ((i >> 1) === (j >> 1)) continue; // the two lines of one label
-      const a = boxes[i], c = boxes[j];
-      if (a[0] < c[2] - 0.5 && c[0] < a[2] - 0.5 && a[1] < c[3] - 0.5 && c[1] < a[3] - 0.5) overlap++;
-    }
-    check(`Weight: with 40 weigh-ins the ${boxes.length / 2} shown labels (date + weight each) do not overlap`, boxes.length >= 10 && overlap === 0, `${boxes.length / 2} labels, ${overlap} overlapping pairs`);
+    const m = await b2.page.evaluate(() => { const s = window.__chart('weight'); const dots = [...s.querySelectorAll('circle[data-athlt-pt="dot"]')].map((c) => +c.getAttribute('cx')); const ring = [...s.querySelectorAll('circle:not([data-athlt-pt])')].map((c) => +c.getAttribute('cx')); const xs = dots.concat(ring).sort((a, b) => a - b); const gaps = xs.slice(1).map((x, i) => Math.round((x - xs[i]) * 10) / 10); return { n: xs.length, gaps, labels: [...s.querySelectorAll('text')].length / 2 }; });
+    check('Weight (2026-12-19): with 40 weigh-ins only the NEWEST 8 are drawn, evenly spaced (all gaps equal), one label', m.n === 8 && Math.max(...m.gaps) - Math.min(...m.gaps) <= 1.5 && m.labels === 1, JSON.stringify(m));
     await b2.browser.close();
   }
   // ── tapping leaves no highlight box / focus ring ──

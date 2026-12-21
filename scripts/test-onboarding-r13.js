@@ -188,7 +188,7 @@ async function dcPage(browser, file, { before = [], after = [], vh = 844, html }
   {
     const pngWH = (f) => { const b = fs.readFileSync(path.join(ROOT, 'assets', 'icons', f)); return [b.readUInt32BE(16), b.readUInt32BE(20), b.length]; };
     const small = ['homenobg-96.png', 'gymnobg-96.png', 'homeandgymnobg-96.png'].map(pngWH);
-    check('Home / Gym / Mix use small 96 x 96 copies (8-10 KB) instead of the 1024 x 1024 originals (114-171 KB) that were slow to decode', small.every(([w, h, n]) => w === 96 && h === 96 && n < 15000) && /homeNoBg: require\('\.\.\/assets\/icons\/homenobg-96\.png'\)/.test(SRC), JSON.stringify(small));
+    check('Home / Gym / Mix use small 96 x 96 copies (8-10 KB) instead of the 1024 x 1024 originals (114-171 KB) that were slow to decode', small.every(([w, h, n]) => w === 96 && h === 96 && n < 15000) && /homeNoBg: INL\['homenobg-96\.png'\] \?\? require\('\.\.\/assets\/icons\/homenobg-96\.png'\)/.test(SRC), JSON.stringify(small));
   }
   await browser.close();
   console.log(failed ? `${failed} FAILED` : 'ALL PASSED'); process.exit(failed ? 1 : 0);
