@@ -168,10 +168,14 @@ export const PROFILE_LOGIC_EXT = String.raw`function (Orig) {
         return self.icon(row(self, label, '', function () { post(Object.assign({ type: type }, extra || {})); }), tone, glyph);
       };
       // (Sign out is the artboard's own red button at the bottom — wired in the DOM pass.)
+      groups.push({ title: 'Legal', rows: line([
+        act('Privacy Policy', 'ink', 'shield', 'openUrl', { url: d.legal && d.legal.privacy }),
+        act('Terms of Use', 'ink', 'shield', 'openUrl', { url: d.legal && d.legal.terms }),
+      ]) });
       groups.push({ title: 'Account', rows: line([
         act('Delete account', 'red', 'shield', 'deleteAccount'),
       ]) });
-      groups.push({ title: 'Developer', rows: line([
+      if (d.dev) groups.push({ title: 'Developer', rows: line([
         act('Reset onboarding', 'red', 'restore', 'resetOnboarding'),
         act('ARKit body experiment (DEV)', 'ink', 'camera', 'nav', { to: 'ar' }),
         act('Calibrate an exercise (DEV)', 'teal', 'ruler', 'nav', { to: 'calibrate' }),
@@ -282,7 +286,7 @@ export const PROFILE_DOM_JS = String.raw`
       var fillEl = document.querySelector('#dc-root div[style*="width: 20%"][style*="border-radius: 999px"]') || document.querySelector('#dc-root [data-ref-fill]');
       if (fillEl) { fillEl.setAttribute('data-ref-fill', '1'); var fw = Math.min(100, d.referral.joined / 6 * 100) + '%'; if (fillEl.style.width !== fw) fillEl.style.setProperty('width', fw, 'important'); }
     }
-    if (d && d.appVersion) { var ver = leafWithText('FormPal 1.0 (12)'); if (ver) ver.textContent = d.appVersion; }
+    if (d && d.appVersion) { var ver = document.querySelector('#dc-root [data-ver]') || leafWithText('FormPal 1.0 (12)'); if (ver) { ver.setAttribute('data-ver', '1'); if (ver.textContent !== d.appVersion) ver.textContent = d.appVersion; } }
   }
 
   function apply() {

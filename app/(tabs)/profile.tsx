@@ -14,7 +14,8 @@
  */
 import { markTabReady, markTabLoading } from '../../lib/tabReady';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { View, StyleSheet, Alert, Share, Animated } from 'react-native';
+import { View, StyleSheet, Alert, Share, Animated, Linking } from 'react-native';
+import { PRIVACY_URL, TERMS_URL } from '../../constants/legal';
 import { useRevealFade } from '../../lib/useRevealFade';
 import { createTabLag } from '../../lib/tabLag';
 import { tabBarCover } from '../../lib/tabBarMetrics';
@@ -107,6 +108,7 @@ export default function ProfileScreen() {
       audio: { enabled: audio.audioEnabled, voiceFrequency: audio.voiceFrequency },
       insets: { top: insets.top, bottom: insets.bottom, tabCover: tabBarCover(insets.bottom) },
       appVersion: versionLine(),
+      dev: __DEV__,
     });
     lag.mark('dataReady');
     push();
@@ -179,6 +181,11 @@ export default function ProfileScreen() {
         if (entered) void AsyncStorage.setItem('formpal_referral_entered', entered).catch(() => {});
         break;
       }
+      case 'openUrl': {
+        const url = String((msg as any).url || '');
+        if (url === PRIVACY_URL || url === TERMS_URL) void Linking.openURL(url).catch(() => {});
+        break;
+      }
       case 'shareReferral': {
         const code = dataRef.current?.referral.code;
         if (code) Share.share({ message: referralMessage(code) }).catch(() => {});
@@ -196,7 +203,7 @@ export default function ProfileScreen() {
         ]);
         break;
       case 'deleteAccount':
-        Alert.alert('Delete Account', 'This permanently deletes your account and everything saved with it — onboarding answers, plan, workout history, streaks, and progress photos. This cannot be undone.', [
+        Alert.alert('Delete Account', 'This permanently deletes your account and everything saved with it: onboarding answers, plan, workout history, streaks, weight log and progress photos. This cannot be undone.', [
           { text: 'Cancel', style: 'cancel' },
           { text: 'Delete', style: 'destructive', onPress: async () => {
             const { error } = await deleteAccountAndClear();

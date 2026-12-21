@@ -6,6 +6,7 @@
  * lib/profileInject.ts). Nothing is invented — a field with no stored value
  * is null/'' and the page shows "Not set" / an empty state for it.
  */
+import { PRIVACY_URL, TERMS_URL } from '../constants/legal';
 import { workoutSessions, type SessionEntry } from './sessionLog';
 import type { PlanProfile } from '../types/plan';
 
@@ -53,6 +54,9 @@ export interface ProfileData {
   audioLabel: string;
   badgesEarned: boolean[];
   appVersion: string;
+  /** the developer rows (reset onboarding, calibration, AR experiment) show only in a development build, never in the App Store build */
+  dev: boolean;
+  legal: { privacy: string; terms: string };
   insets: { top: number; bottom: number; tabCover?: number };
   /** the user's own referral code; friends joined is 0 until a referral backend exists */
   referral: { code: string; joined: number };
@@ -102,6 +106,7 @@ export function buildProfileData(i0: {
   details: ProfileDetails;
   audio: { enabled: boolean; voiceFrequency: 'off' | 'correctionsOnly' | 'correctionsAndCounts' };
   appVersion: string;
+  dev?: boolean;
   insets?: { top: number; bottom: number; tabCover?: number };
   referral?: { code: string; joined: number };
   now?: number;
@@ -140,6 +145,8 @@ export function buildProfileData(i0: {
     audioLabel,
     badgesEarned: computeBadges(i.sessions),
     appVersion: i.appVersion,
+    dev: !!i.dev,
+    legal: { privacy: PRIVACY_URL, terms: TERMS_URL },
     insets: i.insets ?? { top: 0, bottom: 0 },
     referral: i.referral ?? { code: '', joined: 0 },
   };
