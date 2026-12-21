@@ -32,7 +32,9 @@ const CARET = 18;   // the little pointer on the top edge
 // (round 15, Ari: it "just spawns in", it should "smoothly unroll down from the top, the date row, like liquid glass, starting on the tap") It is a sheet that UNROLLS
 // downward from the date row: its top edge stays on the row while it opens in height (scaleY 5% -> 100%) and a little in width (86% -> 100%), with a long soft ease-out, and
 // the month inside appears as it unrolls. 330 ms open, 200 ms close.
-export const CAL_OPEN_MS = 330;
+// (round 16, "unroll a bit smoother") 330 -> 400 ms with a gentler ease-out (the old curve spent most of the height in the first few frames, which read as a jump), and the month fades in later
+// and more gradually so the content does not pop while the glass is still thin.
+export const CAL_OPEN_MS = 400;
 export const CAL_CLOSE_MS = 200;
 export const CAL_START_SCALE = 0.05; // the height it starts unrolling from (a thin strip right under the date row)
 export const CAL_START_SCALE_X = 0.86;
@@ -57,7 +59,7 @@ const CalendarSheet = forwardRef<CalendarHandle, { timestamps: number[]; onOpenC
   // the month inside fades in, 250ms on the native driver (60fps on the UI thread), with an iOS-like deceleration; closing is the same in reverse (180ms).
   // The fade is on the CONTENT inside the glass, never on a parent of the glass (a faded parent turns native glass flat).
   const play = useCallback((to: 0 | 1) => {
-    Animated.timing(prog, { toValue: to, duration: to ? CAL_OPEN_MS : CAL_CLOSE_MS, easing: to ? Easing.bezier(0.22, 1, 0.36, 1) : Easing.bezier(0.4, 0, 0.7, 0.4), useNativeDriver: true }).start();
+    Animated.timing(prog, { toValue: to, duration: to ? CAL_OPEN_MS : CAL_CLOSE_MS, easing: to ? Easing.bezier(0.25, 0.85, 0.3, 1) : Easing.bezier(0.4, 0, 0.7, 0.4), useNativeDriver: true }).start();
   }, [prog]);
   // The value is handed to the native side once at mount (a zero-length run), so the FIRST open does not spend its first frames setting the animation up.
   useEffect(() => { Animated.timing(prog, { toValue: 0, duration: 0, useNativeDriver: true }).start(); }, [prog]);
@@ -101,7 +103,7 @@ const CalendarSheet = forwardRef<CalendarHandle, { timestamps: number[]; onOpenC
   // Parked far above the screen while closed; the instant it starts opening it is in place (a tiny progress already puts it on screen), then it settles.
   const scY = prog.interpolate({ inputRange: [0, 0.0001, 1], outputRange: [CAL_PARK_SCALE, CAL_START_SCALE, 1], extrapolate: 'clamp' });
   const scX = prog.interpolate({ inputRange: [0, 0.0001, 1], outputRange: [CAL_PARK_SCALE, CAL_START_SCALE_X, 1], extrapolate: 'clamp' });
-  const fadeIn = prog.interpolate({ inputRange: [0, 0.4, 1], outputRange: [0, 0.15, 1], extrapolate: 'clamp' });
+  const fadeIn = prog.interpolate({ inputRange: [0, 0.25, 0.75, 1], outputRange: [0, 0.05, 0.9, 1], extrapolate: 'clamp' });
 
   // (round 13) the month (header, weekdays, ~42 day cells) is built only when the month or the trained days change, NOT when the calendar opens or
   // closes: opening only flips touches on, so nothing heavy is rendered in the frames the grow is starting.
