@@ -87,5 +87,54 @@ export async function removeProgressPhoto(id: string): Promise<boolean> {
   if (!hit) return false;
   await AsyncStorage.setItem(PROGRESS_PHOTOS_KEY, JSON.stringify(all.filter((p) => p.id !== id)));
   try { const f = new File(hit.uri); if (f.exists) f.delete(); } catch { /* the entry is gone from the list; a leftover file is harmless */ }
+  void removePhotoFromCloud(hit.ts).catch(() => {});   // (2026-12-21) the cloud copy goes too, or it would come back the next time he signs in
   return true;
+}
+
+// ── the cloud copy (best effort, never blocks and never throws to the screen) ────────────────────────────────────────────
+// A photo is uploaded right after it is taken (progress-photo-screen / progress tab), at path "<user>/<upload time>.jpg", so the upload time is within a few
+// seconds of the photo's own time (ts). That is how the two are matched: no change to the upload code or the database.
+const CLOUD_MATCH_MS = 120000;
+const tsOfPath = (path: string): number => { const m = /\/(\d{12,14})\.jpg$/.exec(path); return m ? parseInt(m[1], 10) : 0; };
+
+/** pure: which cloud paths are not on the phone yet (matched by time, within CLOUD_MATCH_MS), oldest first */
+export function missingCloudPhotos(cloudPaths: string[], localTs: number[]): { path: string; ts: number }[] {
+  return cloudPaths.map((path) => ({ path, ts: tsOfPath(path) })).filter((c) => c.ts > 0 && !localTs.some((t) => Math.abs(t - c.ts) <= CLOUD_MATCH_MS)).sort((a, b) => a.ts - b.ts);
+}
+
+export async function removePhotoFromCloud(ts: number): Promise<void> {
+  const { supabase } = require('../constants/supabase') as typeof import('../constants/supabase');
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return;
+  const { data } = await supabase.from('progress_photos').select('id, storage_path').eq('user_id', user.id);
+  const hits = (data ?? []).filter((r: any) => Math.abs(tsOfPath(r.storage_path) - ts) <= CLOUD_MATCH_MS);
+  if (!hits.length) return;
+  await supabase.storage.from('progress-photos').remove(hits.map((r: any) => r.storage_path));
+  await supabase.from('progress_photos').delete().in('id', hits.map((r: any) => r.id));
+}
+
+/** Signing back in on a new phone: downloads the photos the cloud has and the phone does not (as "front" photos; the pose is not stored in the cloud). Returns how many. */
+export async function restoreProgressPhotosFromCloud(): Promise<number> {
+  const { supabase } = require('../constants/supabase') as typeof import('../constants/supabase');
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return 0;
+  const { data } = await supabase.from('progress_photos').select('storage_path').eq('user_id', user.id);
+  const have = await listProgressPhotos();
+  const todo = missingCloudPhotos((data ?? []).map((r: any) => r.storage_path as string), have.map((p) => p.ts));
+  if (!todo.length) return 0;
+  const dir = new Directory(Paths.document, 'progress-photos');
+  if (!dir.exists) dir.create({ intermediates: true, idempotent: true });
+  const added: ProgressPhoto[] = [];
+  for (const c of todo) {
+    try {
+      const { data: blob, error } = await supabase.storage.from('progress-photos').download(c.path);
+      if (error || !blob) continue;
+      const id = `${c.ts}-cloud`;
+      const dest = new File(dir, `${id}.jpg`);
+      dest.write(new Uint8Array(await (blob as any).arrayBuffer()));
+      added.push({ id, ts: c.ts, pose: 'front', uri: dest.uri, thumb: await makeThumb(dest.uri) });
+    } catch { /* one photo failing never stops the rest */ }
+  }
+  if (added.length) await AsyncStorage.setItem(PROGRESS_PHOTOS_KEY, JSON.stringify([...added, ...have]));
+  return added.length;
 }

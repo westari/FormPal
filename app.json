@@ -48,7 +48,9 @@
           "NSHealthShareUsageDescription": "FormPal reads your body weight from Apple Health so your progress stays up to date without typing it in.",
           "NSHealthUpdateUsageDescription": "FormPal saves your finished workouts to Apple Health."
         }
-      ]
+      ],
+      "@sentry/react-native/expo",
+      "./plugins/withoutHealthKitEntitlement"
     ],
     "experiments": {
       "typedRoutes": true

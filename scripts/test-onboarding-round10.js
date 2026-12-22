@@ -73,9 +73,9 @@ const esc = (s) => JSON.stringify(s).slice(1, -1);
   await p.close();
   p = await load({ weight: 200, mainGoal: 'Build muscle' });
   r = await rowTexts(p);
-  check('only some answered: the answered ones show, the skipped ones show "–" (goal given; where, days, experience skipped)', r.fields['info-goal'] === 'Build muscle' && ['info-where', 'info-days', 'info-experience'].every((k) => r.fields[k] === '–') && r.fields.goal === '–', JSON.stringify(r.fields));
+  check('only some answered: the answered ones show, the skipped ones show "–" (goal given; where, days, experience skipped)', r.fields['info-goal'] === 'Build muscle' && ['info-where', 'info-days', 'info-experience'].every((k) => r.fields[k] === '–') && r.fields.goal === '210 lbs', JSON.stringify(r.fields));
   const title2 = await p.evaluate(() => { const h = Array.from(document.querySelectorAll('#dc-root span')).find((e) => /Your goal is to/.test(e.textContent || '')); return h ? h.textContent.replace(/\s+/g, ' ').trim() : ''; });
-  check('no goal weight: the title is "Your goal is to gain weight" (never a dash)', title2 === 'Your goal is to gain weight', title2);
+  check('no goal weight (2026-12-21): the plan uses a modest default goal weight (5% of 200 = +10 lbs), so the title shows a real number and a date', /^Your goal is to gain 10 lbs by \w+ \d+$/.test(title2), title2);
   await p.close();
   await browser.close();
 

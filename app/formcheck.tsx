@@ -60,7 +60,7 @@ import { getExerciseDef } from '../constants/exercises';
 import { crossDue, backAtStart, leftStartZone, deepHalfRep, startLevel, finishLevel, tinyStroke, tinySwing, CROSS_MAX_WAIT_MS, CROSS_EXPECTED_RETURN_MS } from '../lib/verdictTiming';
 import { createSilentWatch, createPositionWatch, POSITION_GAP_WINDOW_MS } from '../lib/noSilentReps';
 import { createRepWatch, type RepWatch } from '../lib/repWatch';
-import { createSetupGuide, SETUP_TUNING, type SetupDecision } from '../lib/setupGuide';
+import { createSetupGuide, SETUP_TUNING, setupLineIsProblem, capSetupMeter, type SetupDecision } from '../lib/setupGuide';
 import { createAttemptDetector, type DetectorEvent } from '../lib/attemptDetector';
 import { hapticError, hapticMain, hapticSelect, hapticWarning } from '../lib/haptics';
 import { METER_MAX_RATE, METER_SETUP_RATE, METER_PERSON_FLOOR, GUIDE_PROBLEM_CAP, METER_GUIDE_RATE, capForGuide, SETUP_NO_PERSON_HINTS, isFrameHint, showVerdict, showFrameHint, JUDGED_QUIET_MS, meterTarget, createMeterSmoother, trackingIsHigh, NO_PERSON_CUE, createSteadyGate, READY_STEADY_MS, createCounterSignal, READY_COUNTER_WINDOW_MS, READY_COUNTER_MIN_SAMPLES, type CounterSignal } from '../lib/liveTracking';
@@ -1366,7 +1366,9 @@ export default function FormCheckScreen() {
       if (pendingCrossRef.current) { const old = pendingCrossRef.current; pendingCrossRef.current = null; deliverCrossRef.current(old.reason, old.at, 'a counted rep arrived', lastMetricRef.current ? lastMetricRef.current.v : null); }
       const timeSec = startTimestamp.current != null ? (now - startTimestamp.current) / 1000 : 0;
       repEvents.current.push({ timeSec, good: true, reason: '' });
-      if (outOfPositionRef.current || statsRef.current?.personDetected === false) { console.log('[ONE-RESULT] that rep counts, but nothing is judged (out of position)'); continue; }
+      // (2026-12-21) ONE REP = ONE RESULT, both ways: a number that goes up always has its check or X. Walking to the phone (out of position) is the one case that is not judged,
+      // and there the rep is taken back off the number too, so the number and the results can never disagree.
+      if (outOfPositionRef.current) { softRepsRef.current -= 1; softGoodRef.current -= 1; setReps(nativeRepsRef.current + softRepsRef.current); setGoodReps(nativeGoodRef.current + softGoodRef.current); repEvents.current.pop(); console.log('[ONE-RESULT] that press was not judged (out of position), so it is not counted either'); continue; }
       const cv = coachRef.verdict({ now, match: matchRef.result(), source: 'native', exerciseId: exerciseType, good: true, reason: '' });
       if (!cv.show) continue;
       lastJudgedAt.current = now;
@@ -1423,13 +1425,14 @@ export default function FormCheckScreen() {
       // (Ari 2026-11-25) a COUNTED rep always gets its verdict unless nobody is in the picture: it used to be withheld by the camera's raw frame hint even when the Guide
       // ignored that hint (the metric kept flowing), which left reps with no check, no cross and a number that did not move.
       // (Ari 2026-11-27) ...and not while he is out of position (walking to the phone): the rep still counts, it is just not judged
-      const verdictOk = statsRef.current?.personDetected !== false && !outOfPositionRef.current;
+      const verdictOk = !outOfPositionRef.current;   // (2026-12-21) a counted rep is judged even if Vision lost the person for a frame: the engine only counts what it saw
       silentWatch.noteAnswered(Date.now());
       if (pendingCrossRef.current) { const old = pendingCrossRef.current; pendingCrossRef.current = null; deliverCrossRef.current(old.reason, old.at, 'a counted rep arrived', lastMetricRef.current ? lastMetricRef.current.v : null); }
       if (!verdictOk) {
-        console.log(outOfPositionRef.current ? '[ONE-RESULT] rep counted but NO check/X shown: out of position (not clearly seen), nothing is judged' : `[CUE] rep counted but NO check/X shown: nobody is in the picture (frame hint "${frameHintNow ?? 'no person'}")`);
-        const timeSecH = startTimestamp.current != null ? (Date.now() - startTimestamp.current) / 1000 : 0;
-        repEvents.current.push({ timeSec: timeSecH, good: rep.good, reason: rep.reason });
+        // out of position (walking to the phone): not judged, so it is not counted either (the number never goes up without a result)
+        softRepsRef.current -= 1; if (rep.good) softGoodRef.current -= 1;
+        setReps(rep.reps + softRepsRef.current); setGoodReps(rep.goodReps + softGoodRef.current);
+        console.log('[ONE-RESULT] a press while out of position is not judged, so it is not counted either (frame hint "' + (frameHintNow ?? 'none') + '")');
         return;
       }
       // THE COACH decides: a check / X only when Movement Match says the user is really doing this exercise (LOW = no check, no X), and the
@@ -1725,7 +1728,7 @@ export default function FormCheckScreen() {
         now, seen: counterRef.seen(),
         healthy: counterRef.healthy(now, 1200, 3),
         frameHint, hintLine,
-        handsExercise: handsMatter(exerciseType),
+        handsExercise: handsMatter(exerciseType), exerciseId: exerciseType,
         expectSamples: DEBUG_LOG_ENABLED,
         jointsMissing: setupPersonRef.current.seen === true && setupAllVisibleRef.current.at > 0 && now - setupAllVisibleRef.current.at < 1000 && !setupAllVisibleRef.current.v,
       });
@@ -1752,7 +1755,9 @@ export default function FormCheckScreen() {
   // the current step; while a "step back / can't see" hint is showing it can never read above 35.
   // The number comes ONLY from what the camera sees (Ari 2026-11-16). No hint and no setup step caps it any more: a flickering hint used to slam it
   // 100 -> 35 -> 100. The Guide's words come from the same evidence (see lib/guideCoach.ts), never the other way round.
-  const cameraLockTarget = cameraLockTargetRaw;
+  // (2026-12-21) THE SETUP LINE AND THE NUMBER AGREE: while the Guide shows a "get the camera to see you" line ("Move back", "Show full body", "Step back further") the number
+  // cannot read above that step's cap (35). It used to ignore it, so the words said "Move back" while the number sat high (legs out of view, nothing moved).
+  const cameraLockTarget = capSetupMeter(cameraLockTargetRaw, setupLineIsProblem(phase, setupShown, guide?.stage));
   // The number glides to the target (and ignores one-frame flickers of it):
   // see createMeterSmoother in lib/liveTracking.ts. The counting lives in
   // <TrackingMeter> (its own state, so its ticks don't re-render this whole
@@ -1853,7 +1858,7 @@ export default function FormCheckScreen() {
       const shown = line ?? startLine;
       // THE GUIDE AND THE NUMBER AGREE: a camera-problem line on screen caps the number (it falls toward it at the smoothing speed)
       const guideShowsProblem = !!line && dec.reason !== 'none';
-      confidenceRef.current = capForGuide(conf.value, guideShowsProblem);
+      confidenceRef.current = capForGuide(conf.value, guideShowsProblem); if (guideShowsProblem && line === GUIDE_LINES.fullBody) confidenceRef.current = Math.min(confidenceRef.current, 35);   // the legs are out of view: the number drops under the line
       guideProblemRef.current = guideShowsProblem;
       if (guideShowsProblem !== guideProblemLogged.current) { guideProblemLogged.current = guideShowsProblem; console.log(guideShowsProblem ? '[CONFIDENCE] the Guide says "' + line + '" so the number is capped at ' + GUIDE_PROBLEM_CAP + ' (it falls with the line)' : '[CONFIDENCE] the Guide line is gone: the number is free again'); }
       setGuideTrack(prev => (prev === shown ? prev : shown));

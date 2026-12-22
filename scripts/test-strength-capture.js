@@ -40,7 +40,7 @@ const lastVals = (posts) => { const l = posts.filter((p) => p.indexOf('savals:')
   check('AFTER: it posts when the numbers SETTLE, not on every wheel tick (46 ticks here, a handful of messages: each message redraws the whole onboarding screen)', posts.filter((p) => p.indexOf('savals:') === 0).length <= 6, String(posts.filter((p) => p.indexOf('savals:') === 0).length));
   const base = { experience: 'Beginner', weight: 180, strength: v };
   const r = computeRank(base);
-  check(`AFTER: the starting rank is NOT Bronze I (strength points ${strengthPoints(base)}, rank ${r.label}): about Bronze III, as computeRank says for these numbers`, strengthPoints(base) === 4 && r.label !== 'Bronze I' && r.label === 'Bronze III', JSON.stringify({ pts: strengthPoints(base), rank: r.label }));
+  check(`AFTER: the starting rank is NOT Bronze I (strength points ${strengthPoints(base)}, rank ${r.label}): about Bronze II (retuned 2026-12-21: normal numbers land in Bronze), as computeRank says for these numbers`, strengthPoints(base) === 4 && r.label !== 'Bronze I' && r.label === 'Bronze II', JSON.stringify({ pts: strengthPoints(base), rank: r.label }));
   check('and nothing entered still gives Bronze I (skipping never fakes a rank)', computeRank({ experience: 'Beginner', weight: 180, strength: { pushup: { reps: 0 }, pullup: { reps: 0 }, squat: { reps: 0 }, deadlift: { weight: 0, reps: 0 } } }).label === 'Bronze I');
 
   // a stronger set incl. the deadlift (two wheels: weight in 5 lb steps, then reps), entered through the real wheels

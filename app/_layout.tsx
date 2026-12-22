@@ -13,6 +13,7 @@ import DoneHost from '../components/DoneHost';
 import { setMusicSkipCache } from '../lib/musicGate';
 import { usePlanStore } from '../store/planStore';
 import { installDevLogger } from '../lib/devLogger';
+import { initCrashReporter, wrapRoot } from '../lib/crashReporter';
 import { installPressHaptics } from '../lib/haptics';
 import { useTabReadyVersion, allTabsReady } from '../lib/tabReady';
 import {
@@ -34,9 +35,10 @@ const JS_STARTED_AT = Date.now();
 const FONT_WAIT_MS = 1500;
 // (2026-12-19) THE BUILD STAMP: the first line of the log says which round of changes this phone is running. Ari did not see round 14 because his folder had not
 // pulled it; with this line a glance at logs\latest.log shows it ("[BUILD] r15" must be there once the latest work is in).
-if (__DEV__) console.log('[BUILD] r16 2026-12-21: launch prices, camera exercise list, Health, Google sign-in, legal pages, camera and All sets changes');
+if (__DEV__) console.log('[BUILD] r17 2026-12-22: merged Window A r16 (prices, camera list, Health, Google sign-in, legal pages, All sets) + Window B r17 (camera results, Show full body, rank retune, goal weight, Sentry)');
 const SPLASH_BACKSTOP_MS = 8000;   // the splash never stays longer than this, whatever the pages do
 installDevLogger();
+initCrashReporter(); // free crash reports (Sentry): does nothing until a Sentry address is set and never in a development build (lib/crashReporter.ts)
 installPressHaptics(); // every normal press gets the Light haptic unless it makes its own (lib/haptics.ts)
 
 // Hold splash until fonts are ready — prevents unstyled-text flash.
@@ -63,7 +65,7 @@ async function pruneOldVideos() {
   } catch {}
 }
 
-export default function RootLayout() {
+function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
     BricolageGrotesque_300Light,
     BricolageGrotesque_400Regular,
@@ -144,3 +146,5 @@ export default function RootLayout() {
     </SafeAreaProvider>
   );
 }
+
+export default wrapRoot(RootLayout);

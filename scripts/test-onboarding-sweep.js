@@ -27,7 +27,7 @@ const build = (code, names, scope = {}) => {
 };
 
 // ── the shipped code ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-const H = build(slice('const isRecompGoal', 'const AGE_OPTIONS'), ['isRecompGoal', 'isLoseGoal', 'reconcileGoalWeight', 'realisticTargetSentence']);
+const H = build(slice('const isRecompGoal', 'const AGE_OPTIONS'), ['isRecompGoal', 'isLoseGoal', 'reconcileGoalWeight', 'realisticTargetSentence'], { resolveGoal: GOALS.resolveGoal });
 const INFO = build(slice('function planInfoValues', 'function planInfoTilesJs'), ['planInfoValues']);
 const RANK = build(slice('const DURATION_YEARS', '};') + '};\n' + slice('function getRealFormPct', '// Tells rankrevealwheel'), ['computeRank', 'strengthPoints', 'getRealFormPct']);
 const PLAN = build(slice('interface WorkoutExercise', '// ── AnimatedOption'), ['buildPlan']);
@@ -139,13 +139,15 @@ console.log('\n--- 3. the starting rank ---');
     const r = RANK.computeRank(a), pts = RANK.strengthPoints(a);
     if (!(r.idx >= 0 && r.idx <= 7) || !/^(Bronze|Silver) (I|II|III|IV)$/.test(r.label) || !(r.percentile > 0)) bad.push('bad rank ' + JSON.stringify(r));
     if (pts === 0 && r.label !== 'Bronze I') bad.push('nothing entered but ' + r.label + ' ' + JSON.stringify(a));
-    if (pts > 0 && pts < 3 && r.idx > 3) bad.push('silver without real strength ' + JSON.stringify(a));
+    if (pts > 0 && pts < 6 && r.idx > 3) bad.push('silver without real strength ' + JSON.stringify(a));
     // a stronger set never ranks lower (same other answers)
     const k = JSON.stringify([e, d, f]); const key = k + '|' + pts; if (prev[k] && prev[k].pts < pts && prev[k].idx > r.idx) bad.push('more strength ranked lower ' + JSON.stringify(a)); if (!prev[k] || pts >= prev[k].pts) prev[k] = { pts, idx: r.idx };
     if (bad.length > 5) break;
   }
   check(`${n} combinations of experience x training time x form x push-ups x pull-ups x squats x deadlift: always Bronze I-IV or Silver I-IV, nothing entered = Bronze I, Silver only with real strength`, bad.length === 0, bad.slice(0, 4).join('\n   '));
-  check('Ari\'s numbers (13 push-ups, 3 pull-ups, 30 squats, beginner) = Bronze III', RANK.computeRank({ experience: 'Beginner', weight: 180, strength: { pushup: { reps: 13 }, pullup: { reps: 3 }, squat: { reps: 30 }, deadlift: { weight: 0, reps: 0 } } }).label === 'Bronze III');
+  check('Ari\'s numbers (13 push-ups, 3 pull-ups, 30 squats, beginner) = Bronze II (retuned 2026-12-21)', RANK.computeRank({ experience: 'Beginner', weight: 180, strength: { pushup: { reps: 13 }, pullup: { reps: 3 }, squat: { reps: 30 }, deadlift: { weight: 0, reps: 0 } } }).label === 'Bronze II');
+  check('10 push-ups, 10 pull-ups, 40 squats, no deadlift (intermediate, 1-2 years) = Bronze II, not Silver I', RANK.computeRank({ experience: 'Intermediate', trainDuration: '1-2 years', weight: 180, strength: { pushup: { reps: 10 }, pullup: { reps: 10 }, squat: { reps: 40 }, deadlift: { weight: 0, reps: 0 } } }).label === 'Bronze II');
+  check('the "Stronger than N%" number rises with every rank step and matches the rank it is shown with', (() => { const seen = {}; for (let i = 0; i < 8; i++) { /* find any answer set that lands on each rank */ } const ps = []; for (const e of ['Beginner', 'Some experience', 'Intermediate', 'Advanced']) for (const pu of [0, 10, 25, 40]) for (const pl of [0, 3, 8, 15]) for (const sq of [0, 15, 30, 50]) for (const dw of [0, 1, 1.5, 2]) for (const du of [undefined, '5-10 years']) { const r = RANK.computeRank({ experience: e, trainDuration: du, demoReps: 10, demoGoodReps: du ? 10 : 7, weight: 180, strength: { pushup: { reps: pu }, pullup: { reps: pl }, squat: { reps: sq }, deadlift: { weight: 180 * dw, reps: dw ? 3 : 0 } } }); if (seen[r.idx] !== undefined && seen[r.idx] !== r.percentile) return false; seen[r.idx] = r.percentile; } const ks = Object.keys(seen).map(Number).sort((a, b) => a - b); return ks.length === 8 && ks.every((k, i) => i === 0 || seen[k] > seen[ks[i - 1]]); })());
 }
 
 // ── 4. editing from the plan page ───────────────────────────────────────────────────────────────────────────────────────────────────────

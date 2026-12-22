@@ -16,7 +16,7 @@
  * The confidence cap per stage keeps the big number honest: it only reads 100 once the stage is "ready".
  * ALL NUMBERS ARE PLACEHOLDERS (one real log).
  */
-import { GUIDE_LINES } from './guideCoach';
+import { GUIDE_LINES, fullBodyFor } from './guideCoach';
 
 export type SetupStage = 'fit' | 'ready';
 
@@ -36,6 +36,8 @@ export interface SetupInputs {
   expectSamples?: boolean;
   /** (Ari 2026-11-27) Vision sees him, but the native setup says joints the exercise needs are NOT in view (wrists, hips ... cut off): he is too close */
   jointsMissing?: boolean;
+  /** (2026-12-21) the exercise, so a full-body exercise says "Show full body" instead of "Move back" / "Step back further" */
+  exerciseId?: string;
 }
 
 export interface SetupDecision { stage: SetupStage; text: string; cap: number; ready: boolean; /** show it at once, no calm delay */ urgent?: boolean }
@@ -45,9 +47,9 @@ export function createSetupGuide() {
     // (Ari 2026-11-27) "Step into view" showed while he WAS in view, just too close: the camera starts with him standing at the phone (he just tapped it), and at
     // that distance Vision often finds no body at all. While setting up, "nobody found" is therefore said as "Move back", never "Step into view".
     const hinted = i.hintLine === GUIDE_LINES.intoPicture ? GUIDE_LINES.backUp : i.hintLine;
-    const fitText = hinted ?? (i.handsExercise ? GUIDE_LINES.backHands : GUIDE_LINES.backBody);
+    const fitText = fullBodyFor(hinted ?? (i.handsExercise ? GUIDE_LINES.backHands : GUIDE_LINES.backBody), i.exerciseId) as string;
     // (Ari 2026-11-27: "Hold still" showed for 5 s at 25% while the native setup said wrists and hips were not in view: he was too close.) That is "Move back", at once.
-    if (i.jointsMissing) return { stage: 'fit', text: GUIDE_LINES.backUp, cap: SETUP_TUNING.capFit, ready: false, urgent: true };
+    if (i.jointsMissing) return { stage: 'fit', text: fullBodyFor(GUIDE_LINES.backUp, i.exerciseId) as string, cap: SETUP_TUNING.capFit, ready: false, urgent: true };
     const blind = i.expectSamples !== false && !i.seen;
     if (blind || (i.seen && !i.healthy) || i.frameHint) return { stage: 'fit', text: fitText, cap: SETUP_TUNING.capFit, ready: false };
     return { stage: 'ready', text: GUIDE_LINES.holdStill, cap: SETUP_TUNING.capReady, ready: true };
@@ -55,3 +57,9 @@ export function createSetupGuide() {
   return { update, reset() { /* no state: every answer comes from the inputs */ } };
 }
 export type SetupGuide = ReturnType<typeof createSetupGuide>;
+
+/** (2026-12-21) the setup line on screen is a "get the camera to see you" line (not "Hold still" / "Ready. Go!"): the confidence number is then capped at the step's cap, so the words and the number agree. */
+export function setupLineIsProblem(phase: string, shown: string | null, stage: SetupStage | null | undefined): boolean {
+  return phase === 'setup' && !!shown && stage === 'fit' && shown !== GUIDE_LINES.holdStill && shown !== GUIDE_LINES.ready;
+}
+export function capSetupMeter(target: number, problem: boolean): number { return problem ? Math.min(target, SETUP_TUNING.capFit) : target; }

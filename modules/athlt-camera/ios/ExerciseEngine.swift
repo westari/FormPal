@@ -114,6 +114,11 @@ final class ExerciseEngine {
     // "arms not back at the start yet" log line has been written.
     private var repGateMin:        Double = 999
     private var repGateWaitLogged: Bool   = false
+    // Back-to-back presses (2026-12-21): with a startPositionGate, a rep is only counted when the arms are back at the start position. A lifter who presses again at once
+    // never gets there, so two presses were counted as ONE. These two track "this rep reached its peak, then the metric came back above the exit line for several frames"
+    // (= the arms came back down toward the rack), so the NEXT press crossing the enter line counts the first one.
+    private var repRecoverFrames:      Int  = 0
+    private var repRecoveredAboveExit: Bool = false
     // Kept for log only — the metric value at the moment we crossed enterThreshold.
     private var repEnterValue: Double    = 0
     private var repEnterTime: Date       = .distantPast   // when the current rep was entered (for def.repMinDurationSec)
@@ -402,9 +407,10 @@ final class ExerciseEngine {
         guard now - lastSettleRejectLogTime >= 1.0 else { return }
         lastSettleRejectLogTime = now
         let minRequired = effectiveROMThreshold + (def.topAngle - effectiveROMThreshold) * (def.settleAnchorMinFraction ?? 0)
+        let overheadNote: String = candidate < effectiveEnterThreshold ? " (the metric is already under the enter line: arms overhead? lower them to the shoulders and the first press counts)" : ""
         let msg = "[SETTLE] rejected — candidate=\(String(format: "%.3f", candidate)) " +
                   "required>=\(String(format: "%.3f", minRequired)) " +
-                  "— not a genuine starting position for this exercise, still waiting"
+                  "— not a genuine starting position for this exercise, still waiting" + overheadNote
         NSLog("[Engine] [%@] %@", def.id, msg)
         onDebugLog?(msg)
     }
@@ -712,7 +718,8 @@ final class ExerciseEngine {
         // enter threshold. Compare value vs enter: if value stays well above enter,
         // the geometry or thresholds are wrong.
         let now = timestamp.timeIntervalSinceReferenceDate
-        if now - lastFrameLogTime >= 0.33 {
+        // (2026-12-21) 10 per second ALL the time (was 3): the replay tests of the app's result logic need the arm number every 0.1 s, also between reps
+        if now - lastFrameLogTime >= 0.1 {
             lastFrameLogTime = now
             let stateLabel: String
             switch repPhase {
@@ -1448,7 +1455,24 @@ final class ExerciseEngine {
                 if gap < repGateMin { repGateMin = gap }
                 let reachedPeak = repGateMin <= gate.peakMax
                 let backAtStart = gap >= gate.startMin
-                guard reachedPeak, backAtStart else {
+                // Back-to-back presses: after the peak, the metric came back above the exit line for exitConfirmFrames frames (the arms came down toward the rack) but the
+                // start-position gate was never satisfied, and now the metric is below the enter line again = the NEXT press has begun. The first press is complete: count it
+                // now (the normal completion checks below still apply to it), and the next frame starts the new rep.
+                if reachedPeak, !backAtStart {
+                    if angle > effectiveExitThreshold {
+                        repRecoverFrames += 1
+                        if repRecoverFrames >= max(def.exitConfirmFrames, 2) { repRecoveredAboveExit = true }
+                    } else if !repRecoveredAboveExit {
+                        repRecoverFrames = 0
+                    }
+                }
+                let rePress = reachedPeak && !backAtStart && repRecoveredAboveExit && angle < effectiveEnterThreshold
+                if rePress {
+                    onDebugLog?("[REP-REPRESS] \(def.id) the next press began (metric=\(String(format: "%.1f", angle))) before the arms were back at the start position " +
+                                "(gate=\(String(format: "%.3f", gap))): counting the press before it")
+                    exitConfirmCount = def.exitConfirmFrames
+                }
+                guard (reachedPeak && backAtStart) || rePress else {
                     // The old rule would have counted here (metric back above
                     // exit) — log it once per rep so the fix is visible in a
                     // device log: "[REP-WAIT] ... not counted yet".
@@ -1875,6 +1899,8 @@ final class ExerciseEngine {
     private func resetRepAccumulators() {
         repGateMin              = 999
         repGateWaitLogged       = false
+        repRecoverFrames        = 0
+        repRecoveredAboveExit   = false
         accumMax                = [:]
         accumMin                = [:]
         atBottomVal             = [:]

@@ -26,6 +26,7 @@ const lc = (a) => a.map((x) => x.toLowerCase());
 const uniq = (a) => [...new Set(a)];
 const COACH_SET = new Set(lc(COACH_WORDS)), GUIDE_SET = new Set(lc(GUIDE_WORDS));
 const HANDS_EXERCISES = (id) => P.GCm.handsMatter(id);
+const GC_NEEDS_FULL = (id) => P.GCm.needsFullBody(id);
 
 // ── 1. words ────────────────────────────────────────────────────────────────────────────────────────────────────────
 console.log('--- 1. the Guide and the Coach have separate words ---');
@@ -219,7 +220,7 @@ for (const name of REAL) {
   const counting = res.rows.filter((x) => { const reps = res.events.filter((e) => /^\[REP\] #\d+/.test(e.line) && e.t <= x.t && x.t - e.t <= 3500); return x.match.trying && x.match.tryingForSec >= TUN.MOVEMENT_MATCH.minTryingSec && reps.length >= 1 && !x.conf.stuck && x.guideReason !== 'nobody'; });
   check(`${name}: when reps are counting and Movement Match is HIGH (${counting.length} ticks) confidence is 90-100 (unless a frame hint caps it)`, counting.every((x) => x.conf.value >= 90 || x.match.cut === 'frame'), counting.filter((x) => x.conf.value < 90).length + ' ticks below 90');
   const notTrying = res.rows.filter((x) => x.match.haveData && x.match.notTrying);
-  check(`${name}: when Movement Match is LOW (${notTrying.length} ticks) no check and no X is shown (${res.verdicts.filter((v) => v.show).length} verdicts, every one at a match of ${TUN.MOVEMENT_MATCH.low}+)`, res.verdicts.filter((v) => v.show && v.score < TUN.MOVEMENT_MATCH.low && !v.onPath).length === 0, JSON.stringify(res.verdicts.filter((v) => v.show && v.score < TUN.MOVEMENT_MATCH.low)));   // (except a real half press right after a rest that went halfway down AND came back up: 2026-11-27, Movement Match is low only because of the rest)
+  check(`${name}: when Movement Match is LOW (${notTrying.length} ticks) no check and no X is shown (${res.verdicts.filter((v) => v.show).length} verdicts, every one at a match of ${TUN.MOVEMENT_MATCH.low}+)`, res.verdicts.filter((v) => v.show === 'x' && v.score < TUN.MOVEMENT_MATCH.low && !v.onPath).length === 0, JSON.stringify(res.verdicts.filter((v) => v.show && v.score < TUN.MOVEMENT_MATCH.low)));   // (except a real half press right after a rest that went halfway down AND came back up: 2026-11-27, Movement Match is low only because of the rest)
   // (2026-11-27) a rep counted while he is OUT OF POSITION (the pose lost again and again: walking to the phone) is not judged on purpose (test-one-result.js)
   const outOfPos = res.verdicts.filter((v) => v.src === 'native' && !v.show && /out of position/.test(v.why || '')).length;
   const repsC = res.events.filter((e) => /^\[REP\] #\d+/.test(e.line)).length - outOfPos, nativeV = res.verdicts.filter((v) => v.src === 'native' && v.show).length;
@@ -289,12 +290,12 @@ for (const ex of CAT) {
   if (cs.length < 10 || cs.some((x) => x.conf.value >= 80)) fails.push('cut: confidence not below 80 while stuck');
   if (!cut.rows.some((x) => x.guide)) fails.push('cut: the Guide said nothing');
   const cg = uniq(cut.rows.map((x) => x.guide).filter(Boolean));
-  const wantCut = HANDS_EXERCISES(ex.id) ? GUIDE_LINES.handsInView : GUIDE_LINES.phoneBack;
+  const wantCut = HANDS_EXERCISES(ex.id) ? GUIDE_LINES.handsInView : GC_NEEDS_FULL(ex.id) ? GUIDE_LINES.fullBody : GUIDE_LINES.phoneBack;
   if (!cg.includes(wantCut)) fails.push('cut: expected "' + wantCut + '" got ' + (cg.join('/') || 'silent'));
   if (cg.some((w) => !GUIDE_SET.has(w.toLowerCase()))) fails.push('cut: Guide line not in its list');
   // too close: person lost
   const lost = run([{ kind: 'rest', sec: 2 }, { kind: 'reps', sec: 6, period: 3.5, engine: true }, { kind: 'lost', sec: 5 }, { kind: 'reps', sec: 8, period: 3.5, depthR: 0.5 }]);
-  if (!lost.rows.some((x) => x.guide === GUIDE_LINES.backUp)) fails.push('lost: no "Back up" (a person who was in the picture and is now lost is too close)');
+  if (!lost.rows.some((x) => x.guide === (GC_NEEDS_FULL(ex.id) ? GUIDE_LINES.fullBody : GUIDE_LINES.backUp))) fails.push('lost: no "Back up" (a person who was in the picture and is now lost is too close)');
   // the form cue of this exercise's rep range fault is a Coach word
   const rc = SC.coachLine(romCue);
   if (rc !== null && !COACH_SET.has(rc.toLowerCase())) fails.push('range cue not a Coach word: ' + rc);

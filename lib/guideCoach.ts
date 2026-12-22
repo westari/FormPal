@@ -11,6 +11,7 @@
  * Every line is one plain line a first-time user understands, starting with a capital letter. Thresholds: lib/coachTuning.ts.
  */
 import { GUIDE as G, COACH as K } from './coachTuning';
+import { EXERCISE_DEFINITIONS } from '../constants/exerciseDefinitions';
 import { COACH_WORDS, coachLine } from './shortCue';
 import { shortRepCue, formCueFor } from './cueDirection';
 import type { MatchResult } from './movementMatch';
@@ -31,10 +32,24 @@ export const GUIDE_LINES = {
   moreLight:    'Find more light',
   holdStill:    'Hold still',
   ready:        'Ready. Go!',
+  fullBody:     'Show full body',   // (2026-12-21) an exercise that needs the legs in view and the legs are out of view: ONE line, 3 words, and the confidence number drops with it
   startReps:    'Start your reps', // ONCE, when he stands in frame after Go and nothing has moved for ~6 s (Ari 2026-11-16 evening)
 } as const;
 export const GUIDE_WORDS: string[] = Object.values(GUIDE_LINES);
 export { COACH_WORDS };
+
+/** True when the exercise needs the ankles in view (squats, lunges, push-ups, deadlifts ...): read from its own camera setup, never from a list of names. */
+export function needsFullBody(exerciseId: string | undefined): boolean {
+  const d: any = exerciseId ? (EXERCISE_DEFINITIONS as any)[exerciseId] : null;
+  const cs = d?.cameraSetup; if (!cs) return false;
+  const js: string[] = [...(cs.requiredJoints || []), ...(cs.requiredJointsAlt || []), ...(d.setupExtraJoints || [])];
+  return js.some((j) => /ankle|foot|heel/i.test(j));
+}
+/** A "stand further back / body in view" line becomes "Show full body" for an exercise that needs the whole body in view. */
+export function fullBodyFor(line: string | null, exerciseId: string | undefined): string | null {
+  if (!line || !needsFullBody(exerciseId)) return line;
+  return line === GUIDE_LINES.backUp || line === GUIDE_LINES.backBody || line === GUIDE_LINES.phoneBack || line === GUIDE_LINES.bodyInView ? GUIDE_LINES.fullBody : line;
+}
 
 /** Exercises where the hands are what leave the frame (overhead / arm movements). */
 export function handsMatter(exerciseId: string | undefined): boolean {
@@ -45,7 +60,8 @@ export function handsMatter(exerciseId: string | undefined): boolean {
  * The Guide version of any camera-side text (native hints, the "why not counting" diagnosis, setup steps), or null when the text is not
  * a setup line (a form cue is the Coach's and is never shown on the Guide).
  */
-export function guideLine(text: string | null | undefined, exerciseId?: string): string | null {
+export function guideLine(text: string | null | undefined, exerciseId?: string): string | null { return fullBodyFor(guideLineRaw(text, exerciseId), exerciseId); }
+function guideLineRaw(text: string | null | undefined, exerciseId?: string): string | null {
   if (!text) return null;
   const t = String(text).trim().toLowerCase();
   if (!t) return null;
@@ -122,7 +138,8 @@ export function evidenceFor(r: WhyCannotCount, i: GuideInputs): string {
   }
 }
 
-export function guideForReason(r: WhyCannotCount, i: GuideInputs): string | null {
+export function guideForReason(r: WhyCannotCount, i: GuideInputs): string | null { return fullBodyFor(guideForReasonRaw(r, i), i.exerciseId); }
+function guideForReasonRaw(r: WhyCannotCount, i: GuideInputs): string | null {
   const hands = handsMatter(i.exerciseId);
   switch (r) {
     case 'nobody':      return GUIDE_LINES.intoPicture;
@@ -184,6 +201,7 @@ export function createCalmLine(): CalmLine {
  */
 export const GUIDE_EVIDENCE: Record<string, { evidence: string; oldBuild: boolean }> = {
   'Step into view':               { evidence: 'Vision finds nobody in the picture AND the person was never seen before (personDetected false, metric samples silent)', oldBuild: true },
+  'Show full body':               { evidence: 'an exercise that needs the legs in view: the same evidence as "Move back" / "Body in view" (the person is lost, too close, or the metric samples stop near the bottom of the stroke)', oldBuild: true },
   'Move back':                    { evidence: 'a person who WAS in the picture a moment ago is lost (personDetected false after being seen), or native says "Back up" / "too close" in setup', oldBuild: true },
   'Step back further':            { evidence: 'while setting up: Vision SEES a person (onDebugStats.personDetected) but the rep metric is not measurable (no metric samples at all, so the exercise\'s joints are cut off or too close); or native says "Step back into frame" AND the metric samples really stop or pose gaps appear (a cue the samples contradict is ignored); or the path is cut at the frame edge', oldBuild: true },
   'Move phone back':         { evidence: 'the rep path is cut at the frame edge or at BOTH ends (metric samples stop near both the top and the bottom)', oldBuild: true },
@@ -294,7 +312,7 @@ export function createGuide(opts: { log?: (m: string) => void } = {}): Guide {
       // 1. nobody in the picture: "Step into view" only if they were never seen; someone who WAS in the picture a moment ago and is now lost is too close
       if (held('nobody', i.personMissing, i.now, 0)) {   // (the screen already holds the camera's own cue for GUIDE.cuePersistSec)
         const wasThere = seenAt > 0 && i.now - seenAt < 10000;
-        cands.push({ line: wasThere ? GUIDE_LINES.backUp : GUIDE_LINES.intoPicture, why: wasThere ? 'evidence: the person was in the picture a moment ago and is now lost (too close)' : 'evidence: the camera finds nobody in the picture', reason: 'nobody' });
+        cands.push({ line: wasThere ? (fullBodyFor(GUIDE_LINES.backUp, i.exerciseId) as string) : GUIDE_LINES.intoPicture, why: wasThere ? 'evidence: the person was in the picture a moment ago and is now lost (too close)' : 'evidence: the camera finds nobody in the picture', reason: 'nobody' });
       }
       // 2. a camera problem proven by the movement itself (only while the user really moves, and only a cause the CAMERA can fix)
       const active = i.match.haveData && (i.match.trying || i.match.movingNow || !!i.match.cut);
@@ -395,8 +413,8 @@ export function createCoach(opts: { log?: (m: string) => void } = {}): Coach {
     verdict(i) {
       const lowMatch = i.match.haveData && i.match.notTrying;
       const provenStroke = i.source === 'missed' && i.strokeOnPath === true && i.missedReason === 'short_bottom';
-      if (lowMatch && !provenStroke) return out(i, { show: null, reason: '', why: 'Movement Match is LOW (not trying this exercise), so no check and no X' });
-      if (i.source === 'native' && i.onPath === false) return out(i, { show: null, reason: '', why: 'the counted rep went far below the exercise path (arms dropped / reaching): it is not this exercise, so no check and no X' });
+      // (2026-12-21) A COUNTED rep always gets exactly one result (Ari: the number went up with no check and no X). Only a stroke the engine did NOT count can be withheld as "not this exercise".
+      if (lowMatch && !provenStroke && i.source !== 'native') return out(i, { show: null, reason: '', why: 'Movement Match is LOW (not trying this exercise), so no check and no X' });
       if (i.source === 'missed') {
         // a missed stroke never stacks on a verdict that was just shown (a counted rep always gets its own)
         if (!i.newStroke && i.now - lastAt < K.oneVerdictPerSec * 1000) return out(i, { show: null, reason: '', why: 'a verdict was just shown' });

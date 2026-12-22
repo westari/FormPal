@@ -28,6 +28,7 @@
 import { EXERCISE_CATALOG, LOCATION_EQUIPMENT, SPLIT_THRESHOLDS,
          SplitCategory, muscleCreditParts, type ExerciseDef, type Muscle } from '../constants/exercises';
 import { goalParams }                        from './goalParams';
+import { exerciseAvoidedByInjuries, exercisesPerSession } from './planFromAnswers';
 import { TIER_ORDER, tierIndex, type MuscleTiers } from './sessionLog';
 import type { Plan, Workout, PlannedExercise, PlanProfile,
               ExerciseProgressionState, SplitType } from '../types/plan';
@@ -154,7 +155,7 @@ function exerciseScore(ex: ExerciseDef, tiers: MuscleTiers): number {
 // through unfiltered (a "Legs Day" pool of e.g. all matching catalog
 // entries), which meant no rank-driven variety could show through; a real
 // session has a bounded number of slots to actually compete for.
-const MAX_EXERCISES_PER_SESSION = 6;
+const MAX_EXERCISES_PER_SESSION = 6;   // used when no session length was given (2026-12-21: a given session length decides the count, lib/planFromAnswers.ts)
 
 // Picks which exercises fill a session: group the pool by movement family,
 // rank families by their best (i.e. weakest-muscle-serving) score, take the
@@ -166,7 +167,7 @@ const MAX_EXERCISES_PER_SESSION = 6;
 // weeks/sessions (so the same user doesn't see the exact same list every
 // week) — e.g. week 1 gets airSquat, week 2 gets backSquat, for the same
 // "squat" family slot.
-function selectExercises(pool: ExerciseDef[], tiers: MuscleTiers, rotationSeed: number): ExerciseDef[] {
+function selectExercises(pool: ExerciseDef[], tiers: MuscleTiers, rotationSeed: number, maxFamilies: number = MAX_EXERCISES_PER_SESSION): ExerciseDef[] {
   const families = new Map<string, ExerciseDef[]>();
   for (const ex of pool) {
     const fam = movementFamily(ex);
@@ -178,7 +179,7 @@ function selectExercises(pool: ExerciseDef[], tiers: MuscleTiers, rotationSeed: 
   const ranked = Array.from(families.values())
     .map(exs => ({ exs, score: Math.max(...exs.map(ex => exerciseScore(ex, tiers))) }))
     .sort((a, b) => b.score - a.score)
-    .slice(0, MAX_EXERCISES_PER_SESSION);
+    .slice(0, maxFamilies);
 
   return ranked.map(({ exs }, i) => exs[(rotationSeed + i) % exs.length]);
 }
@@ -227,7 +228,8 @@ function buildWorkout(
   // which movement families actually fill this session, biased toward the
   // user's weakest-ranked muscles, then rotates which specific variant
   // represents each family so the same user's plan varies week to week.
-  const selected = selectExercises(pool, tiers, sessionIndex);
+  const perSession = profile.sessionMinutes ? exercisesPerSession(profile.sessionMinutes, startSets, restSeconds) : MAX_EXERCISES_PER_SESSION;
+  const selected = selectExercises(pool, tiers, sessionIndex, perSession);
   // Rotate the chosen list's ORDER too — different exercise still gets the
   // "prime" first slot each session, same reasoning as before.
   const ordered = rotate(selected, sessionIndex);
@@ -265,10 +267,11 @@ export function generatePlan(profile: PlanProfile, tiers: MuscleTiers = {}): Pla
   const params = goalParams(profile.goal, profile.experience);
 
   // Filter catalog to exercises reachable at this location
-  const available = LOCATION_EQUIPMENT[profile.location];
+  const available: readonly string[] = profile.equipment && profile.equipment.length ? profile.equipment : LOCATION_EQUIPMENT[profile.location];
   const eligible  = EXERCISE_CATALOG.filter(ex =>
-    ex.equipment.length === 0 ||                                    // bodyweight: always ok
-    ex.equipment.every(eq => available.includes(eq))                // equipment check
+    (ex.equipment.length === 0 ||                                   // bodyweight: always ok
+     ex.equipment.every(eq => available.includes(eq))) &&           // equipment check
+    !exerciseAvoidedByInjuries(ex.id, profile.injuries)             // (2026-12-21) nothing that loads a body part that hurts
   );
 
   if (eligible.length === 0) {
